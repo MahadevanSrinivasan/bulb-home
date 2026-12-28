@@ -107,10 +107,10 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   const setupHtml = await setupRes.text();
   assert.ok(setupHtml.includes('Family Setup'));
 
-  // 3. Apps discovery returns SpellBulb & MathBulb
+  // 3. Apps discovery returns SpellBulb, MathBulb & ChessBulb
   const appsRes = await fetch(`${baseUrl}/api/apps`);
   const appsJson = await appsRes.json();
-  assert.deepEqual(appsJson.apps.map((a) => a.id), ['spellbulb', 'mathbulb']);
+  assert.deepEqual(appsJson.apps.map((a) => a.id), ['spellbulb', 'mathbulb', 'chessbulb']);
 
   // 4. QR SVG endpoint
   const qrRes = await fetch(`${baseUrl}/api/qr.svg`);
@@ -180,18 +180,36 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   const mathHtml = await (await fetch(`${baseUrl}/apps/mathbulb/`)).text();
   assert.ok(mathHtml.includes('/hub-bridge.js'));
 
+  // ChessBulb static assets & markdown checklist serve HTTP 200
+  const chessHtmlRes = await fetch(`${baseUrl}/apps/chessbulb/index.html`);
+  assert.equal(chessHtmlRes.status, 200);
+  const chessHtml = await chessHtmlRes.text();
+  assert.ok(chessHtml.includes('Chess<span class="brand-accent">Bulb</span>'));
+  assert.ok(chessHtml.includes('href="/"'));
+
+  const chessPuzzlesRes = await fetch(`${baseUrl}/apps/chessbulb/puzzles.json`);
+  assert.equal(chessPuzzlesRes.status, 200);
+  const chessPuzzles = await chessPuzzlesRes.json();
+  assert.equal(chessPuzzles.puzzles.length, 406);
+
+  const chessChecklistRes = await fetch(`${baseUrl}/apps/chessbulb/checklist.md`);
+  assert.equal(chessChecklistRes.status, 200);
+  assert.ok((chessChecklistRes.headers.get('content-type') || '').includes('text/markdown'));
+  const chessChecklist = await chessChecklistRes.text();
+  assert.ok(chessChecklist.includes('Starter Openings'));
+
   // 8. Path traversal protection
   const travRes = await fetch(`${baseUrl}/apps/spellbulb/../../package.json`);
   assert.ok(travRes.status === 404 || travRes.status === 403);
 
-  // 9. Drop-in app auto-discovery (e.g., ChessBulb)
-  const chessDir = path.join(sandbox, 'apps', 'chessbulb');
-  fs.mkdirSync(chessDir, { recursive: true });
-  fs.writeFileSync(path.join(chessDir, 'index.html'), '<!doctype html><h1>ChessBulb</h1>');
+  // 9. Drop-in app auto-discovery
+  const dropInDir = path.join(sandbox, 'apps', 'musicbulb');
+  fs.mkdirSync(dropInDir, { recursive: true });
+  fs.writeFileSync(path.join(dropInDir, 'index.html'), '<!doctype html><h1>MusicBulb</h1>');
   fs.writeFileSync(
-    path.join(chessDir, 'app.json'),
-    JSON.stringify({ id: 'chessbulb', name: 'ChessBulb', icon: '♟️', order: 3 })
+    path.join(dropInDir, 'app.json'),
+    JSON.stringify({ id: 'musicbulb', name: 'MusicBulb', icon: '🎵', order: 4 })
   );
   const appsAfter = await (await fetch(`${baseUrl}/api/apps`)).json();
-  assert.deepEqual(appsAfter.apps.map((a) => a.id), ['spellbulb', 'mathbulb', 'chessbulb']);
+  assert.deepEqual(appsAfter.apps.map((a) => a.id), ['spellbulb', 'mathbulb', 'chessbulb', 'musicbulb']);
 });

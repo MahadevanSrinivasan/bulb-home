@@ -2,7 +2,7 @@
 
 [![Verify Setup (macOS, Windows, Linux)](https://github.com/MahadevanSrinivasan/bulb-home/actions/workflows/ci.yml/badge.svg)](https://github.com/MahadevanSrinivasan/bulb-home/actions/workflows/ci.yml)
 
-Run your own private, ad-free, zero-tracking **Family Learning Hub** (**SpellBulb** + **MathBulb** + drop-in **ChessBulb**) right on your **home Wi-Fi**—with **zero `npm install`**, a scannable **QR code** for kids' iPads & phones, an in-browser **Family Setup** page, and **Agent RSI Performance Export**.
+Run your own private, ad-free, zero-tracking **Family Learning Hub** (**SpellBulb** + **MathBulb** + **ChessBulb**) right on your **home Wi-Fi**—with **zero `npm install`**, a scannable **QR code** for kids' iPads & phones, an in-browser **Family Setup** page, and **Agent RSI Performance Export**.
 
 ---
 
@@ -37,18 +37,19 @@ Open **`http://<your-ip>:8080/setup.html`** (or click **⚙️ Family Setup** on
 - Choose **MathBulb** defaults (Step-by-Step, Slow Think, or Fast; questions per round).
 
 ### 2. Direct JSON / AI Agent (RSI Loop)
-Both **SpellBulb** and **MathBulb** include a one-click **🤖 Copy for Agent (RSI)** and **⬇ Download JSON** button:
+**SpellBulb**, **MathBulb**, and **ChessBulb** all include one-click **🤖 Copy for Agent (RSI)** and **⬇ Download JSON** buttons:
 1. After a few practice rounds, click **Copy for Agent (RSI)**.
 2. Paste the report into your favorite AI coding agent (Antigravity, Claude, Gemini, etc.).
 3. Ask the agent to update `data/family-config.json` with a targeted weekly word list, add new phonics hints, or tune MathBulb decks based on your child's exact misspellings, response times, and System 2 trap patterns!
 
 ---
 
-## 🧩 Included Apps & Dropping In More (e.g., ChessBulb)
+## 🧩 Included Apps & Dropping In More
 
 - **💡 SpellBulb** (`apps/spellbulb/`): Calm spelling practice with browser speech synthesis, LCS character diff, Leitner spaced repetition, Pre-Reader mode, school lists, and RSI export.
 - **🧮 MathBulb** (`apps/mathbulb/`): Think-slow System 2 mental math with step-by-step scaffolding, sanity-check estimates, trap catching, scratchpad, local Wi-Fi progress sync, and RSI export.
-- **♟️ Drop-In Slot (`apps/`)**: Drop **ChessBulb** (or any static web app) into `apps/<app-name>/` with an `index.html` and optional `app.json`—Bulb Home discovers it automatically! See [`apps/README.md`](apps/README.md).
+- **♟️ ChessBulb** (`apps/chessbulb/`): RSI-friendly Woodpecker chess tactics trainer (406 CC0 Lichess puzzles across Foundations, Tactics, Combos, and Openings & Traps), voice & zero-click dwell modes, every-move checklist, and RSI export.
+- **➕ Drop-In Slot (`apps/`)**: Drop any static web app into `apps/<app-name>/` with an `index.html` and optional `app.json`—Bulb Home discovers it automatically! See [`apps/README.md`](apps/README.md).
 
 ---
 

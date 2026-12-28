@@ -1,0 +1,8 @@
+{
+  "id": "chessbulb",
+  "name": "ChessBulb",
+  "icon": "♟️",
+  "tagline": "Woodpecker chess tactics, openings & RSI training.",
+  "accent": "#f59e0b",
+  "order": 3
+}

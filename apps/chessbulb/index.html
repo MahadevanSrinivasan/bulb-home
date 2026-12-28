@@ -1,0 +1,4343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessBulb — Woodpecker Tactics Trainer</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ChessBulb" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C19.85 4 10 13.85 10 26c0 7.7 3.98 14.47 10 18.38V50h24v-5.62c6.02-3.91 10-10.68 10-18.38C54 13.85 44.15 4 32 4z' fill='%23fbbf24' stroke='%23b45309' stroke-width='2.5'/%3E%3Crect x='22' y='50' width='20' height='5' rx='2' fill='%2394a3b8'/%3E%3Cpath d='M25 56h14l-2 4H27z' fill='%2364748b'/%3E%3Cpath d='M39.5 14.5c-2.2-1.8-6-2.2-8.5-1.4L29 10.5 27.2 13c-3.2 1.2-6.2 4.6-7.2 8.2l3 1.4c-.9 1.6-2.4 2.7-4 3 .4 1.8 1.8 2.8 3.5 2.4 1.4-.3 2.8-1.2 3.8-2.6-.7 3.2-4.6 4.8-5.1 10.6H41c.4-7.6-2.2-14.2-1.5-21.5z' fill='%230f172a'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --light-sq: #eeeed2;
+      --dark-sq: #769656;
+      --sq-selected: rgba(250, 204, 21, 0.58);
+      --sq-last: rgba(250, 204, 21, 0.36);
+      --sq-hint: rgba(245, 158, 11, 0.6);
+      --sq-wrong: rgba(239, 68, 68, 0.55);
+      --green: #22c55e;
+      --green-dim: #15803d;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --dwell-ms: 500ms;
+    }
+
+    :root[data-theme="slate"] {
+      --light-sq: #e2e8f0;
+      --dark-sq: #475569;
+      --sq-selected: rgba(56, 189, 248, 0.52);
+    }
+
+    :root[data-theme="warm"] {
+      --light-sq: #f5e6c8;
+      --dark-sq: #8b5a2b;
+      --sq-selected: rgba(245, 158, 11, 0.58);
+    }
+
+    :root[data-theme="high_contrast"] {
+      --light-sq: #ffffff;
+      --dark-sq: #1e293b;
+      --sq-selected: rgba(250, 204, 21, 0.72);
+      --sq-last: rgba(250, 204, 21, 0.44);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top, #172036 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 28px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.28));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-accent {
+      color: var(--amber);
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hub-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .hub-back-link:hover {
+      background: #283548;
+      border-color: #64748b;
+    }
+
+    .btn-rules {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-rules:hover {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--amber);
+    }
+
+    .btn-profile {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      border-radius: 999px;
+      max-width: 190px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-profile:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--blue);
+    }
+
+    .save-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+
+    .save-dot.saving {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .dashboard-rsi-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dashboard-rsi-row .btn {
+      flex: 1 1 auto;
+      white-space: nowrap;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-copied {
+      border-color: rgba(34, 197, 94, 0.7);
+      background: rgba(34, 197, 94, 0.18);
+      color: #bbf7d0;
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 8px 2px;
+      opacity: 0.88;
+    }
+
+    .app-footer a {
+      color: #cbd5e1;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 21px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 5px;
+      width: 100%;
+      height: 5px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      transition: width 0.25s ease;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      background: #283548;
+      border-color: #475569;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: #166534;
+      border-color: #22c55e;
+      color: #f0fdf4;
+    }
+
+    .btn-primary:hover {
+      background: #15803d;
+    }
+
+    .btn-voice {
+      padding: 12px 18px;
+      font-size: 15px;
+      border-width: 1.5px;
+      width: 100%;
+    }
+
+    .btn-voice.listening {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #ef4444;
+      color: #fecaca;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 540px) minmax(300px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    body.board-size-compact .workspace {
+      grid-template-columns: minmax(280px, 420px) minmax(300px, 1fr);
+    }
+
+    body.board-size-large .app-shell {
+      max-width: 1240px;
+    }
+
+    body.board-size-large .workspace {
+      grid-template-columns: minmax(340px, 660px) minmax(300px, 1fr);
+    }
+
+    body.rsi-large-targets .btn,
+    body.rsi-large-targets .thumb-btn,
+    body.rsi-large-targets .tab-btn,
+    body.rsi-large-targets .choice-pill {
+      min-height: 56px;
+      padding: 12px 18px;
+      font-size: 15.5px;
+    }
+
+    body.rsi-large-targets .move-input {
+      min-height: 56px;
+      font-size: 17px;
+    }
+
+    body.rsi-large-targets .action-grid,
+    body.rsi-large-targets .thumb-action-row,
+    body.rsi-large-targets .nav-arrows {
+      gap: 12px;
+    }
+
+    body.rsi-large-targets .toggle-label input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+    }
+
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .board-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      user-select: none;
+      background: var(--dark-sq);
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .square.light {
+      background: var(--light-sq);
+      color: var(--dark-sq);
+    }
+
+    .square.dark {
+      background: var(--dark-sq);
+      color: var(--light-sq);
+    }
+
+    .square.selected::after,
+    .square.last-move::after,
+    .square.hint-sq::after,
+    .square.wrong-sq::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .square.last-move::after {
+      background: var(--sq-last);
+    }
+
+    .square.selected::after {
+      background: var(--sq-selected);
+      box-shadow: inset 0 0 0 3px #facc15;
+    }
+
+    .square.hint-sq::after {
+      background: var(--sq-hint);
+      box-shadow: inset 0 0 0 3px #f59e0b;
+    }
+
+    .square.wrong-sq::after {
+      background: var(--sq-wrong);
+      box-shadow: inset 0 0 0 3px #ef4444;
+    }
+
+    @keyframes dwellPulse {
+      0% {
+        transform: scale(0.45);
+        opacity: 0.35;
+      }
+      100% {
+        transform: scale(0.92);
+        opacity: 0.98;
+      }
+    }
+
+    .square.dwelling::before {
+      content: "";
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+      z-index: 3;
+      pointer-events: none;
+      animation: dwellPulse var(--dwell-ms, 500ms) linear forwards;
+    }
+
+    .coord-rank {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .coord-file {
+      position: absolute;
+      bottom: 3px;
+      right: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .piece-svg {
+      width: 88%;
+      height: 88%;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
+    }
+
+    .arrow-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .promo-bar {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--amber);
+      border-radius: 10px;
+      padding: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .promo-bar.visible {
+      display: flex;
+    }
+
+    .promo-choices {
+      display: flex;
+      gap: 6px;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .puzzle-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .puzzle-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .turn-pill {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+
+    .turn-pill.white {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    .turn-pill.black {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab-btn.active {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .move-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .move-input {
+      flex: 1;
+      background: #0f172a;
+      border: 1.5px solid #475569;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .move-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .shortcut-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    kbd {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-family: ui-monospace, monospace;
+      color: var(--text);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .voice-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .transcript-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      min-height: 38px;
+    }
+
+    .transcript-text {
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .transcript-badge {
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-box.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #dcfce7;
+    }
+
+    .feedback-box.err {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fee2e2;
+    }
+
+    .feedback-box.hint {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fef3c7;
+    }
+
+    .feedback-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .mobile-topbar,
+    .mobile-under-board {
+      display: none;
+    }
+
+    .rules-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+
+    .rules-modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .rules-modal-panel {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      box-shadow: -16px 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .rules-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+      flex-shrink: 0;
+    }
+
+    .rules-modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .rules-modal-title-wrap h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .rules-modal-body {
+      padding: 16px 20px 28px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .rules-modal-body h1 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #f8fafc;
+    }
+
+    .rules-modal-body h2 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      color: var(--amber);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .rules-modal-body p {
+      margin: 8px 0;
+      color: #cbd5e1;
+    }
+
+    .rules-modal-body ul,
+    .rules-modal-body ol {
+      margin: 6px 0 10px;
+      padding-left: 20px;
+      color: #e2e8f0;
+    }
+
+    .rules-modal-body li {
+      margin: 5px 0;
+    }
+
+    .rules-modal-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .rules-modal-body blockquote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 0 8px 8px 0;
+      color: #fef3c7;
+    }
+
+    .rules-modal-body code {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      color: #fde68a;
+    }
+
+    .settings-modal-body {
+      padding: 16px 20px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .settings-section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+    }
+
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .profile-card:hover {
+      border-color: #64748b;
+      background: #172033;
+    }
+
+    .profile-card.active {
+      border-color: var(--blue);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .profile-card-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .profile-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .profile-active-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+    }
+
+    .profile-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .profile-del-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.1);
+      flex-shrink: 0;
+    }
+
+    .profile-del-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: var(--red);
+    }
+
+    .new-profile-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .setting-input,
+    .setting-select {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .setting-input:focus,
+    .setting-select:focus {
+      border-color: var(--blue);
+    }
+
+    .new-profile-form .setting-input {
+      flex: 1 1 140px;
+    }
+
+    .new-profile-form .setting-select {
+      flex: 1 1 160px;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-row-inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .choice-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .choice-pill:hover {
+      border-color: #64748b;
+      color: var(--text);
+    }
+
+    .choice-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--blue);
+      color: #f0f9ff;
+    }
+
+    .range-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .range-num {
+      width: 72px;
+      text-align: center;
+    }
+
+    .switch-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 839px) {
+      body {
+        padding: 8px 10px 20px;
+      }
+
+      .app-shell {
+        gap: 8px;
+      }
+
+      .topbar {
+        order: 4;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .brand h1 {
+        font-size: 15px;
+      }
+
+      .mobile-topbar {
+        order: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px 6px;
+        min-height: 36px;
+        width: 100%;
+        max-width: min(96vw, 420px);
+        margin: 0 auto;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .mobile-brand-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .mobile-topbar .turn-pill {
+        font-size: 10.5px;
+        padding: 2px 6px;
+      }
+
+      .mobile-cycle-pos {
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+        letter-spacing: -0.01em;
+      }
+
+      .mobile-acc-pill {
+        font-size: 10.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        color: var(--green);
+      }
+
+      .mobile-profile-btn {
+        font-size: 10.5px;
+        padding: 3px 6px;
+        border-radius: 999px;
+        flex-shrink: 1;
+        min-width: 0;
+        max-width: 82px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-rules-btn {
+        font-size: 10.5px;
+        padding: 3px 7px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+
+      .mobile-hub-link {
+        font-size: 10.5px;
+        padding: 3px 7px;
+        border-radius: 999px;
+      }
+
+      @media (max-width: 400px) {
+        .mobile-brand-mini {
+          display: none;
+        }
+      }
+
+      .rules-modal-panel {
+        max-width: 100%;
+        border-left: none;
+      }
+
+      .workspace,
+      body.board-size-compact .workspace,
+      body.board-size-large .workspace {
+        order: 2;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .board-column {
+        gap: 8px;
+      }
+
+      .board-frame {
+        width: 100%;
+        max-width: min(96vw, 420px);
+        aspect-ratio: 1 / 1;
+        margin: 0 auto;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      }
+
+      body.board-size-compact .board-frame {
+        max-width: min(86vw, 340px);
+      }
+
+      body.board-size-large .board-frame {
+        max-width: min(98vw, 460px);
+      }
+
+      .coord-rank,
+      .coord-file {
+        font-size: clamp(9px, 2.3vw, 11px);
+      }
+
+      .promo-bar {
+        width: 100%;
+        max-width: min(96vw, 420px);
+        margin: 0 auto;
+        flex-wrap: wrap;
+      }
+
+      .mobile-under-board {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        max-width: min(96vw, 420px);
+        margin: 0 auto;
+      }
+
+      .mobile-feedback-box {
+        height: 46px;
+        min-height: 46px;
+        max-height: 46px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        line-height: 1.28;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 9px;
+      }
+
+      .mobile-feedback-msg {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .thumb-action-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .thumb-btn {
+        min-height: 48px;
+        padding: 8px 4px;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 10px;
+      }
+
+      .thumb-btn.listening {
+        background: rgba(239, 68, 68, 0.18);
+        border-color: #ef4444;
+        color: #fecaca;
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+      }
+
+      .side-column .card {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .side-column .puzzle-header .turn-pill,
+      .side-column #voice-btn,
+      .side-column .shortcut-hint,
+      .side-column #feedback-box,
+      .side-column #hint-btn,
+      .side-column #reveal-btn,
+      .side-column #skip-btn {
+        display: none;
+      }
+
+      .side-column .action-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .side-column #retry-btn,
+      .side-column .nav-arrows .btn,
+      .side-column .move-form .btn {
+        min-height: 42px;
+      }
+
+      .tab-btn {
+        min-height: 36px;
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .dashboard {
+        order: 3;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .dashboard .dashboard-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .dashboard .dashboard-rsi-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .dashboard .dashboard-actions .btn {
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="mobile-topbar" aria-label="Puzzle status">
+      <a class="hub-back-link mobile-hub-link" href="/" title="Back to Bulb Home Hub">← Hub</a>
+      <span class="mobile-brand-mini" title="ChessBulb — Woodpecker Tactics Trainer">
+        <svg viewBox="0 0 64 64" width="18" height="18" aria-hidden="true">
+          <path d="M32 4C19.85 4 10 13.85 10 26c0 7.7 3.98 14.47 10 18.38V50h24v-5.62c6.02-3.91 10-10.68 10-18.38C54 13.85 44.15 4 32 4z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+          <rect x="22" y="50" width="20" height="5" rx="2" fill="#94a3b8"/>
+          <path d="M25 56h14l-2 4H27z" fill="#64748b"/>
+          <path d="M39.5 14.5c-2.2-1.8-6-2.2-8.5-1.4L29 10.5 27.2 13c-3.2 1.2-6.2 4.6-7.2 8.2l3 1.4c-.9 1.6-2.4 2.7-4 3 .4 1.8 1.8 2.8 3.5 2.4 1.4-.3 2.8-1.2 3.8-2.6-.7 3.2-4.6 4.8-5.1 10.6H41c.4-7.6-2.2-14.2-1.5-21.5z" fill="#0f172a"/>
+        </svg>
+      </span>
+      <span class="turn-pill white" id="mobile-turn-pill">White to move</span>
+      <span class="mobile-cycle-pos" id="mobile-cycle-pos">C1 · #1/128</span>
+      <span class="mobile-acc-pill" id="mobile-accuracy-pill">—</span>
+      <button class="btn btn-profile mobile-profile-btn" id="mobile-profile-btn" type="button" title="Profiles &amp; RSI Settings">👤 Player 1</button>
+      <button class="btn btn-rules mobile-rules-btn" id="mobile-rules-btn" type="button">Rules</button>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <a class="hub-back-link" href="/" title="Back to Bulb Home Hub">← Hub</a>
+        <svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+          <path d="M32 4C19.85 4 10 13.85 10 26c0 7.7 3.98 14.47 10 18.38V50h24v-5.62c6.02-3.91 10-10.68 10-18.38C54 13.85 44.15 4 32 4z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+          <rect x="22" y="50" width="20" height="5" rx="2" fill="#94a3b8"/>
+          <path d="M25 56h14l-2 4H27z" fill="#64748b"/>
+          <path d="M39.5 14.5c-2.2-1.8-6-2.2-8.5-1.4L29 10.5 27.2 13c-3.2 1.2-6.2 4.6-7.2 8.2l3 1.4c-.9 1.6-2.4 2.7-4 3 .4 1.8 1.8 2.8 3.5 2.4 1.4-.3 2.8-1.2 3.8-2.6-.7 3.2-4.6 4.8-5.1 10.6H41c.4-7.6-2.2-14.2-1.5-21.5z" fill="#0f172a"/>
+        </svg>
+        <div class="brand-text">
+          <h1>Chess<span class="brand-accent">Bulb</span></h1>
+          <span class="brand-subtitle">Woodpecker Tactics Trainer</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-profile" id="profile-btn" type="button" title="Switch profile &amp; customize RSI settings">
+          👤 Player 1 ▾
+        </button>
+        <button class="btn btn-rules" id="rules-btn" type="button" title="View 3-Step System &amp; 9 Lessons">
+          Rules
+        </button>
+        <div class="save-status" id="save-status">
+          <span class="save-dot" id="save-dot"></span>
+          <span id="save-status-text">Saved locally in this browser</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard">
+      <div class="stat-card">
+        <span class="stat-label">Cycle</span>
+        <span class="stat-value" id="stat-cycle">#1</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Progress</span>
+        <span class="stat-value" id="stat-progress">0 / 128</span>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Accuracy</span>
+        <span class="stat-value" id="stat-accuracy">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Avg Time</span>
+        <span class="stat-value" id="stat-avg-time">—</span>
+      </div>
+      <div class="dashboard-actions">
+        <button class="btn btn-primary" id="next-cycle-btn" type="button" title="Increment cycle counter and start a fresh Woodpecker pass">
+          Start Next Cycle
+        </button>
+        <div class="dashboard-rsi-row">
+          <button class="btn" id="copy-report-btn" type="button" title="Copy Markdown batch summary of current cycle to clipboard">
+            🤖 Copy for Agent (RSI)
+          </button>
+          <button class="btn" id="download-json-btn" type="button" title="Download full RSI performance JSON report">
+            ⬇ Download JSON
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <div class="board-column">
+        <div class="board-frame" id="board-frame">
+          <div class="board-grid" id="board-grid"></div>
+          <svg class="arrow-overlay" id="arrow-overlay" viewBox="0 0 800 800" preserveAspectRatio="none">
+            <defs>
+              <marker id="arrow-green" markerWidth="4" markerHeight="4" refX="2.7" refY="2" orient="auto">
+                <polygon points="0 0.4, 3.6 2, 0 3.6" fill="#22c55e" />
+              </marker>
+              <marker id="arrow-red" markerWidth="4" markerHeight="4" refX="2.7" refY="2" orient="auto">
+                <polygon points="0 0.4, 3.6 2, 0 3.6" fill="#ef4444" />
+              </marker>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="promo-bar" id="promo-bar">
+          <span>Choose promotion piece:</span>
+          <div class="promo-choices">
+            <button class="btn" type="button" data-promo="Q">Queen</button>
+            <button class="btn" type="button" data-promo="R">Rook</button>
+            <button class="btn" type="button" data-promo="B">Bishop</button>
+            <button class="btn" type="button" data-promo="N">Knight</button>
+          </div>
+        </div>
+
+        <div class="mobile-under-board">
+          <div class="feedback-box mobile-feedback-box" id="mobile-feedback-box">
+            <div class="mobile-feedback-msg" id="mobile-feedback-msg">Ready. Find the best continuation.</div>
+          </div>
+          <div class="thumb-action-row" role="group" aria-label="Quick actions">
+            <button class="btn thumb-btn" type="button" id="mobile-voice-btn">Voice</button>
+            <button class="btn thumb-btn" type="button" id="mobile-hint-btn">Hint</button>
+            <button class="btn thumb-btn" type="button" id="mobile-reveal-btn">Reveal</button>
+            <button class="btn btn-primary thumb-btn" type="button" id="mobile-next-btn">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-column">
+        <div class="card">
+          <div class="filter-row">
+            <div class="tabs" role="tablist" aria-label="Puzzle filter">
+              <button class="tab-btn active" type="button" data-filter="all" id="tab-all">All (0)</button>
+              <button class="tab-btn" type="button" data-filter="remaining" id="tab-remaining">Remaining (0)</button>
+              <button class="tab-btn" type="button" data-filter="missed" id="tab-missed">Missed (0)</button>
+            </div>
+            <div class="nav-arrows">
+              <button class="btn" type="button" id="prev-btn" title="Previous puzzle">Prev</button>
+              <span id="queue-pos" style="font-size:13px; color:var(--muted); min-width:56px; text-align:center;">1 / 128</span>
+              <button class="btn" type="button" id="next-btn" title="Next puzzle (n)">Next</button>
+            </div>
+          </div>
+
+          <div class="puzzle-header">
+            <h2 class="puzzle-title" id="puzzle-title">Loading puzzles...</h2>
+            <span class="turn-pill white" id="turn-pill">White to move</span>
+          </div>
+
+          <div class="voice-box">
+            <button class="btn btn-voice" id="voice-btn" type="button">
+              Voice Mode: OFF (press v)
+            </button>
+            <div class="transcript-pill">
+              <span class="transcript-text" id="transcript-text">Say e.g. "rook a1 to a6", "bishop f6", "hint", "next"</span>
+              <span class="transcript-badge" id="transcript-badge">IDLE</span>
+            </div>
+          </div>
+
+          <form class="move-form" id="move-form" autocomplete="off">
+            <input
+              id="move-input"
+              class="move-input"
+              type="text"
+              placeholder="Type move: a1a6, rxa6, bf6 + Enter"
+              aria-label="Enter chess move"
+            />
+            <button class="btn btn-primary" type="submit">Play</button>
+          </form>
+
+          <div class="shortcut-hint">
+            Zero-drag click-to-move (click piece, then target square).
+            Empty-input shortcuts: <kbd>h</kbd> Hint, <kbd>n</kbd> Next, <kbd>r</kbd> Retry, <kbd>v</kbd> Voice.
+            Use <kbd>Shift</kbd>+<kbd>R</kbd>/<kbd>N</kbd>/<kbd>H</kbd> for SAN starting with R/N/h.
+          </div>
+
+          <div class="action-grid">
+            <button class="btn" type="button" id="hint-btn">Hint (h)</button>
+            <button class="btn" type="button" id="retry-btn">Retry (r)</button>
+            <button class="btn" type="button" id="reveal-btn">Reveal</button>
+            <button class="btn" type="button" id="skip-btn">Skip (n)</button>
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div id="feedback-msg">Ready. Find the best continuation.</div>
+            <div class="feedback-actions" id="feedback-actions"></div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-label">
+              <input type="checkbox" id="auto-advance-toggle" checked />
+              <span id="auto-advance-label">Auto-advance after correct solve (900ms)</span>
+            </label>
+            <span id="timer-readout" style="font-variant-numeric: tabular-nums;">0.0s</span>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="app-footer">
+      Puzzles sourced from the <a href="https://database.lichess.org/" target="_blank" rel="noopener noreferrer">Lichess Open Puzzle Database</a> (CC0).
+    </footer>
+  </div>
+
+  <div class="rules-modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title" hidden>
+    <div class="rules-modal-panel">
+      <div class="rules-modal-header">
+        <div class="rules-modal-title-wrap">
+          <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+            <path d="M32 4C19.85 4 10 13.85 10 26c0 7.7 3.98 14.47 10 18.38V50h24v-5.62c6.02-3.91 10-10.68 10-18.38C54 13.85 44.15 4 32 4z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+            <rect x="22" y="50" width="20" height="5" rx="2" fill="#94a3b8"/>
+            <path d="M25 56h14l-2 4H27z" fill="#64748b"/>
+            <path d="M39.5 14.5c-2.2-1.8-6-2.2-8.5-1.4L29 10.5 27.2 13c-3.2 1.2-6.2 4.6-7.2 8.2l3 1.4c-.9 1.6-2.4 2.7-4 3 .4 1.8 1.8 2.8 3.5 2.4 1.4-.3 2.8-1.2 3.8-2.6-.7 3.2-4.6 4.8-5.1 10.6H41c.4-7.6-2.2-14.2-1.5-21.5z" fill="#0f172a"/>
+          </svg>
+          <h2 id="rules-modal-title">Chess<span class="brand-accent">Bulb</span> Rules &amp; Checklist</h2>
+        </div>
+        <button class="btn" id="rules-close-btn" type="button" aria-label="Close rules">Close</button>
+      </div>
+      <div class="rules-modal-body" id="rules-modal-body">
+        <p>Loading checklist...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rules-modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="rules-modal-panel">
+      <div class="rules-modal-header">
+        <div class="rules-modal-title-wrap">
+          <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+            <path d="M32 4C19.85 4 10 13.85 10 26c0 7.7 3.98 14.47 10 18.38V50h24v-5.62c6.02-3.91 10-10.68 10-18.38C54 13.85 44.15 4 32 4z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+            <rect x="22" y="50" width="20" height="5" rx="2" fill="#94a3b8"/>
+            <path d="M25 56h14l-2 4H27z" fill="#64748b"/>
+            <path d="M39.5 14.5c-2.2-1.8-6-2.2-8.5-1.4L29 10.5 27.2 13c-3.2 1.2-6.2 4.6-7.2 8.2l3 1.4c-.9 1.6-2.4 2.7-4 3 .4 1.8 1.8 2.8 3.5 2.4 1.4-.3 2.8-1.2 3.8-2.6-.7 3.2-4.6 4.8-5.1 10.6H41c.4-7.6-2.2-14.2-1.5-21.5z" fill="#0f172a"/>
+          </svg>
+          <h2 id="settings-modal-title">Profiles &amp; <span class="brand-accent">RSI</span> Settings</h2>
+        </div>
+        <button class="btn" id="settings-close-btn" type="button" aria-label="Close settings">Close</button>
+      </div>
+      <div class="settings-modal-body">
+        <section class="settings-section" aria-label="Profiles">
+          <h3 class="settings-section-title">Profiles</h3>
+          <div class="profile-list" id="profile-list"></div>
+          <form class="new-profile-form" id="new-profile-form">
+            <input
+              id="new-profile-name"
+              class="setting-input"
+              type="text"
+              placeholder="+ New profile name..."
+              maxlength="32"
+              required
+              aria-label="New profile name"
+            />
+            <select id="new-profile-preset" class="setting-select" aria-label="Profile preset">
+              <option value="default">Standard</option>
+              <option value="rsi_voice">RSI Hands-Free Voice</option>
+              <option value="rsi_dwell">RSI Zero-Click Dwell</option>
+              <option value="beginner_64">Beginner Mate-in-1 (1–64)</option>
+            </select>
+            <button class="btn btn-primary" type="submit">+ Add</button>
+          </form>
+        </section>
+
+        <section class="settings-section" aria-label="RSI and UI Customization">
+          <h3 class="settings-section-title">RSI &amp; Board Customization</h3>
+
+          <div class="setting-row">
+            <span class="setting-label">Board Theme</span>
+            <div class="choice-group" data-setting-group="board_theme">
+              <button class="choice-pill" type="button" data-value="classic">Classic Green</button>
+              <button class="choice-pill" type="button" data-value="slate">Slate Blue</button>
+              <button class="choice-pill" type="button" data-value="warm">Warm Bulb</button>
+              <button class="choice-pill" type="button" data-value="high_contrast">High Contrast</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">Board Size</span>
+            <div class="choice-group" data-setting-group="board_size">
+              <button class="choice-pill" type="button" data-value="compact">Compact</button>
+              <button class="choice-pill" type="button" data-value="medium">Medium</button>
+              <button class="choice-pill" type="button" data-value="large">Large</button>
+            </div>
+          </div>
+
+          <div class="setting-row setting-row-inline">
+            <div>
+              <div class="setting-label">Large RSI Buttons (56px+)</div>
+              <div class="setting-desc">Enlarges buttons, input, and spacing for low-strain tapping</div>
+            </div>
+            <input class="switch-checkbox" type="checkbox" id="setting-large-targets" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Zero-Click Dwell Mode (RSI)</div>
+              <div class="setting-desc">Hovering a piece or legal square automatically selects/moves without clicking</div>
+            </div>
+            <div class="choice-group" data-setting-group="dwell_click_ms">
+              <button class="choice-pill" type="button" data-value="0">Off</button>
+              <button class="choice-pill" type="button" data-value="500">500ms</button>
+              <button class="choice-pill" type="button" data-value="800">800ms</button>
+            </div>
+          </div>
+
+          <div class="setting-row setting-row-inline">
+            <div>
+              <div class="setting-label">Voice Auto-Listen</div>
+              <div class="setting-desc">Keep Web Speech API listening continuously across puzzles</div>
+            </div>
+            <input class="switch-checkbox" type="checkbox" id="setting-voice-auto-start" />
+          </div>
+
+          <div class="setting-row setting-row-inline">
+            <div>
+              <div class="setting-label">Audio Chimes (Web Audio)</div>
+              <div class="setting-desc">Subtle synthesized ding on correct move and soft low tone on miss</div>
+            </div>
+            <input class="switch-checkbox" type="checkbox" id="setting-sound-feedback" />
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">Auto-Advance Delay</span>
+            <div class="choice-group" data-setting-group="auto_advance_ms">
+              <button class="choice-pill" type="button" data-value="0">Manual</button>
+              <button class="choice-pill" type="button" data-value="500">Fast (500ms)</button>
+              <button class="choice-pill" type="button" data-value="900">Normal (900ms)</button>
+              <button class="choice-pill" type="button" data-value="1500">Slow (1500ms)</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">Puzzle Pack</span>
+            <div class="setting-desc">Select rating tier or openings starter kit (resets range to full pack)</div>
+            <div class="choice-group" data-setting-group="puzzle_pack">
+              <button class="choice-pill" type="button" data-value="foundations">Foundations 600–900</button>
+              <button class="choice-pill" type="button" data-value="tactics">Tactics 900–1200</button>
+              <button class="choice-pill" type="button" data-value="combos">Combos 1200–1500</button>
+              <button class="choice-pill" type="button" data-value="openings">Openings &amp; Traps (22 drills)</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label" id="puzzle-range-label">Puzzle Range (1–128)</span>
+            <div class="choice-group" id="range-preset-group">
+              <button class="choice-pill" type="button" id="range-all-btn" data-range="1-128">All 1–128</button>
+              <button class="choice-pill" type="button" id="range-part1-btn" data-range="1-64">Part 1: 1–64</button>
+              <button class="choice-pill" type="button" id="range-part2-btn" data-range="65-128">Part 2: 65–128</button>
+            </div>
+            <div class="range-inputs">
+              <label class="setting-desc" for="setting-puzzle-start">Start</label>
+              <input class="setting-input range-num" type="number" id="setting-puzzle-start" min="1" max="128" value="1" />
+              <label class="setting-desc" for="setting-puzzle-end">End</label>
+              <input class="setting-input range-num" type="number" id="setting-puzzle-end" min="1" max="128" value="128" />
+              <button class="btn" type="button" id="apply-range-btn">Apply</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const FILES = "abcdefgh";
+      const RANKS = "12345678";
+      const PIECE_NAMES = { K: "King", Q: "Queen", R: "Rook", B: "Bishop", N: "Knight", P: "Pawn" };
+
+      // Crisp inline SVG paths for chess pieces (normalized 45x45 viewBox).
+      function renderPieceSvg(piece) {
+        const isWhite = piece === piece.toUpperCase();
+        const type = piece.toUpperCase();
+        const fill = isWhite ? "#ffffff" : "#1e293b";
+        const stroke = isWhite ? "#0f172a" : "#020617";
+        const detail = isWhite ? "#0f172a" : "#e2e8f0";
+
+        let body = "";
+        if (type === "P") {
+          body = `<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`;
+        } else if (type === "R") {
+          body = `
+            <g fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/>
+              <path d="M34 14l-3 3H14l-3-3"/>
+              <path d="M31 17v12.5H14V17"/>
+              <path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/>
+              <path d="M11 14h23" fill="none"/>
+            </g>`;
+          if (!isWhite) {
+            body += `<path d="M14 17h17M14 29.5h17M12 32h21" stroke="${detail}" stroke-width="1.2" fill="none"/>`;
+          }
+        } else if (type === "N") {
+          body = `
+            <g fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/>
+              <path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/>
+              <circle cx="15" cy="15.5" r="1.2" fill="${detail}" stroke="none"/>
+            </g>`;
+        } else if (type === "B") {
+          body = `
+            <g fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/>
+              <path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/>
+              <circle cx="22.5" cy="8" r="2.5"/>
+              <path d="M17.5 26h10M15 30h15M22.5 15.5v5M20 18h5" stroke="${detail}" fill="none"/>
+            </g>`;
+        } else if (type === "Q") {
+          body = `
+            <g fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/>
+              <path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-13.5V25L7 14l2 12z"/>
+              <path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/>
+              <path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" stroke="${detail}" fill="none"/>
+            </g>`;
+        } else if (type === "K") {
+          body = `
+            <g fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22.5 11.63V6M20 8h5" fill="none"/>
+              <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/>
+              <path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/>
+              <path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0" stroke="${detail}" fill="none"/>
+            </g>`;
+        }
+        return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${body}</svg>`;
+      }
+
+      // Lightweight chess board state + legal move generator for UI feedback & SAN resolution.
+      function parseFen(fen) {
+        const parts = fen.trim().split(/\s+/);
+        const rows = parts[0].split("/");
+        const grid = Array.from({ length: 8 }, () => Array(8).fill(null));
+        for (let r = 0; r < 8; r++) {
+          const rankIdx = 7 - r;
+          let f = 0;
+          for (const ch of rows[r]) {
+            if (ch >= "1" && ch <= "8") {
+              f += Number(ch);
+            } else {
+              grid[rankIdx][f++] = ch;
+            }
+          }
+        }
+        return {
+          grid,
+          side: parts[1] || "w",
+          castling: parts[2] || "-",
+          ep: parts[3] && parts[3] !== "-" ? parts[3] : null,
+        };
+      }
+
+      function sqToCoords(sq) {
+        return [FILES.indexOf(sq[0]), RANKS.indexOf(sq[1])];
+      }
+
+      function coordsToSq(f, r) {
+        return FILES[f] + RANKS[r];
+      }
+
+      function pieceSide(piece) {
+        return piece === piece.toUpperCase() ? "w" : "b";
+      }
+
+      function cloneState(st) {
+        return {
+          grid: st.grid.map((row) => row.slice()),
+          side: st.side,
+          castling: st.castling,
+          ep: st.ep,
+        };
+      }
+
+      function applyMoveOnState(st, move) {
+        const nxt = cloneState(st);
+        const [ff, fr] = sqToCoords(move.from);
+        const [tf, tr] = sqToCoords(move.to);
+        const piece = nxt.grid[fr][ff];
+        nxt.grid[fr][ff] = null;
+
+        if (move.ep) {
+          const capRank = st.side === "w" ? tr - 1 : tr + 1;
+          nxt.grid[capRank][tf] = null;
+        }
+        if (move.castle === "K") {
+          nxt.grid[fr][5] = nxt.grid[fr][7];
+          nxt.grid[fr][7] = null;
+        } else if (move.castle === "Q") {
+          nxt.grid[fr][3] = nxt.grid[fr][0];
+          nxt.grid[fr][0] = null;
+        }
+
+        if (move.promo) {
+          nxt.grid[tr][tf] = st.side === "w" ? move.promo.toUpperCase() : move.promo.toLowerCase();
+        } else {
+          nxt.grid[tr][tf] = piece;
+        }
+
+        if (piece && piece.toUpperCase() === "P" && Math.abs(tr - fr) === 2) {
+          nxt.ep = coordsToSq(ff, (fr + tr) / 2);
+        } else {
+          nxt.ep = null;
+        }
+        nxt.side = st.side === "w" ? "b" : "w";
+        return nxt;
+      }
+
+      function isSquareAttacked(st, tf, tr, bySide) {
+        const pawn = bySide === "w" ? "P" : "p";
+        const pSrcR = bySide === "w" ? tr - 1 : tr + 1;
+        if (pSrcR >= 0 && pSrcR < 8) {
+          for (const df of [-1, 1]) {
+            const sf = tf + df;
+            if (sf >= 0 && sf < 8 && st.grid[pSrcR][sf] === pawn) return true;
+          }
+        }
+        const knight = bySide === "w" ? "N" : "n";
+        for (const [df, dr] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+          const sf = tf + df, sr = tr + dr;
+          if (sf >= 0 && sf < 8 && sr >= 0 && sr < 8 && st.grid[sr][sf] === knight) return true;
+        }
+        const king = bySide === "w" ? "K" : "k";
+        for (const [df, dr] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) {
+          const sf = tf + df, sr = tr + dr;
+          if (sf >= 0 && sf < 8 && sr >= 0 && sr < 8 && st.grid[sr][sf] === king) return true;
+        }
+        const ortho = bySide === "w" ? ["R", "Q"] : ["r", "q"];
+        for (const [df, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          let sf = tf + df, sr = tr + dr;
+          while (sf >= 0 && sf < 8 && sr >= 0 && sr < 8) {
+            const occ = st.grid[sr][sf];
+            if (occ) {
+              if (ortho.includes(occ)) return true;
+              break;
+            }
+            sf += df; sr += dr;
+          }
+        }
+        const diag = bySide === "w" ? ["B", "Q"] : ["b", "q"];
+        for (const [df, dr] of [[1,1],[1,-1],[-1,1],[-1,-1]]) {
+          let sf = tf + df, sr = tr + dr;
+          while (sf >= 0 && sf < 8 && sr >= 0 && sr < 8) {
+            const occ = st.grid[sr][sf];
+            if (occ) {
+              if (diag.includes(occ)) return true;
+              break;
+            }
+            sf += df; sr += dr;
+          }
+        }
+        return false;
+      }
+
+      function generateLegalMoves(st) {
+        const pseudo = [];
+        const dir = st.side === "w" ? 1 : -1;
+        const startRank = st.side === "w" ? 1 : 6;
+        const promoRank = st.side === "w" ? 7 : 0;
+        const opp = st.side === "w" ? "b" : "w";
+
+        for (let r = 0; r < 8; r++) {
+          for (let f = 0; f < 8; f++) {
+            const piece = st.grid[r][f];
+            if (!piece || pieceSide(piece) !== st.side) continue;
+            const pt = piece.toUpperCase();
+            const fromSq = coordsToSq(f, r);
+
+            if (pt === "P") {
+              const r1 = r + dir;
+              if (r1 >= 0 && r1 < 8 && !st.grid[r1][f]) {
+                if (r1 === promoRank) {
+                  for (const promo of ["Q", "R", "B", "N"]) {
+                    pseudo.push({ from: fromSq, to: coordsToSq(f, r1), piece: "P", promo });
+                  }
+                } else {
+                  pseudo.push({ from: fromSq, to: coordsToSq(f, r1), piece: "P" });
+                  const r2 = r + 2 * dir;
+                  if (r === startRank && !st.grid[r2][f]) {
+                    pseudo.push({ from: fromSq, to: coordsToSq(f, r2), piece: "P" });
+                  }
+                }
+              }
+              for (const df of [-1, 1]) {
+                const cf = f + df;
+                if (cf < 0 || cf >= 8 || r1 < 0 || r1 >= 8) continue;
+                const target = st.grid[r1][cf];
+                const toSq = coordsToSq(cf, r1);
+                if (target && pieceSide(target) === opp) {
+                  if (r1 === promoRank) {
+                    for (const promo of ["Q", "R", "B", "N"]) {
+                      pseudo.push({ from: fromSq, to: toSq, piece: "P", promo });
+                    }
+                  } else {
+                    pseudo.push({ from: fromSq, to: toSq, piece: "P" });
+                  }
+                } else if (st.ep === toSq) {
+                  pseudo.push({ from: fromSq, to: toSq, piece: "P", ep: true });
+                }
+              }
+            } else if (pt === "N") {
+              for (const [df, dr] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+                const nf = f + df, nr = r + dr;
+                if (nf >= 0 && nf < 8 && nr >= 0 && nr < 8) {
+                  const occ = st.grid[nr][nf];
+                  if (!occ || pieceSide(occ) === opp) {
+                    pseudo.push({ from: fromSq, to: coordsToSq(nf, nr), piece: "N" });
+                  }
+                }
+              }
+            } else if (pt === "B" || pt === "R" || pt === "Q") {
+              const dirs = pt === "B"
+                ? [[1,1],[1,-1],[-1,1],[-1,-1]]
+                : pt === "R"
+                ? [[1,0],[-1,0],[0,1],[0,-1]]
+                : [[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+              for (const [df, dr] of dirs) {
+                let nf = f + df, nr = r + dr;
+                while (nf >= 0 && nf < 8 && nr >= 0 && nr < 8) {
+                  const occ = st.grid[nr][nf];
+                  if (!occ) {
+                    pseudo.push({ from: fromSq, to: coordsToSq(nf, nr), piece: pt });
+                  } else {
+                    if (pieceSide(occ) === opp) {
+                      pseudo.push({ from: fromSq, to: coordsToSq(nf, nr), piece: pt });
+                    }
+                    break;
+                  }
+                  nf += df; nr += dr;
+                }
+              }
+            } else if (pt === "K") {
+              for (const [df, dr] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) {
+                const nf = f + df, nr = r + dr;
+                if (nf >= 0 && nf < 8 && nr >= 0 && nr < 8) {
+                  const occ = st.grid[nr][nf];
+                  if (!occ || pieceSide(occ) === opp) {
+                    pseudo.push({ from: fromSq, to: coordsToSq(nf, nr), piece: "K" });
+                  }
+                }
+              }
+              const homeRank = st.side === "w" ? 0 : 7;
+              if (f === 4 && r === homeRank) {
+                const kf = st.side === "w" ? "K" : "k";
+                const qf = st.side === "w" ? "Q" : "q";
+                if (st.castling.includes(kf) && !st.grid[homeRank][5] && !st.grid[homeRank][6]
+                    && !isSquareAttacked(st, 4, homeRank, opp)
+                    && !isSquareAttacked(st, 5, homeRank, opp)
+                    && !isSquareAttacked(st, 6, homeRank, opp)) {
+                  pseudo.push({ from: fromSq, to: coordsToSq(6, homeRank), piece: "K", castle: "K" });
+                }
+                if (st.castling.includes(qf) && !st.grid[homeRank][1] && !st.grid[homeRank][2] && !st.grid[homeRank][3]
+                    && !isSquareAttacked(st, 4, homeRank, opp)
+                    && !isSquareAttacked(st, 3, homeRank, opp)
+                    && !isSquareAttacked(st, 2, homeRank, opp)) {
+                  pseudo.push({ from: fromSq, to: coordsToSq(2, homeRank), piece: "K", castle: "Q" });
+                }
+              }
+            }
+          }
+        }
+
+        const kingChar = st.side === "w" ? "K" : "k";
+        return pseudo.filter((mv) => {
+          const nxt = applyMoveOnState(st, mv);
+          for (let r = 0; r < 8; r++) {
+            for (let f = 0; f < 8; f++) {
+              if (nxt.grid[r][f] === kingChar) {
+                return !isSquareAttacked(nxt, f, r, opp);
+              }
+            }
+          }
+          return false;
+        });
+      }
+
+      function parseUserMoveText(rawText, boardState) {
+        let text = rawText.trim();
+        if (!text) return { error: "Empty move input." };
+
+        // Support Shift+H for h-pawn moves (e.g. H6, Hxg4, H5h6).
+        if (text[0] === "H") {
+          text = "h" + text.slice(1);
+        }
+
+        const legal = generateLegalMoves(boardState);
+        const noAnnot = text.replace(/[+#!?]/g, "").trim();
+
+        // 1. Castling
+        const upperNoSpace = noAnnot.replace(/\s+/g, "").toUpperCase();
+        if (upperNoSpace === "O-O" || upperNoSpace === "0-0") {
+          const m = legal.find((mv) => mv.castle === "K");
+          return m ? { move: m, label: "O-O" } : { error: "Kingside castling is not legal here." };
+        }
+        if (upperNoSpace === "O-O-O" || upperNoSpace === "0-0-0") {
+          const m = legal.find((mv) => mv.castle === "Q");
+          return m ? { move: m, label: "O-O-O" } : { error: "Queenside castling is not legal here." };
+        }
+
+        // 2. Coordinate form: a1a6, a1-a6, a1 a6, c7c8n, c7c8=n
+        const coordCompact = noAnnot.replace(/[\s\-to]+/gi, (match) =>
+          match.toLowerCase() === "to" ? "" : ""
+        );
+        const coordMatch = noAnnot
+          .toLowerCase()
+          .replace(/\s+to\s+/g, "")
+          .replace(/[\s-]+/g, "")
+          .match(/^([a-h][1-8])([a-h][1-8])(?:=?([qrbn]))?$/);
+        if (coordMatch) {
+          const [, fromSq, toSq, promoRaw] = coordMatch;
+          const promo = promoRaw ? promoRaw.toUpperCase() : undefined;
+          const matches = legal.filter((mv) => mv.from === fromSq && mv.to === toSq);
+          if (matches.length === 0) {
+            return { error: `Illegal move ${fromSq}→${toSq} in this position.` };
+          }
+          if (promo) {
+            const pMatch = matches.find((mv) => mv.promo === promo);
+            return pMatch
+              ? { move: pMatch, label: `${fromSq}${toSq}=${promo}` }
+              : { error: `Promotion to ${promo} is not valid for ${fromSq}→${toSq}.` };
+          }
+          return { move: matches[0], label: `${fromSq}${toSq}`, ambiguousPromo: matches.length > 1 ? matches : null };
+        }
+
+        // 3. SAN / shorthand: rxa6, bf6, Nf6, c8=N, c8n, Rae1, R1d6, gxh8=N
+        let san = noAnnot.replace(/\s+/g, "");
+        // Allow lowercase piece prefix like rxa6, bf6, nf6, qh5, ke8 when not a valid pawn move
+        const sanRegex = /^([KQRBNkqrbn])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=?([QRBNqrbn]))?$/;
+        const sm = san.match(sanRegex);
+        if (!sm) {
+          return { error: `Could not parse move "${rawText.trim()}". Try e.g. a1a6, rxa6, or bf6.` };
+        }
+        let [, pieceRaw, origFile, origRank, captureMark, destSq, promoRaw] = sm;
+        const promo = promoRaw ? promoRaw.toUpperCase() : undefined;
+
+        // Disambiguate lowercase 'b' (could be Bishop or b-pawn like 'b5' / 'bxa6').
+        const tryMatch = (pieceType, oFile, oRank) => {
+          return legal.filter((mv) => {
+            if (mv.piece !== pieceType) return false;
+            if (mv.to !== destSq) return false;
+            if (promo && mv.promo !== promo) return false;
+            if (!promo && mv.promo) return false;
+            if (oFile && mv.from[0] !== oFile) return false;
+            if (oRank && mv.from[1] !== oRank) return false;
+            return true;
+          });
+        };
+
+        let candidates = [];
+        if (pieceRaw) {
+          const upperPiece = pieceRaw.toUpperCase();
+          candidates = tryMatch(upperPiece, origFile, origRank);
+          // If lowercase 'b' failed as Bishop (e.g. 'b5' where user omitted 'b' as pawn file), try pawn on b-file
+          if (candidates.length === 0 && pieceRaw === "b" && !origFile && !origRank) {
+            candidates = tryMatch("P", "b", undefined);
+          }
+        } else {
+          candidates = tryMatch("P", origFile, origRank);
+        }
+
+        // If promotion omitted on pawn push to last rank (e.g., user typed "c8"), check promo moves too
+        if (candidates.length === 0 && !promo) {
+          const pieceType = pieceRaw ? pieceRaw.toUpperCase() : "P";
+          const withPromo = legal.filter((mv) => {
+            if (mv.piece !== pieceType || mv.to !== destSq || !mv.promo) return false;
+            if (origFile && mv.from[0] !== origFile) return false;
+            if (origRank && mv.from[1] !== origRank) return false;
+            return true;
+          });
+          if (withPromo.length > 0) {
+            return { move: withPromo[0], label: san, ambiguousPromo: withPromo };
+          }
+        }
+
+        if (candidates.length === 0) {
+          const pName = pieceRaw ? PIECE_NAMES[pieceRaw.toUpperCase()] : "Pawn";
+          return { error: `No legal ${pName} move to ${destSq} found.` };
+        }
+        if (candidates.length > 1) {
+          return { error: `Move "${rawText.trim()}" is ambiguous (${candidates.length} pieces can reach ${destSq}).` };
+        }
+        return { move: candidates[0], label: san };
+      }
+
+      function parseVoiceUtterance(transcript, boardState) {
+        const raw = transcript.toLowerCase().replace(/[.,!?]/g, " ").trim();
+        if (!raw) return null;
+
+        // Voice commands
+        if (/\b(hint|clue|help)\b/.test(raw)) return { command: "hint", raw };
+        if (/\b(next|skip|forward)\b/.test(raw)) return { command: "next", raw };
+        if (/\b(retry|reset|again|restart)\b/.test(raw)) return { command: "retry", raw };
+        if (/\b(reveal|solution|answer|show me)\b/.test(raw)) return { command: "reveal", raw };
+        if (/\b(stop listening|voice off|mute|mic off)\b/.test(raw)) return { command: "voice_off", raw };
+
+        // Castling
+        if (/\bcastle\b/.test(raw)) {
+          if (/\b(queen|long|queenside)\b/.test(raw)) return { moveText: "O-O-O", raw };
+          return { moveText: "O-O", raw };
+        }
+
+        const wordMap = {
+          king: "K", queen: "Q", rook: "R", rock: "R", bishop: "B", knight: "N", night: "N", pawn: "",
+          takes: "x", take: "x", captures: "x", capture: "x",
+          alpha: "a", ay: "a", hey: "a",
+          bravo: "b", bee: "b",
+          charlie: "c", see: "c", sea: "c",
+          delta: "d", dee: "d",
+          echo: "e",
+          foxtrot: "f", eff: "f",
+          golf: "g", gee: "g",
+          hotel: "h", aitch: "h", age: "h",
+          one: "1", won: "1",
+          two: "2", too: "2",
+          three: "3", tree: "3",
+          four: "4", for: "4",
+          five: "5",
+          six: "6",
+          seven: "7",
+          eight: "8", ate: "8",
+          equals: "=", promote: "=", promotion: "=",
+        };
+
+        const tokens = raw.split(/\s+/);
+        const mapped = [];
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (t === "to") {
+            // If preceded by a single file letter and NOT followed by another square, treat "to" as rank "2" (e.g. "bishop f to")
+            const prev = mapped[mapped.length - 1];
+            const next = tokens[i + 1];
+            const nextIsSquareStart = next && (/^[a-h][1-8]?$/.test(next) || ["alpha","bravo","charlie","delta","echo","foxtrot","golf","hotel"].includes(next));
+            if (prev && /^[a-h]$/.test(prev) && !nextIsSquareStart) {
+              mapped.push("2");
+            }
+            continue;
+          }
+          if (t in wordMap) {
+            if (wordMap[t] !== "") mapped.push(wordMap[t]);
+          } else {
+            mapped.push(t);
+          }
+        }
+
+        // Collapse adjacent single file + digit tokens: ["a", "1"] -> ["a1"]
+        const collapsed = [];
+        for (let i = 0; i < mapped.length; i++) {
+          const cur = mapped[i];
+          const nxt = mapped[i + 1];
+          if (/^[a-h]$/.test(cur) && nxt && /^[1-8]$/.test(nxt)) {
+            collapsed.push(cur + nxt);
+            i++;
+          } else {
+            collapsed.push(cur);
+          }
+        }
+
+        // Check for promotion piece word at end: e.g. ["c8", "=", "N"] or ["c8", "N"]
+        const squares = collapsed.filter((t) => /^[a-h][1-8]$/.test(t));
+        const pieces = collapsed.filter((t) => /^[KQRBN]$/.test(t));
+        const hasTake = collapsed.includes("x");
+
+        // Coordinate utterance like "rook a1 a6" or "a1 a6"
+        if (squares.length >= 2) {
+          const fromSq = squares[0];
+          const toSq = squares[1];
+          let promoSuffix = "";
+          const lastTok = collapsed[collapsed.length - 1];
+          if (["Q", "R", "B", "N"].includes(lastTok) && collapsed.indexOf(lastTok) > collapsed.indexOf(toSq)) {
+            promoSuffix = "=" + lastTok;
+          }
+          return { moveText: `${fromSq}${toSq}${promoSuffix}`, raw };
+        }
+
+        if (squares.length === 1) {
+          const destSq = squares[0];
+          const firstPiece = pieces[0] && collapsed.indexOf(pieces[0]) < collapsed.indexOf(destSq) ? pieces[0] : "";
+          const lastTok = collapsed[collapsed.length - 1];
+          const promoSuffix =
+            ["Q", "R", "B", "N"].includes(lastTok) && collapsed.indexOf(lastTok) > collapsed.indexOf(destSq)
+              ? "=" + lastTok
+              : "";
+          // Optional disambiguating file before destSq
+          const extraFile = collapsed.find(
+            (t, idx) => /^[a-h]$/.test(t) && idx < collapsed.indexOf(destSq)
+          ) || "";
+          const candidate = `${firstPiece}${extraFile}${hasTake ? "x" : ""}${destSq}${promoSuffix}`;
+          return { moveText: candidate, raw };
+        }
+
+        // Fallback: try joined string directly
+        return { moveText: collapsed.join(""), raw };
+      }
+
+      const STORAGE_PROFILE_KEY = "chessbulb_profile_id";
+      const CLIENT_STORE_KEY = "chessbulb_client_store_v1";
+      const DEFAULT_SETTINGS = {
+        board_theme: "classic",
+        board_size: "medium",
+        large_targets: false,
+        dwell_click_ms: 0,
+        voice_auto_start: false,
+        sound_feedback: true,
+        auto_advance_ms: 900,
+        puzzle_pack: "foundations",
+        puzzle_start: 1,
+        puzzle_end: 128,
+      };
+
+      const PACK_FALLBACK_LABELS = {
+        foundations: "Foundations · 600–900",
+        tactics: "Tactics · 900–1200",
+        combos: "Combos · 1200–1500",
+        openings: "Openings & Traps · Starter Kit",
+      };
+
+      const PACK_FALLBACK_COUNTS = {
+        foundations: 128,
+        tactics: 128,
+        combos: 128,
+        openings: 22,
+      };
+
+      const PROFILE_PRESETS = {
+        default: { ...DEFAULT_SETTINGS },
+        rsi_voice: {
+          ...DEFAULT_SETTINGS,
+          voice_auto_start: true,
+          large_targets: true,
+          auto_advance_ms: 900,
+          sound_feedback: true,
+        },
+        rsi_dwell: {
+          ...DEFAULT_SETTINGS,
+          dwell_click_ms: 500,
+          large_targets: true,
+          board_size: "large",
+          sound_feedback: true,
+        },
+        beginner_64: {
+          ...DEFAULT_SETTINGS,
+          puzzle_pack: "foundations",
+          puzzle_start: 1,
+          puzzle_end: 64,
+          auto_advance_ms: 1500,
+        },
+      };
+
+      function normalizeClientSettings(updates, base = DEFAULT_SETTINGS) {
+        const raw = { ...DEFAULT_SETTINGS, ...(base || {}), ...(updates || {}) };
+        const themes = new Set(["classic", "slate", "warm", "high_contrast"]);
+        const sizes = new Set(["compact", "medium", "large"]);
+        const dwells = new Set([0, 500, 800]);
+        const advances = new Set([0, 500, 900, 1500]);
+        const packs = new Set(["foundations", "tactics", "combos", "openings"]);
+        const pack = packs.has(raw.puzzle_pack) ? raw.puzzle_pack : DEFAULT_SETTINGS.puzzle_pack;
+        const packMax = PACK_FALLBACK_COUNTS[pack] || 128;
+        const packChanged = Boolean(updates && "puzzle_pack" in updates && base && pack !== base.puzzle_pack);
+        const startRaw = packChanged && !("puzzle_start" in updates)
+          ? 1
+          : Number.parseInt(raw.puzzle_start, 10);
+        const endRaw = packChanged && !("puzzle_end" in updates)
+          ? packMax
+          : Number.parseInt(raw.puzzle_end, 10);
+        const pStart = Math.max(1, Math.min(packMax, Number.isFinite(startRaw) ? startRaw : 1));
+        const pEnd = Math.max(pStart, Math.min(packMax, Number.isFinite(endRaw) ? endRaw : packMax));
+        const dwellNum = Number(raw.dwell_click_ms);
+        const advNum = Number(raw.auto_advance_ms);
+        return {
+          board_theme: themes.has(raw.board_theme) ? raw.board_theme : DEFAULT_SETTINGS.board_theme,
+          board_size: sizes.has(raw.board_size) ? raw.board_size : DEFAULT_SETTINGS.board_size,
+          large_targets: Boolean(raw.large_targets),
+          dwell_click_ms: dwells.has(dwellNum) ? dwellNum : DEFAULT_SETTINGS.dwell_click_ms,
+          voice_auto_start: Boolean(raw.voice_auto_start),
+          sound_feedback: Boolean(raw.sound_feedback),
+          auto_advance_ms: advances.has(advNum) ? advNum : DEFAULT_SETTINGS.auto_advance_ms,
+          puzzle_pack: pack,
+          puzzle_start: pStart,
+          puzzle_end: pEnd,
+        };
+      }
+
+      function computeStatsFromProfile(profile) {
+        const cycle = Number(profile.cycle || 1);
+        const attempts = Array.isArray(profile.attempts) ? profile.attempts : [];
+        const cycleAttempts = attempts.filter((a) => Number(a.cycle || 1) === cycle);
+        const correctCount = cycleAttempts.filter((a) => Boolean(a.correct)).length;
+        const uniqueAttempted = new Set(cycleAttempts.map((a) => a.puzzle_id)).size;
+        const uniqueSolved = new Set(cycleAttempts.filter((a) => Boolean(a.correct)).map((a) => a.puzzle_id)).size;
+        const totalMs = cycleAttempts.reduce((acc, a) => acc + Math.max(0, Number(a.elapsed_ms || 0)), 0);
+        const count = cycleAttempts.length;
+        return {
+          cycle,
+          cycle_attempts: count,
+          cycle_correct: correctCount,
+          unique_attempted: uniqueAttempted,
+          unique_solved: uniqueSolved,
+          accuracy_pct: count ? Math.round((1000 * correctCount) / count) / 10 : 0.0,
+          avg_elapsed_ms: count ? Math.round(totalMs / count) : 0,
+          total_attempts: attempts.length,
+        };
+      }
+
+      function summarizeClientProfile(profile) {
+        const stats = computeStatsFromProfile(profile);
+        return {
+          id: profile.id,
+          name: profile.name,
+          created_utc: profile.created_utc,
+          cycle: stats.cycle,
+          attempts_count: (profile.attempts || []).length,
+          solved_count: stats.unique_solved,
+          accuracy_pct: stats.accuracy_pct,
+          settings: profile.settings,
+        };
+      }
+
+      const ClientStore = {
+        hasStoredProfiles() {
+          try {
+            const raw = localStorage.getItem(CLIENT_STORE_KEY);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw);
+            return Boolean(parsed && parsed.profiles && typeof parsed.profiles === "object" && Object.keys(parsed.profiles).length > 0);
+          } catch (_) {
+            return false;
+          }
+        },
+        seedProfiles(kidsList = []) {
+          const now = new Date().toISOString();
+          const profiles = {};
+          if (Array.isArray(kidsList)) {
+            for (const kid of kidsList) {
+              if (!kid || typeof kid.name !== "string") continue;
+              const cleanName = kid.name.trim().slice(0, 32);
+              if (!cleanName) continue;
+              const rawSlug = (typeof kid.id === "string" && kid.id.trim() ? kid.id.trim() : cleanName)
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "") || "player";
+              let slug = rawSlug;
+              let suffix = 2;
+              while (profiles[slug]) {
+                slug = `${rawSlug}-${suffix++}`;
+              }
+              profiles[slug] = {
+                id: slug,
+                name: cleanName,
+                created_utc: now,
+                cycle: 1,
+                attempts: [],
+                settings: { ...DEFAULT_SETTINGS },
+              };
+            }
+          }
+          const ids = Object.keys(profiles);
+          if (ids.length === 0) {
+            profiles["player-1"] = {
+              id: "player-1",
+              name: "Player 1",
+              created_utc: now,
+              cycle: 1,
+              attempts: [],
+              settings: { ...DEFAULT_SETTINGS },
+            };
+          }
+          const activeId = Object.keys(profiles)[0];
+          const seeded = {
+            active_profile_id: activeId,
+            profiles,
+          };
+          this._write(seeded);
+          return seeded;
+        },
+        _read() {
+          try {
+            const raw = localStorage.getItem(CLIENT_STORE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.profiles && typeof parsed.profiles === "object") {
+                const ids = Object.keys(parsed.profiles);
+                if (ids.length > 0) {
+                  for (const id of ids) {
+                    const p = parsed.profiles[id];
+                    p.cycle = Math.max(1, Number(p.cycle || 1));
+                    p.attempts = Array.isArray(p.attempts) ? p.attempts : [];
+                    p.settings = normalizeClientSettings(p.settings);
+                  }
+                  if (!parsed.active_profile_id || !parsed.profiles[parsed.active_profile_id]) {
+                    parsed.active_profile_id = ids[0];
+                  }
+                  return parsed;
+                }
+              }
+            }
+          } catch (_) {}
+          return this.seedProfiles([]);
+        },
+        _write(store) {
+          localStorage.setItem(CLIENT_STORE_KEY, JSON.stringify(store));
+        },
+        _resolve(store, profileId) {
+          const targetId = profileId || store.active_profile_id;
+          if (!store.profiles[targetId]) {
+            throw new Error(`Profile '${targetId}' not found`);
+          }
+          return store.profiles[targetId];
+        },
+        listProfiles() {
+          const store = this._read();
+          return {
+            active_profile_id: store.active_profile_id,
+            profiles: Object.values(store.profiles).map(summarizeClientProfile),
+          };
+        },
+        getProgress(profileId) {
+          const store = this._read();
+          const profile = this._resolve(store, profileId);
+          return {
+            profile_id: profile.id,
+            name: profile.name,
+            cycle: profile.cycle,
+            settings: profile.settings,
+            attempts: profile.attempts,
+            stats: computeStatsFromProfile(profile),
+          };
+        },
+        createProfile(name, preset) {
+          const cleanName = String(name || "").trim();
+          if (!cleanName) throw new Error("Profile name is required");
+          const store = this._read();
+          const baseSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "profile";
+          let slug = baseSlug;
+          let suffix = 2;
+          while (store.profiles[slug]) {
+            slug = `${baseSlug}-${suffix++}`;
+          }
+          const presetBase = PROFILE_PRESETS[preset] || DEFAULT_SETTINGS;
+          const profile = {
+            id: slug,
+            name: cleanName,
+            created_utc: new Date().toISOString(),
+            cycle: 1,
+            attempts: [],
+            settings: normalizeClientSettings(presetBase),
+          };
+          store.profiles[slug] = profile;
+          store.active_profile_id = slug;
+          this._write(store);
+          const summary = summarizeClientProfile(profile);
+          return { ok: true, profile: summary, ...summary };
+        },
+        updateSettings(profileId, partial) {
+          const store = this._read();
+          const profile = this._resolve(store, profileId);
+          profile.settings = normalizeClientSettings(partial, profile.settings);
+          this._write(store);
+          const summary = summarizeClientProfile(profile);
+          return { ok: true, profile: summary, name: profile.name, settings: profile.settings };
+        },
+        deleteProfile(profileId) {
+          const store = this._read();
+          if (!store.profiles[profileId]) throw new Error(`Profile '${profileId}' not found`);
+          const ids = Object.keys(store.profiles);
+          if (ids.length <= 1) throw new Error("Cannot delete the last remaining profile");
+          delete store.profiles[profileId];
+          if (store.active_profile_id === profileId) {
+            store.active_profile_id = Object.keys(store.profiles)[0];
+          }
+          this._write(store);
+          return { ok: true, deleted_id: profileId, active_profile_id: store.active_profile_id };
+        },
+        recordAttempt(payload) {
+          const store = this._read();
+          const profile = this._resolve(store, payload.profile_id);
+          const attempt = {
+            timestamp_utc: new Date().toISOString(),
+            cycle: Number(payload.cycle || profile.cycle),
+            pack: String(payload.pack || profile.settings.puzzle_pack || "foundations"),
+            puzzle_id: Number(payload.puzzle_id),
+            name: String(payload.name || ""),
+            fen: String(payload.fen || ""),
+            user_move: String(payload.user_move || ""),
+            expected_move: String(payload.expected_move || ""),
+            correct: Boolean(payload.correct),
+            elapsed_ms: Math.max(0, Math.round(Number(payload.elapsed_ms || 0))),
+          };
+          profile.attempts.push(attempt);
+          this._write(store);
+          return {
+            ok: true,
+            profile_id: profile.id,
+            name: profile.name,
+            cycle: profile.cycle,
+            settings: profile.settings,
+            attempt,
+            attempts: profile.attempts,
+            stats: computeStatsFromProfile(profile),
+          };
+        },
+        updateCycle(profileId, cycleVal = null) {
+          const store = this._read();
+          const profile = this._resolve(store, profileId);
+          profile.cycle = cycleVal !== null ? Math.max(1, Number(cycleVal)) : Number(profile.cycle || 1) + 1;
+          this._write(store);
+          return {
+            ok: true,
+            profile_id: profile.id,
+            name: profile.name,
+            cycle: profile.cycle,
+            settings: profile.settings,
+            attempts: profile.attempts,
+            stats: computeStatsFromProfile(profile),
+          };
+        },
+      };
+
+      // Application State
+      const state = {
+        storageMode: "server",
+        packs: [],
+        puzzles: [],
+        profiles: [],
+        activeProfileId: "player-1",
+        activeProfileName: "Player 1",
+        settings: { ...DEFAULT_SETTINGS },
+        sessions: { cycle: 1, attempts: [], stats: {} },
+        filter: "all",
+        filteredIndices: [],
+        queuePos: 0,
+        boardState: null,
+        stepIndex: 0,
+        selectedSquare: null,
+        lastMove: null,
+        hintSquare: null,
+        wrongSquare: null,
+        arrows: [],
+        puzzleStartMs: performance.now(),
+        puzzleSolved: false,
+        puzzleFailedThisRun: false,
+        pendingPromo: null,
+        autoAdvanceTimer: null,
+        replyTimer: null,
+        timerInterval: null,
+        dwellTimer: null,
+        dwellSquare: null,
+        audioCtx: null,
+        voiceEnabled: false,
+        recognition: null,
+        rulesOpen: false,
+        settingsOpen: false,
+        checklistMarkdown: null,
+        copyResetTimer: null,
+        downloadResetTimer: null,
+      };
+
+      const el = {
+        boardGrid: document.getElementById("board-grid"),
+        arrowOverlay: document.getElementById("arrow-overlay"),
+        promoBar: document.getElementById("promo-bar"),
+        puzzleTitle: document.getElementById("puzzle-title"),
+        turnPill: document.getElementById("turn-pill"),
+        moveForm: document.getElementById("move-form"),
+        moveInput: document.getElementById("move-input"),
+        feedbackBox: document.getElementById("feedback-box"),
+        feedbackMsg: document.getElementById("feedback-msg"),
+        feedbackActions: document.getElementById("feedback-actions"),
+        voiceBtn: document.getElementById("voice-btn"),
+        transcriptText: document.getElementById("transcript-text"),
+        transcriptBadge: document.getElementById("transcript-badge"),
+        statCycle: document.getElementById("stat-cycle"),
+        statProgress: document.getElementById("stat-progress"),
+        progressBar: document.getElementById("progress-bar"),
+        statAccuracy: document.getElementById("stat-accuracy"),
+        statAvgTime: document.getElementById("stat-avg-time"),
+        queuePos: document.getElementById("queue-pos"),
+        tabAll: document.getElementById("tab-all"),
+        tabRemaining: document.getElementById("tab-remaining"),
+        tabMissed: document.getElementById("tab-missed"),
+        autoAdvance: document.getElementById("auto-advance-toggle"),
+        autoAdvanceLabel: document.getElementById("auto-advance-label"),
+        timerReadout: document.getElementById("timer-readout"),
+        saveDot: document.getElementById("save-dot"),
+        saveStatusText: document.getElementById("save-status-text"),
+        copyReportBtn: document.getElementById("copy-report-btn"),
+        downloadJsonBtn: document.getElementById("download-json-btn"),
+        mobileTurnPill: document.getElementById("mobile-turn-pill"),
+        mobileCyclePos: document.getElementById("mobile-cycle-pos"),
+        mobileAccuracyPill: document.getElementById("mobile-accuracy-pill"),
+        mobileFeedbackBox: document.getElementById("mobile-feedback-box"),
+        mobileFeedbackMsg: document.getElementById("mobile-feedback-msg"),
+        mobileVoiceBtn: document.getElementById("mobile-voice-btn"),
+        profileBtn: document.getElementById("profile-btn"),
+        mobileProfileBtn: document.getElementById("mobile-profile-btn"),
+        rulesBtn: document.getElementById("rules-btn"),
+        mobileRulesBtn: document.getElementById("mobile-rules-btn"),
+        rulesModal: document.getElementById("rules-modal"),
+        rulesModalBody: document.getElementById("rules-modal-body"),
+        rulesCloseBtn: document.getElementById("rules-close-btn"),
+        settingsModal: document.getElementById("settings-modal"),
+        settingsCloseBtn: document.getElementById("settings-close-btn"),
+        profileList: document.getElementById("profile-list"),
+        newProfileForm: document.getElementById("new-profile-form"),
+        newProfileName: document.getElementById("new-profile-name"),
+        newProfilePreset: document.getElementById("new-profile-preset"),
+        settingLargeTargets: document.getElementById("setting-large-targets"),
+        settingVoiceAutoStart: document.getElementById("setting-voice-auto-start"),
+        settingSoundFeedback: document.getElementById("setting-sound-feedback"),
+        settingPuzzleStart: document.getElementById("setting-puzzle-start"),
+        settingPuzzleEnd: document.getElementById("setting-puzzle-end"),
+        puzzleRangeLabel: document.getElementById("puzzle-range-label"),
+        rangeAllBtn: document.getElementById("range-all-btn"),
+        rangePart1Btn: document.getElementById("range-part1-btn"),
+        rangePart2Btn: document.getElementById("range-part2-btn"),
+        applyRangeBtn: document.getElementById("apply-range-btn"),
+      };
+
+      function isCoarsePointer() {
+        return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      }
+
+      function focusMoveInputDesktopOnly() {
+        if (!isCoarsePointer() && !state.rulesOpen && !state.settingsOpen) {
+          el.moveInput.focus();
+        }
+      }
+
+      function playChime(kind) {
+        if (!state.settings.sound_feedback) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          if (!state.audioCtx) {
+            state.audioCtx = new AudioCtx();
+          }
+          if (state.audioCtx.state === "suspended") {
+            state.audioCtx.resume().catch(() => {});
+          }
+          const ctx = state.audioCtx;
+          const now = ctx.currentTime;
+          if (kind === "ok") {
+            const notes = [587.33, 880];
+            notes.forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+              gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+              gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.06 + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.16);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + idx * 0.06);
+              osc.stop(now + idx * 0.06 + 0.17);
+            });
+          } else {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(196, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.16);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          }
+        } catch (_) {}
+      }
+
+      function clearDwell() {
+        if (state.dwellTimer) {
+          clearTimeout(state.dwellTimer);
+          state.dwellTimer = null;
+        }
+        state.dwellSquare = null;
+        el.boardGrid.querySelectorAll(".square.dwelling").forEach((node) => {
+          node.classList.remove("dwelling");
+        });
+      }
+
+      function applySettingsToUi() {
+        const s = state.settings;
+        document.documentElement.dataset.theme = s.board_theme || "classic";
+        document.body.classList.remove("board-size-compact", "board-size-medium", "board-size-large");
+        document.body.classList.add(`board-size-${s.board_size || "medium"}`);
+        document.body.classList.toggle("rsi-large-targets", Boolean(s.large_targets));
+        const dwellMs = Number(s.dwell_click_ms) || 0;
+        document.documentElement.style.setProperty("--dwell-ms", `${dwellMs || 500}ms`);
+
+        const advMs = Number(s.auto_advance_ms);
+        el.autoAdvance.checked = advMs > 0;
+        el.autoAdvanceLabel.textContent = advMs > 0
+          ? `Auto-advance after correct solve (${advMs}ms)`
+          : "Auto-advance after correct solve (OFF)";
+
+        el.profileBtn.textContent = `👤 ${state.activeProfileName} ▾`;
+        el.mobileProfileBtn.textContent = `👤 ${state.activeProfileName}`;
+
+        renderSettingsControls();
+      }
+
+      function getCurrentPuzzle() {
+        if (state.filteredIndices.length === 0) return null;
+        const idx = state.filteredIndices[state.queuePos];
+        return state.puzzles[idx] || null;
+      }
+
+      function getCycleAttemptsMap() {
+        const cycle = state.sessions.cycle || 1;
+        const solvedSet = new Set();
+        const missedSet = new Set();
+        for (const att of state.sessions.attempts || []) {
+          if (Number(att.cycle) !== Number(cycle)) continue;
+          if (att.correct) {
+            solvedSet.add(att.puzzle_id);
+          } else {
+            missedSet.add(att.puzzle_id);
+          }
+        }
+        return { solvedSet, missedSet };
+      }
+
+      function getActivePackId() {
+        return state.settings.puzzle_pack || "foundations";
+      }
+
+      function getActivePackLabel(packId = getActivePackId()) {
+        const meta = (state.packs || []).find((pk) => pk.id === packId);
+        if (meta && (meta.label || meta.name)) return meta.label || meta.name;
+        return PACK_FALLBACK_LABELS[packId] || packId;
+      }
+
+      function getPackMaxCount(packId = getActivePackId()) {
+        const meta = (state.packs || []).find((pk) => pk.id === packId);
+        if (meta && Number(meta.count) > 0) return Number(meta.count);
+        const count = state.puzzles.filter((p) => (p.pack || "foundations") === packId).length;
+        return count > 0 ? count : (PACK_FALLBACK_COUNTS[packId] || 128);
+      }
+
+      function getActivePackEntries() {
+        const packId = getActivePackId();
+        const entries = [];
+        state.puzzles.forEach((p, idx) => {
+          if ((p.pack || "foundations") === packId) {
+            entries.push({ puzzle: p, globalIdx: idx, packPos: p.pack_index || (entries.length + 1) });
+          }
+        });
+        return entries;
+      }
+
+      function getPuzzleRange() {
+        const maxCount = getPackMaxCount();
+        const startId = Math.max(1, Math.min(maxCount, Number(state.settings.puzzle_start) || 1));
+        const endId = Math.min(maxCount, Math.max(startId, Number(state.settings.puzzle_end) || maxCount));
+        return { startId, endId };
+      }
+
+      function rebuildFilterQueue(preservePuzzleId = null) {
+        const { solvedSet, missedSet } = getCycleAttemptsMap();
+        const { startId, endId } = getPuzzleRange();
+        const allIndices = [];
+        const remainingIndices = [];
+        const missedIndices = [];
+
+        for (const { puzzle, globalIdx, packPos } of getActivePackEntries()) {
+          if (packPos < startId || packPos > endId) continue;
+          allIndices.push(globalIdx);
+          if (!solvedSet.has(puzzle.id)) remainingIndices.push(globalIdx);
+          if (missedSet.has(puzzle.id)) missedIndices.push(globalIdx);
+        }
+
+        el.tabAll.textContent = `All (${allIndices.length})`;
+        el.tabRemaining.textContent = `Remaining (${remainingIndices.length})`;
+        el.tabMissed.textContent = `Missed (${missedIndices.length})`;
+
+        if (state.filter === "remaining") {
+          state.filteredIndices = remainingIndices;
+        } else if (state.filter === "missed") {
+          state.filteredIndices = missedIndices;
+        } else {
+          state.filteredIndices = allIndices;
+        }
+
+        if (preservePuzzleId !== null) {
+          const foundPos = state.filteredIndices.findIndex(
+            (idx) => state.puzzles[idx].id === preservePuzzleId
+          );
+          state.queuePos = foundPos >= 0 ? foundPos : 0;
+        } else if (state.queuePos >= state.filteredIndices.length) {
+          state.queuePos = 0;
+        }
+      }
+
+      function updateDashboard() {
+        const cycle = state.sessions.cycle || 1;
+        const { startId, endId } = getPuzzleRange();
+        const { solvedSet } = getCycleAttemptsMap();
+        const packEntries = getActivePackEntries();
+        const packIds = new Set(packEntries.map((e) => e.puzzle.id));
+        const rangedPuzzles = packEntries
+          .filter((e) => e.packPos >= startId && e.packPos <= endId)
+          .map((e) => e.puzzle);
+        const total = rangedPuzzles.length || (endId - startId + 1);
+        const solved = rangedPuzzles.filter((p) => solvedSet.has(p.id)).length;
+        const pct = total > 0 ? Math.min(100, (100 * solved) / total) : 0;
+
+        const packCycleAttempts = (state.sessions.attempts || []).filter(
+          (a) => Number(a.cycle) === Number(cycle) && packIds.has(a.puzzle_id)
+        );
+        const attemptCount = packCycleAttempts.length;
+        const correctCount = packCycleAttempts.filter((a) => Boolean(a.correct)).length;
+        const accuracyPct = attemptCount ? Math.round((1000 * correctCount) / attemptCount) / 10 : 0;
+        const avgMs = attemptCount
+          ? Math.round(
+              packCycleAttempts.reduce((acc, a) => acc + Math.max(0, Number(a.elapsed_ms || 0)), 0) /
+                attemptCount
+            )
+          : 0;
+        const accText = attemptCount ? `${accuracyPct}%` : "—";
+
+        el.statCycle.textContent = `#${cycle}`;
+        el.statProgress.textContent = `${solved} / ${total}`;
+        el.progressBar.style.width = `${pct.toFixed(1)}%`;
+        el.statAccuracy.textContent = accText;
+        el.statAvgTime.textContent = attemptCount ? `${(avgMs / 1000).toFixed(1)}s` : "—";
+        el.mobileAccuracyPill.textContent = attemptCount ? `${Math.round(accuracyPct)}%` : "Acc —";
+        const qTotal = state.filteredIndices.length;
+        const qNum = qTotal > 0 ? state.queuePos + 1 : 0;
+        el.mobileCyclePos.textContent = `C${cycle} · #${qNum}/${qTotal}`;
+      }
+
+      function setFeedback(kind, message, actions = []) {
+        el.feedbackBox.className = "feedback-box" + (kind ? ` ${kind}` : "");
+        el.feedbackMsg.textContent = message;
+        el.feedbackActions.innerHTML = "";
+        for (const act of actions) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn";
+          btn.textContent = act.label;
+          btn.addEventListener("click", act.onClick);
+          el.feedbackActions.appendChild(btn);
+        }
+        el.mobileFeedbackBox.className = "feedback-box mobile-feedback-box" + (kind ? ` ${kind}` : "");
+        el.mobileFeedbackMsg.textContent = message;
+      }
+
+      function clearTimers() {
+        clearDwell();
+        if (state.autoAdvanceTimer) {
+          clearTimeout(state.autoAdvanceTimer);
+          state.autoAdvanceTimer = null;
+        }
+        if (state.replyTimer) {
+          clearTimeout(state.replyTimer);
+          state.replyTimer = null;
+        }
+      }
+
+      function renderBoard() {
+        clearDwell();
+        const puzzle = getCurrentPuzzle();
+        el.boardGrid.innerHTML = "";
+        // Remove old arrow lines/circles while keeping <defs>
+        Array.from(el.arrowOverlay.querySelectorAll("line, circle")).forEach((n) => n.remove());
+
+        if (!puzzle || !state.boardState) return;
+        const flipped = puzzle.orientation === "black";
+        const dwellMs = Number(state.settings.dwell_click_ms) || 0;
+        let legalTargets = null;
+        if (dwellMs > 0 && state.selectedSquare && !state.puzzleSolved && !state.replyTimer) {
+          legalTargets = new Set(
+            generateLegalMoves(state.boardState)
+              .filter((m) => m.from === state.selectedSquare)
+              .map((m) => m.to)
+          );
+        }
+
+        for (let row = 0; row < 8; row++) {
+          for (let col = 0; col < 8; col++) {
+            const rankIdx = flipped ? row : 7 - row;
+            const fileIdx = flipped ? 7 - col : col;
+            const sq = coordsToSq(fileIdx, rankIdx);
+            const isLight = (fileIdx + rankIdx) % 2 === 1;
+
+            const sqDiv = document.createElement("div");
+            sqDiv.className = "square " + (isLight ? "light" : "dark");
+            sqDiv.dataset.square = sq;
+
+            if (state.lastMove && (state.lastMove.from === sq || state.lastMove.to === sq)) {
+              sqDiv.classList.add("last-move");
+            }
+            if (state.selectedSquare === sq) {
+              sqDiv.classList.add("selected");
+            }
+            if (state.hintSquare === sq) {
+              sqDiv.classList.add("hint-sq");
+            }
+            if (state.wrongSquare === sq) {
+              sqDiv.classList.add("wrong-sq");
+            }
+
+            if (col === 0) {
+              const rankSpan = document.createElement("span");
+              rankSpan.className = "coord-rank";
+              rankSpan.textContent = RANKS[rankIdx];
+              sqDiv.appendChild(rankSpan);
+            }
+            if (row === 7) {
+              const fileSpan = document.createElement("span");
+              fileSpan.className = "coord-file";
+              fileSpan.textContent = FILES[fileIdx];
+              sqDiv.appendChild(fileSpan);
+            }
+
+            const piece = state.boardState.grid[rankIdx][fileIdx];
+            if (piece) {
+              sqDiv.insertAdjacentHTML("beforeend", renderPieceSvg(piece));
+            }
+
+            sqDiv.addEventListener("click", () => onSquareClick(sq));
+            if (dwellMs > 0) {
+              const isOwnPiece = piece && pieceSide(piece) === state.boardState.side;
+              const canDwell =
+                !state.puzzleSolved &&
+                !state.replyTimer &&
+                !state.pendingPromo &&
+                ((!state.selectedSquare && isOwnPiece) ||
+                  (state.selectedSquare &&
+                    sq !== state.selectedSquare &&
+                    (isOwnPiece || (legalTargets && legalTargets.has(sq)))));
+              if (canDwell) {
+                sqDiv.addEventListener("pointerenter", (e) => {
+                  if (e.pointerType === "touch") return;
+                  if (state.rulesOpen || state.settingsOpen || state.puzzleSolved || state.replyTimer || state.pendingPromo) return;
+                  clearDwell();
+                  state.dwellSquare = sq;
+                  sqDiv.classList.add("dwelling");
+                  state.dwellTimer = setTimeout(() => {
+                    state.dwellTimer = null;
+                    state.dwellSquare = null;
+                    sqDiv.classList.remove("dwelling");
+                    onSquareClick(sq);
+                  }, dwellMs);
+                });
+                sqDiv.addEventListener("pointerleave", () => {
+                  if (state.dwellSquare === sq) {
+                    clearDwell();
+                  }
+                });
+              }
+            }
+            el.boardGrid.appendChild(sqDiv);
+          }
+        }
+
+        // Draw SVG arrows
+        for (const arrow of state.arrows) {
+          const [ff, fr] = sqToCoords(arrow.from);
+          const [tf, tr] = sqToCoords(arrow.to);
+          const x1 = ((flipped ? 7 - ff : ff) + 0.5) * 100;
+          const y1 = ((flipped ? fr : 7 - fr) + 0.5) * 100;
+          const x2 = ((flipped ? 7 - tf : tf) + 0.5) * 100;
+          const y2 = ((flipped ? tr : 7 - tr) + 0.5) * 100;
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const pad = 16;
+          const ex = x2 - (dx / len) * pad;
+          const ey = y2 - (dy / len) * pad;
+
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", x1);
+          line.setAttribute("y1", y1);
+          line.setAttribute("x2", ex);
+          line.setAttribute("y2", ey);
+          line.setAttribute("stroke", arrow.color === "red" ? "#ef4444" : "#22c55e");
+          line.setAttribute("stroke-width", "16");
+          line.setAttribute("stroke-linecap", "round");
+          line.setAttribute("stroke-opacity", "0.86");
+          line.setAttribute(
+            "marker-end",
+            arrow.color === "red" ? "url(#arrow-red)" : "url(#arrow-green)"
+          );
+          el.arrowOverlay.appendChild(line);
+        }
+      }
+
+      function loadPuzzleAtQueuePos(pos) {
+        clearTimers();
+        state.pendingPromo = null;
+        el.promoBar.classList.remove("visible");
+
+        if (state.filteredIndices.length === 0) {
+          el.puzzleTitle.textContent = "No puzzles in this filter";
+          el.queuePos.textContent = "0 / 0";
+          el.mobileCyclePos.textContent = `C${state.sessions.cycle || 1} · #0/0`;
+          state.boardState = null;
+          renderBoard();
+          setFeedback("ok", "All puzzles in this filter are complete! Switch to All or Start Next Cycle.");
+          return;
+        }
+
+        state.queuePos = ((pos % state.filteredIndices.length) + state.filteredIndices.length) % state.filteredIndices.length;
+        const puzzle = getCurrentPuzzle();
+        state.boardState = parseFen(puzzle.fen);
+        state.stepIndex = 0;
+        state.selectedSquare = null;
+        state.lastMove = puzzle.last_move && puzzle.last_move.from && puzzle.last_move.to
+          ? { from: puzzle.last_move.from, to: puzzle.last_move.to }
+          : null;
+        state.hintSquare = null;
+        state.wrongSquare = null;
+        state.arrows = [];
+        state.puzzleSolved = false;
+        state.puzzleFailedThisRun = false;
+        state.puzzleStartMs = performance.now();
+
+        el.puzzleTitle.textContent = puzzle.name;
+        el.queuePos.textContent = `${state.queuePos + 1} / ${state.filteredIndices.length}`;
+        el.mobileCyclePos.textContent = `C${state.sessions.cycle || 1} · #${state.queuePos + 1}/${state.filteredIndices.length}`;
+        const sideLabel = puzzle.side_to_move === "w" ? "White to move" : "Black to move";
+        const turnClass = "turn-pill " + (puzzle.side_to_move === "w" ? "white" : "black");
+        el.turnPill.textContent = sideLabel;
+        el.turnPill.className = turnClass;
+        el.mobileTurnPill.textContent = sideLabel;
+        el.mobileTurnPill.className = turnClass;
+        el.moveInput.value = "";
+        const promptKind = puzzle.pack === "openings"
+          ? (puzzle.solution_steps.length > 1 ? "multi-move opening trap" : "best opening / trap move")
+          : (puzzle.solution_steps.length > 1 ? "multi-move tactic" : "mate / tactic in 1");
+        setFeedback("", `Find the best move (${promptKind}).`);
+        renderBoard();
+        focusMoveInputDesktopOnly();
+      }
+
+      async function postAttempt(puzzle, userMove, expectedMove, correct, elapsedMs) {
+        el.saveDot.classList.add("saving");
+        const attemptPayload = {
+          profile_id: state.activeProfileId,
+          cycle: state.sessions.cycle,
+          pack: puzzle.pack || getActivePackId(),
+          puzzle_id: puzzle.id,
+          name: puzzle.name,
+          fen: puzzle.fen,
+          user_move: userMove,
+          expected_move: expectedMove,
+          correct,
+          elapsed_ms: Math.round(elapsedMs),
+        };
+        try {
+          if (state.storageMode === "client") {
+            const data = ClientStore.recordAttempt(attemptPayload);
+            state.sessions = data;
+            updateDashboard();
+            rebuildFilterQueue(puzzle.id);
+          } else {
+            const resp = await fetch("/api/attempt", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(attemptPayload),
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              state.sessions = data;
+              updateDashboard();
+              rebuildFilterQueue(puzzle.id);
+            }
+          }
+        } catch (err) {
+          console.error("Failed to save attempt:", err);
+        } finally {
+          el.saveDot.classList.remove("saving");
+        }
+      }
+
+      function executeValidatedMove(move, userLabel) {
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || state.puzzleSolved) return;
+        if (state.replyTimer) return; // Wait for opponent auto-reply
+
+        const expected = puzzle.solution_steps[state.stepIndex];
+        if (!expected) return;
+
+        // Parse expected promotion if any (e.g. "c8=N#" -> "N")
+        const expPromoMatch = expected.san.match(/=([QRBN])/);
+        const expectedPromo = expPromoMatch ? expPromoMatch[1] : undefined;
+
+        const squaresMatch = move.from === expected.from && move.to === expected.to;
+        const promoMatches = !expectedPromo || move.promo === expectedPromo;
+
+        state.selectedSquare = null;
+        state.wrongSquare = null;
+        state.hintSquare = null;
+
+        if (squaresMatch && promoMatches) {
+          playChime("ok");
+          state.boardState = applyMoveOnState(state.boardState, move);
+          state.lastMove = { from: move.from, to: move.to };
+          state.arrows = [{ from: move.from, to: move.to, color: "green" }];
+          renderBoard();
+
+          if (state.stepIndex + 1 >= puzzle.solution_steps.length) {
+            state.puzzleSolved = true;
+            const elapsedMs = performance.now() - state.puzzleStartMs;
+            setFeedback(
+              "ok",
+              `Correct! ${expected.san} (${(elapsedMs / 1000).toFixed(1)}s)`
+            );
+            postAttempt(puzzle, expected.san, puzzle.solution_san.join(" "), true, elapsedMs);
+
+            const advanceDelay = Number(state.settings.auto_advance_ms) || 0;
+            if (advanceDelay > 0) {
+              state.autoAdvanceTimer = setTimeout(() => {
+                nextPuzzle();
+              }, advanceDelay);
+            }
+          } else {
+            const reply = puzzle.solution_steps[state.stepIndex + 1];
+            setFeedback("ok", `Good move (${expected.san})! Playing opponent reply...`);
+            state.replyTimer = setTimeout(() => {
+              state.replyTimer = null;
+              const replyPromoMatch = reply.san.match(/=([QRBN])/);
+              const replyLegal = generateLegalMoves(state.boardState).find(
+                (m) =>
+                  m.from === reply.from &&
+                  m.to === reply.to &&
+                  (!replyPromoMatch || m.promo === replyPromoMatch[1])
+              );
+              if (replyLegal) {
+                state.boardState = applyMoveOnState(state.boardState, replyLegal);
+                state.lastMove = { from: reply.from, to: reply.to };
+              }
+              state.stepIndex += 2;
+              state.arrows = [];
+              renderBoard();
+              setFeedback("", `Opponent played ${reply.san}. Find your next move!`);
+              focusMoveInputDesktopOnly();
+            }, 450);
+          }
+        } else {
+          playChime("err");
+          state.puzzleFailedThisRun = true;
+          state.wrongSquare = move.to;
+          state.arrows = [{ from: move.from, to: move.to, color: "red" }];
+          renderBoard();
+
+          const elapsedMs = performance.now() - state.puzzleStartMs;
+          let reason = `Not ${userLabel || `${move.from}→${move.to}`}. `;
+          if (squaresMatch && !promoMatches) {
+            reason = `Close! ${move.from}→${move.to} is the right square, but promoting to ${PIECE_NAMES[move.promo] || move.promo} does not match the solution.`;
+          } else {
+            const expPiece = expected.san.match(/^[KQRBN]/) ? PIECE_NAMES[expected.san[0]] : "Pawn";
+            reason += `Hint: look for a ${expPiece} move (${puzzle.hint}).`;
+          }
+
+          setFeedback("err", reason, [
+            { label: "Retry (r)", onClick: () => retryPuzzle() },
+            { label: "Reveal Solution", onClick: () => revealSolution() },
+          ]);
+          postAttempt(
+            puzzle,
+            userLabel || `${move.from}${move.to}`,
+            expected.san,
+            false,
+            elapsedMs
+          );
+        }
+      }
+
+      function onSquareClick(sq) {
+        clearDwell();
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle || !state.boardState || state.puzzleSolved || state.replyTimer) return;
+
+        const [f, r] = sqToCoords(sq);
+        const clickedPiece = state.boardState.grid[r][f];
+        const isOwnPiece = clickedPiece && pieceSide(clickedPiece) === state.boardState.side;
+
+        if (!state.selectedSquare) {
+          if (isOwnPiece) {
+            state.selectedSquare = sq;
+            state.wrongSquare = null;
+            renderBoard();
+          }
+          focusMoveInputDesktopOnly();
+          return;
+        }
+
+        if (state.selectedSquare === sq) {
+          state.selectedSquare = null;
+          renderBoard();
+          focusMoveInputDesktopOnly();
+          return;
+        }
+
+        if (isOwnPiece) {
+          // RSI-friendly: directly switch selection to another own piece in 1 click.
+          state.selectedSquare = sq;
+          state.wrongSquare = null;
+          renderBoard();
+          focusMoveInputDesktopOnly();
+          return;
+        }
+
+        const legal = generateLegalMoves(state.boardState);
+        const matches = legal.filter((m) => m.from === state.selectedSquare && m.to === sq);
+        if (matches.length === 0) {
+          playChime("err");
+          state.selectedSquare = null;
+          state.wrongSquare = sq;
+          renderBoard();
+          setFeedback("err", `Illegal move ${sq}. Select a piece and click a valid destination square.`);
+          focusMoveInputDesktopOnly();
+          return;
+        }
+
+        if (matches.length > 1 && matches[0].promo) {
+          state.pendingPromo = { matches, from: state.selectedSquare, to: sq };
+          el.promoBar.classList.add("visible");
+          return;
+        }
+
+        executeValidatedMove(matches[0], `${matches[0].from}${matches[0].to}`);
+        focusMoveInputDesktopOnly();
+      }
+
+      function submitTextMove(rawText) {
+        if (!state.boardState || state.puzzleSolved || state.replyTimer) return;
+        const parsed = parseUserMoveText(rawText, state.boardState);
+        if (parsed.error) {
+          setFeedback("err", parsed.error);
+          return;
+        }
+        if (parsed.ambiguousPromo) {
+          state.pendingPromo = {
+            matches: parsed.ambiguousPromo,
+            from: parsed.ambiguousPromo[0].from,
+            to: parsed.ambiguousPromo[0].to,
+          };
+          el.promoBar.classList.add("visible");
+          setFeedback("hint", "Choose promotion piece (Queen / Rook / Bishop / Knight).");
+          return;
+        }
+        executeValidatedMove(parsed.move, parsed.label);
+      }
+
+      function showHint() {
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle) return;
+        const expected = puzzle.solution_steps[state.stepIndex] || puzzle.solution_steps[0];
+        state.hintSquare = expected.from;
+        state.wrongSquare = null;
+        renderBoard();
+        setFeedback("hint", `Hint: ${puzzle.hint} — highlighted piece on ${expected.from}.`);
+      }
+
+      function revealSolution() {
+        const puzzle = getCurrentPuzzle();
+        if (!puzzle) return;
+        const expected = puzzle.solution_steps[state.stepIndex] || puzzle.solution_steps[0];
+        state.arrows = [{ from: expected.from, to: expected.to, color: "green" }];
+        state.hintSquare = expected.from;
+        state.wrongSquare = null;
+        renderBoard();
+        setFeedback(
+          "hint",
+          `Solution line: ${puzzle.solution_san.join(" ")} (next: ${expected.san}, ${expected.from}→${expected.to})`
+        );
+      }
+
+      function retryPuzzle() {
+        loadPuzzleAtQueuePos(state.queuePos);
+      }
+
+      function nextPuzzle() {
+        loadPuzzleAtQueuePos(state.queuePos + 1);
+      }
+
+      function prevPuzzle() {
+        loadPuzzleAtQueuePos(state.queuePos - 1);
+      }
+
+      // Hands-Free Voice Recognition
+      function updateVoiceUi() {
+        if (state.voiceEnabled) {
+          el.voiceBtn.classList.add("listening");
+          el.voiceBtn.textContent = "Voice Mode: LISTENING (press v)";
+          el.mobileVoiceBtn.classList.add("listening");
+          el.mobileVoiceBtn.textContent = "Voice ●";
+          el.transcriptBadge.textContent = "LIVE";
+        } else {
+          el.voiceBtn.classList.remove("listening");
+          el.voiceBtn.textContent = "Voice Mode: OFF (press v)";
+          el.mobileVoiceBtn.classList.remove("listening");
+          el.mobileVoiceBtn.textContent = "Voice";
+          el.transcriptBadge.textContent = "IDLE";
+        }
+      }
+
+      function toggleVoiceMode(forceState = null) {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          setFeedback("err", "Web Speech API (SpeechRecognition) is not supported in this browser. Try Chromium/Chrome.");
+          return;
+        }
+        const target = forceState !== null ? forceState : !state.voiceEnabled;
+        if (!target) {
+          state.voiceEnabled = false;
+          if (state.recognition) {
+            try { state.recognition.stop(); } catch (_) {}
+          }
+          updateVoiceUi();
+          return;
+        }
+
+        state.voiceEnabled = true;
+        updateVoiceUi();
+
+        if (!state.recognition) {
+          const rec = new SpeechRec();
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.lang = "en-US";
+
+          rec.onresult = (event) => {
+            let interim = "";
+            let finalText = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res.isFinal) {
+                finalText += res[0].transcript + " ";
+              } else {
+                interim += res[0].transcript + " ";
+              }
+            }
+            if (interim.trim()) {
+              el.transcriptText.textContent = `Hearing: "${interim.trim()}"`;
+              el.transcriptBadge.textContent = "HEARING";
+            }
+            if (finalText.trim()) {
+              const spoken = finalText.trim();
+              el.transcriptText.textContent = `Heard: "${spoken}"`;
+              el.transcriptBadge.textContent = "FINAL";
+              const parsed = parseVoiceUtterance(spoken, state.boardState);
+              if (parsed) {
+                if (parsed.command === "hint") showHint();
+                else if (parsed.command === "next") nextPuzzle();
+                else if (parsed.command === "retry") retryPuzzle();
+                else if (parsed.command === "reveal") revealSolution();
+                else if (parsed.command === "voice_off") toggleVoiceMode(false);
+                else if (parsed.moveText) submitTextMove(parsed.moveText);
+              }
+            }
+          };
+
+          rec.onerror = (event) => {
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+              state.voiceEnabled = false;
+              updateVoiceUi();
+              setFeedback("err", "Microphone permission denied. Allow mic access to use Voice Mode.");
+            } else {
+              el.transcriptBadge.textContent = event.error.toUpperCase();
+            }
+          };
+
+          rec.onend = () => {
+            if (state.voiceEnabled) {
+              setTimeout(() => {
+                if (state.voiceEnabled) {
+                  try { rec.start(); } catch (_) {}
+                }
+              }, 250);
+            }
+          };
+
+          state.recognition = rec;
+        }
+
+        try {
+          state.recognition.start();
+        } catch (_) {}
+      }
+
+      // Event Wiring
+      el.moveForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = el.moveInput.value.trim();
+        el.moveInput.value = "";
+        if (!val) return;
+        submitTextMove(val);
+        focusMoveInputDesktopOnly();
+      });
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatInlineMarkdown(text) {
+        let out = escapeHtml(text);
+        out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return out;
+      }
+
+      function renderChecklistMarkdown(md) {
+        const lines = md.replace(/\r\n/g, "\n").split("\n");
+        const html = [];
+        let listStack = [];
+
+        function closeLists(targetDepth = 0) {
+          while (listStack.length > targetDepth) {
+            const popped = listStack.pop();
+            html.push(`</${popped.tag}>`);
+          }
+        }
+
+        for (const rawLine of lines) {
+          const line = rawLine.trimEnd();
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            closeLists(0);
+            continue;
+          }
+          if (trimmed === "---") {
+            closeLists(0);
+            html.push("<hr />");
+            continue;
+          }
+          if (trimmed.startsWith("# ")) {
+            closeLists(0);
+            html.push(`<h1>${formatInlineMarkdown(trimmed.slice(2))}</h1>`);
+            continue;
+          }
+          if (trimmed.startsWith("## ")) {
+            closeLists(0);
+            html.push(`<h2>${formatInlineMarkdown(trimmed.slice(3))}</h2>`);
+            continue;
+          }
+          if (trimmed.startsWith("> ")) {
+            closeLists(0);
+            html.push(`<blockquote>${formatInlineMarkdown(trimmed.slice(2))}</blockquote>`);
+            continue;
+          }
+
+          const ulMatch = line.match(/^(\s*)-\s+(.*)$/);
+          const olMatch = line.match(/^(\s*)\d+\.\s+(.*)$/);
+          if (ulMatch || olMatch) {
+            const indent = (ulMatch ? ulMatch[1] : olMatch[1]).length;
+            const tag = ulMatch ? "ul" : "ol";
+            const content = ulMatch ? ulMatch[2] : olMatch[2];
+            const depth = indent >= 2 ? 2 : 1;
+
+            if (listStack.length > depth) {
+              closeLists(depth);
+            }
+            if (listStack.length === depth && listStack[listStack.length - 1].tag !== tag) {
+              closeLists(depth - 1);
+            }
+            while (listStack.length < depth) {
+              html.push(`<${tag}>`);
+              listStack.push({ tag });
+            }
+            html.push(`<li>${formatInlineMarkdown(content)}</li>`);
+            continue;
+          }
+
+          closeLists(0);
+          html.push(`<p>${formatInlineMarkdown(trimmed)}</p>`);
+        }
+
+        closeLists(0);
+        return html.join("\n");
+      }
+
+      function renderProfileList() {
+        el.profileList.innerHTML = "";
+        const canDelete = state.profiles.length > 1;
+        for (const prof of state.profiles) {
+          const card = document.createElement("div");
+          const isActive = prof.id === state.activeProfileId;
+          card.className = "profile-card" + (isActive ? " active" : "");
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+
+          const main = document.createElement("div");
+          main.className = "profile-card-main";
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "profile-card-title";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = prof.name;
+          titleRow.appendChild(nameSpan);
+          if (isActive) {
+            const badge = document.createElement("span");
+            badge.className = "profile-active-badge";
+            badge.textContent = "Active";
+            titleRow.appendChild(badge);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "profile-meta";
+          const accLabel = prof.attempts_count > 0 ? `${prof.accuracy_pct}% acc` : "No attempts yet";
+          meta.textContent = `Cycle #${prof.cycle} · ${prof.solved_count} solved · ${accLabel}`;
+
+          main.appendChild(titleRow);
+          main.appendChild(meta);
+          card.appendChild(main);
+
+          card.addEventListener("click", () => {
+            if (prof.id !== state.activeProfileId) {
+              switchProfile(prof.id);
+            }
+          });
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (prof.id !== state.activeProfileId) {
+                switchProfile(prof.id);
+              }
+            }
+          });
+
+          if (canDelete) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn profile-del-btn";
+            delBtn.textContent = "Delete";
+            delBtn.setAttribute("aria-label", `Delete profile ${prof.name}`);
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              deleteProfile(prof.id);
+            });
+            card.appendChild(delBtn);
+          }
+
+          el.profileList.appendChild(card);
+        }
+      }
+
+      function renderSettingsControls() {
+        const s = state.settings;
+        document.querySelectorAll(".choice-group[data-setting-group]").forEach((group) => {
+          const key = group.dataset.settingGroup;
+          const currentVal = String(s[key]);
+          group.querySelectorAll(".choice-pill").forEach((pill) => {
+            pill.classList.toggle("active", pill.dataset.value === currentVal);
+          });
+        });
+
+        el.settingLargeTargets.checked = Boolean(s.large_targets);
+        el.settingVoiceAutoStart.checked = Boolean(s.voice_auto_start);
+        el.settingSoundFeedback.checked = Boolean(s.sound_feedback);
+        const maxCount = getPackMaxCount(s.puzzle_pack);
+        const mid = Math.ceil(maxCount / 2);
+        const pStart = Math.max(1, Math.min(maxCount, Number(s.puzzle_start) || 1));
+        const pEnd = Math.max(pStart, Math.min(maxCount, Number(s.puzzle_end) || maxCount));
+
+        if (el.puzzleRangeLabel) {
+          el.puzzleRangeLabel.textContent = `Puzzle Range (1–${maxCount})`;
+        }
+        if (el.rangeAllBtn && el.rangePart1Btn && el.rangePart2Btn) {
+          el.rangeAllBtn.dataset.range = `1-${maxCount}`;
+          el.rangeAllBtn.textContent = `All 1–${maxCount}`;
+          el.rangePart1Btn.dataset.range = `1-${mid}`;
+          el.rangePart1Btn.textContent = `Part 1: 1–${mid}`;
+          el.rangePart2Btn.dataset.range = `${mid + 1}-${maxCount}`;
+          el.rangePart2Btn.textContent = `Part 2: ${mid + 1}–${maxCount}`;
+        }
+
+        el.settingPuzzleStart.max = String(maxCount);
+        el.settingPuzzleEnd.max = String(maxCount);
+        el.settingPuzzleStart.value = String(pStart);
+        el.settingPuzzleEnd.value = String(pEnd);
+
+        const activeRange = `${pStart}-${pEnd}`;
+        document.querySelectorAll("#range-preset-group .choice-pill").forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.range === activeRange);
+        });
+      }
+
+      async function refreshProfilesList() {
+        try {
+          if (state.storageMode === "client") {
+            const data = ClientStore.listProfiles();
+            state.profiles = data.profiles || [];
+            renderProfileList();
+            return;
+          }
+          const resp = await fetch("/api/profiles");
+          if (resp.ok) {
+            const data = await resp.json();
+            state.profiles = data.profiles || [];
+            renderProfileList();
+          }
+        } catch (err) {
+          console.error("Failed to refresh profiles:", err);
+        }
+      }
+
+      async function updateProfileSettings(partial) {
+        const prevPack = getActivePackId();
+        const prevRange = `${state.settings.puzzle_start}-${state.settings.puzzle_end}`;
+        const nextPartial = { ...partial };
+        if ("puzzle_pack" in nextPartial && nextPartial.puzzle_pack !== prevPack) {
+          nextPartial.puzzle_start = 1;
+          nextPartial.puzzle_end = getPackMaxCount(nextPartial.puzzle_pack);
+        }
+
+        state.settings = { ...state.settings, ...nextPartial };
+        applySettingsToUi();
+
+        const nextPack = getActivePackId();
+        const nextRange = `${state.settings.puzzle_start}-${state.settings.puzzle_end}`;
+        if (prevPack !== nextPack) {
+          rebuildFilterQueue(null);
+          updateDashboard();
+          loadPuzzleAtQueuePos(0);
+        } else if (prevRange !== nextRange) {
+          const cur = getCurrentPuzzle();
+          rebuildFilterQueue(cur ? cur.id : null);
+          updateDashboard();
+          loadPuzzleAtQueuePos(state.queuePos);
+        } else if ("dwell_click_ms" in nextPartial) {
+          renderBoard();
+        }
+
+        el.saveDot.classList.add("saving");
+        try {
+          if (state.storageMode === "client") {
+            const data = ClientStore.updateSettings(state.activeProfileId, nextPartial);
+            state.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+            applySettingsToUi();
+            await refreshProfilesList();
+          } else {
+            const resp = await fetch(
+              `/api/profiles/${encodeURIComponent(state.activeProfileId)}/settings`,
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ settings: nextPartial }),
+              }
+            );
+            if (resp.ok) {
+              const data = await resp.json();
+              state.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+              applySettingsToUi();
+              await refreshProfilesList();
+            }
+          }
+        } catch (err) {
+          console.error("Failed to save profile settings:", err);
+        } finally {
+          el.saveDot.classList.remove("saving");
+        }
+      }
+
+      async function switchProfile(profileId) {
+        clearTimers();
+        try {
+          let prog;
+          let profData;
+          if (state.storageMode === "client") {
+            prog = ClientStore.getProgress(profileId);
+            profData = ClientStore.listProfiles();
+          } else {
+            const [progResp, profResp] = await Promise.all([
+              fetch(`/api/progress?profile=${encodeURIComponent(profileId)}`),
+              fetch("/api/profiles"),
+            ]);
+            if (!progResp.ok) {
+              throw new Error(`HTTP ${progResp.status}`);
+            }
+            prog = await progResp.json();
+            profData = profResp.ok ? await profResp.json() : { profiles: state.profiles };
+          }
+
+          state.profiles = profData.profiles || [];
+          state.activeProfileId = prog.profile_id || profileId;
+          state.activeProfileName = prog.name || profileId;
+          state.sessions = prog;
+          state.settings = { ...DEFAULT_SETTINGS, ...(prog.settings || {}) };
+          localStorage.setItem(STORAGE_PROFILE_KEY, state.activeProfileId);
+
+          applySettingsToUi();
+          renderProfileList();
+          rebuildFilterQueue();
+          updateDashboard();
+          loadPuzzleAtQueuePos(0);
+
+          if (state.settings.voice_auto_start && !state.voiceEnabled) {
+            toggleVoiceMode(true);
+          } else if (!state.settings.voice_auto_start && state.voiceEnabled) {
+            toggleVoiceMode(false);
+          }
+          setFeedback("ok", `Switched to profile: ${state.activeProfileName}`);
+        } catch (err) {
+          setFeedback("err", `Failed to switch profile: ${err}`);
+        }
+      }
+
+      async function createProfile(name, preset) {
+        el.saveDot.classList.add("saving");
+        try {
+          if (state.storageMode === "client") {
+            const data = ClientStore.createProfile(name, preset);
+            el.newProfileName.value = "";
+            await switchProfile(data.id);
+            return;
+          }
+          const resp = await fetch("/api/profiles", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, preset }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            setFeedback("err", data.error || "Could not create profile");
+            return;
+          }
+          el.newProfileName.value = "";
+          await switchProfile(data.id);
+        } catch (err) {
+          setFeedback("err", `Failed to create profile: ${err}`);
+        } finally {
+          el.saveDot.classList.remove("saving");
+        }
+      }
+
+      async function deleteProfile(profileId) {
+        el.saveDot.classList.add("saving");
+        try {
+          if (state.storageMode === "client") {
+            const data = ClientStore.deleteProfile(profileId);
+            if (profileId === state.activeProfileId) {
+              await switchProfile(data.active_profile_id);
+            } else {
+              await refreshProfilesList();
+            }
+            return;
+          }
+          const resp = await fetch(`/api/profiles/${encodeURIComponent(profileId)}`, {
+            method: "DELETE",
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            setFeedback("err", data.error || "Could not delete profile");
+            return;
+          }
+          if (profileId === state.activeProfileId) {
+            await switchProfile(data.active_profile_id);
+          } else {
+            await refreshProfilesList();
+          }
+        } catch (err) {
+          setFeedback("err", `Failed to delete profile: ${err}`);
+        } finally {
+          el.saveDot.classList.remove("saving");
+        }
+      }
+
+      function collectCycleReportData() {
+        const cycle = Number(state.sessions.cycle || 1);
+        const packId = getActivePackId();
+        const packLabel = getActivePackLabel(packId);
+        const { startId, endId } = getPuzzleRange();
+        const packEntries = getActivePackEntries();
+        const puzzleById = new Map(state.puzzles.map((p) => [p.id, p]));
+        const packIds = new Set(packEntries.map((e) => e.puzzle.id));
+        const rangedPuzzles = packEntries
+          .filter((e) => e.packPos >= startId && e.packPos <= endId)
+          .map((e) => e.puzzle);
+        const totalCount = rangedPuzzles.length || (endId - startId + 1);
+
+        const cycleAttempts = (state.sessions.attempts || []).filter(
+          (a) => Number(a.cycle || 1) === cycle && packIds.has(a.puzzle_id)
+        );
+        const solvedSet = new Set(cycleAttempts.filter((a) => Boolean(a.correct)).map((a) => a.puzzle_id));
+        const solvedCount = rangedPuzzles.filter((p) => solvedSet.has(p.id)).length;
+
+        const firstByPuzzle = new Map();
+        const missedByPuzzle = new Map();
+        for (const att of cycleAttempts) {
+          if (!firstByPuzzle.has(att.puzzle_id)) {
+            firstByPuzzle.set(att.puzzle_id, att);
+          }
+          if (!att.correct && !missedByPuzzle.has(att.puzzle_id)) {
+            missedByPuzzle.set(att.puzzle_id, att);
+          }
+        }
+
+        const firstAttempts = Array.from(firstByPuzzle.values());
+        const firstTrySolved = firstAttempts.filter((a) => Boolean(a.correct)).length;
+        const firstTryAccuracyNum = firstAttempts.length
+          ? Math.round((1000 * firstTrySolved) / firstAttempts.length) / 10
+          : null;
+        const firstTryPct = firstAttempts.length
+          ? `${((100 * firstTrySolved) / firstAttempts.length).toFixed(1)}% (${firstTrySolved}/${firstAttempts.length})`
+          : "—";
+
+        const timesMs = firstAttempts
+          .map((a) => Math.max(0, Number(a.elapsed_ms || 0)))
+          .sort((a, b) => a - b);
+        let medianMs = null;
+        let medianStr = "—";
+        if (timesMs.length > 0) {
+          const mid = Math.floor(timesMs.length / 2);
+          medianMs = timesMs.length % 2 === 1
+            ? timesMs[mid]
+            : (timesMs[mid - 1] + timesMs[mid]) / 2;
+          medianStr = `${(medianMs / 1000).toFixed(1)}s`;
+        }
+
+        const totalElapsedMs = cycleAttempts.reduce((acc, a) => acc + Math.max(0, Number(a.elapsed_ms || 0)), 0);
+        const avgElapsedMs = cycleAttempts.length ? Math.round(totalElapsedMs / cycleAttempts.length) : null;
+
+        const missedPuzzles = [];
+        for (const [puzzleId, att] of missedByPuzzle.entries()) {
+          const p = puzzleById.get(puzzleId);
+          missedPuzzles.push({
+            puzzle_id: puzzleId,
+            title: (p && p.name) || att.name || `Puzzle #${puzzleId}`,
+            themes: p && Array.isArray(p.themes) ? p.themes : [],
+            fen: (p && p.fen) || att.fen || "n/a",
+            user_move: att.user_move || "?",
+            expected_move: att.expected_move || "?",
+            elapsed_ms: Math.max(0, Number(att.elapsed_ms || 0)),
+          });
+        }
+
+        return {
+          cycle,
+          packId,
+          packLabel,
+          startId,
+          endId,
+          totalCount,
+          solvedCount,
+          firstAttempts,
+          firstTrySolved,
+          firstTryAccuracyNum,
+          firstTryPct,
+          avgElapsedMs,
+          medianMs,
+          medianStr,
+          cycleAttempts,
+          missedPuzzles,
+        };
+      }
+
+      function buildBatchReportMarkdown() {
+        const d = collectCycleReportData();
+        const lines = [
+          `## ChessBulb Batch Report — ${state.activeProfileName}`,
+          `- **Pack:** ${d.packLabel} (Range ${d.startId}–${d.endId})`,
+          `- **Cycle:** #${d.cycle}`,
+          `- **Solved:** ${d.solvedCount} / ${d.totalCount}`,
+          `- **First-Try Accuracy:** ${d.firstTryPct}`,
+          `- **Median Time:** ${d.medianStr}`,
+          "",
+          `### Missed Puzzles (${d.missedPuzzles.length})`,
+        ];
+
+        if (d.missedPuzzles.length === 0) {
+          lines.push("- None!");
+        } else {
+          for (const mp of d.missedPuzzles) {
+            const themes = mp.themes.length ? mp.themes.join(", ") : "n/a";
+            lines.push(`- **${mp.title}** (\`${themes}\`)`);
+            lines.push(`  - FEN: \`${mp.fen}\``);
+            lines.push(`  - Played: \`${mp.user_move}\` | Expected: \`${mp.expected_move}\``);
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function buildRsiExportPayload() {
+        const d = collectCycleReportData();
+        return {
+          schema: "chessbulb.rsi-export.v1",
+          exported_utc: new Date().toISOString(),
+          profile: {
+            id: state.activeProfileId,
+            name: state.activeProfileName,
+            cycle: d.cycle,
+            settings: state.settings,
+          },
+          pack: {
+            id: d.packId,
+            label: d.packLabel,
+            range: { start: d.startId, end: d.endId },
+          },
+          summary: {
+            solved: d.solvedCount,
+            total: d.totalCount,
+            first_try_solved: d.firstTrySolved,
+            first_try_attempted: d.firstAttempts.length,
+            first_try_accuracy_pct: d.firstTryAccuracyNum,
+            avg_elapsed_ms: d.avgElapsedMs,
+            median_elapsed_ms: d.medianMs !== null ? Math.round(d.medianMs) : null,
+            missed_count: d.missedPuzzles.length,
+          },
+          missed_puzzles: d.missedPuzzles,
+          cycle_attempts: d.cycleAttempts,
+          all_attempts_count: (state.sessions.attempts || []).length,
+        };
+      }
+
+      function downloadRsiJson() {
+        const payload = buildRsiExportPayload();
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const slug = String(state.activeProfileName || "profile")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "profile";
+        const filename = `chessbulb-rsi-${slug}-${dateStamp}.json`;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        if (state.downloadResetTimer) clearTimeout(state.downloadResetTimer);
+        el.downloadJsonBtn.textContent = "✓ Downloaded!";
+        el.downloadJsonBtn.classList.add("btn-copied");
+        state.downloadResetTimer = setTimeout(() => {
+          el.downloadJsonBtn.textContent = "⬇ Download JSON";
+          el.downloadJsonBtn.classList.remove("btn-copied");
+          state.downloadResetTimer = null;
+        }, 2000);
+      }
+
+      async function copyBatchReport() {
+        const markdown = buildBatchReportMarkdown();
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(markdown);
+            copied = true;
+          } catch (_) {}
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = markdown;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_) {}
+          document.body.removeChild(ta);
+        }
+
+        if (copied) {
+          if (state.copyResetTimer) clearTimeout(state.copyResetTimer);
+          el.copyReportBtn.textContent = "Copied!";
+          el.copyReportBtn.classList.add("btn-copied");
+          state.copyResetTimer = setTimeout(() => {
+            el.copyReportBtn.textContent = "🤖 Copy for Agent (RSI)";
+            el.copyReportBtn.classList.remove("btn-copied");
+            state.copyResetTimer = null;
+          }, 2000);
+        } else {
+          setFeedback("err", "Could not copy batch report to clipboard.");
+        }
+      }
+
+      async function openSettingsModal() {
+        clearDwell();
+        state.settingsOpen = true;
+        el.settingsModal.hidden = false;
+        el.settingsCloseBtn.focus();
+        renderSettingsControls();
+        await refreshProfilesList();
+      }
+
+      function closeSettingsModal() {
+        if (!state.settingsOpen) return;
+        state.settingsOpen = false;
+        el.settingsModal.hidden = true;
+        focusMoveInputDesktopOnly();
+      }
+
+      async function openRulesModal() {
+        clearDwell();
+        state.rulesOpen = true;
+        el.rulesModal.hidden = false;
+        el.rulesCloseBtn.focus();
+        if (state.checklistMarkdown) {
+          el.rulesModalBody.innerHTML = renderChecklistMarkdown(state.checklistMarkdown);
+          return;
+        }
+        el.rulesModalBody.innerHTML = "<p>Loading checklist...</p>";
+        try {
+          const resp = await fetch("./checklist.md");
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}`);
+          }
+          state.checklistMarkdown = await resp.text();
+          el.rulesModalBody.innerHTML = renderChecklistMarkdown(state.checklistMarkdown);
+        } catch (err) {
+          el.rulesModalBody.innerHTML = `<p>Failed to load checklist: ${escapeHtml(String(err))}</p>`;
+        }
+      }
+
+      function closeRulesModal() {
+        if (!state.rulesOpen) return;
+        state.rulesOpen = false;
+        el.rulesModal.hidden = true;
+        focusMoveInputDesktopOnly();
+      }
+
+      // Single-key RSI shortcuts when input is empty (without Shift/Ctrl/Meta/Alt).
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === "Escape") {
+          if (state.settingsOpen) {
+            closeSettingsModal();
+            return;
+          }
+          if (state.rulesOpen) {
+            closeRulesModal();
+            return;
+          }
+          el.moveInput.value = "";
+          state.selectedSquare = null;
+          el.promoBar.classList.remove("visible");
+          state.pendingPromo = null;
+          renderBoard();
+          focusMoveInputDesktopOnly();
+          return;
+        }
+
+        if (state.rulesOpen || state.settingsOpen) return;
+
+        const inputEmpty = el.moveInput.value === "";
+        const isLowerShortcut = !e.shiftKey && ["h", "n", "r", "v"].includes(e.key);
+        if (inputEmpty && isLowerShortcut) {
+          e.preventDefault();
+          if (e.key === "h") showHint();
+          else if (e.key === "n") nextPuzzle();
+          else if (e.key === "r") retryPuzzle();
+          else if (e.key === "v") toggleVoiceMode();
+        }
+      });
+
+      el.profileBtn.addEventListener("click", () => { openSettingsModal(); });
+      el.mobileProfileBtn.addEventListener("click", () => { openSettingsModal(); });
+      el.settingsCloseBtn.addEventListener("click", () => { closeSettingsModal(); });
+      el.settingsModal.addEventListener("click", (e) => {
+        if (e.target === el.settingsModal) {
+          closeSettingsModal();
+        }
+      });
+
+      el.newProfileForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = el.newProfileName.value.trim();
+        if (!name) return;
+        createProfile(name, el.newProfilePreset.value);
+      });
+
+      document.querySelectorAll(".choice-group[data-setting-group]").forEach((group) => {
+        const key = group.dataset.settingGroup;
+        group.querySelectorAll(".choice-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const rawVal = pill.dataset.value;
+            const parsedVal = (key === "dwell_click_ms" || key === "auto_advance_ms")
+              ? Number(rawVal)
+              : rawVal;
+            updateProfileSettings({ [key]: parsedVal });
+          });
+        });
+      });
+
+      el.settingLargeTargets.addEventListener("change", () => {
+        updateProfileSettings({ large_targets: el.settingLargeTargets.checked });
+      });
+
+      el.settingVoiceAutoStart.addEventListener("change", () => {
+        const enabled = el.settingVoiceAutoStart.checked;
+        updateProfileSettings({ voice_auto_start: enabled });
+        toggleVoiceMode(enabled);
+      });
+
+      el.settingSoundFeedback.addEventListener("change", () => {
+        const enabled = el.settingSoundFeedback.checked;
+        updateProfileSettings({ sound_feedback: enabled });
+        if (enabled) playChime("ok");
+      });
+
+      document.querySelectorAll("#range-preset-group .choice-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const [startStr, endStr] = pill.dataset.range.split("-");
+          updateProfileSettings({
+            puzzle_start: Number(startStr),
+            puzzle_end: Number(endStr),
+          });
+        });
+      });
+
+      el.applyRangeBtn.addEventListener("click", () => {
+        const maxCount = getPackMaxCount();
+        let s = Math.max(1, Math.min(maxCount, parseInt(el.settingPuzzleStart.value, 10) || 1));
+        let e = Math.max(s, Math.min(maxCount, parseInt(el.settingPuzzleEnd.value, 10) || maxCount));
+        updateProfileSettings({ puzzle_start: s, puzzle_end: e });
+      });
+
+      el.autoAdvance.addEventListener("change", () => {
+        updateProfileSettings({ auto_advance_ms: el.autoAdvance.checked ? 900 : 0 });
+      });
+
+      el.rulesBtn.addEventListener("click", () => { openRulesModal(); });
+      el.mobileRulesBtn.addEventListener("click", () => { openRulesModal(); });
+      el.rulesCloseBtn.addEventListener("click", () => { closeRulesModal(); });
+      el.rulesModal.addEventListener("click", (e) => {
+        if (e.target === el.rulesModal) {
+          closeRulesModal();
+        }
+      });
+
+      el.promoBar.querySelectorAll("button[data-promo]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!state.pendingPromo) return;
+          const promo = btn.dataset.promo;
+          const chosen = state.pendingPromo.matches.find((m) => m.promo === promo);
+          el.promoBar.classList.remove("visible");
+          state.pendingPromo = null;
+          if (chosen) {
+            executeValidatedMove(chosen, `${chosen.from}${chosen.to}=${promo}`);
+          }
+          focusMoveInputDesktopOnly();
+        });
+      });
+
+      document.getElementById("hint-btn").addEventListener("click", () => { showHint(); focusMoveInputDesktopOnly(); });
+      document.getElementById("retry-btn").addEventListener("click", () => { retryPuzzle(); });
+      document.getElementById("reveal-btn").addEventListener("click", () => { revealSolution(); focusMoveInputDesktopOnly(); });
+      document.getElementById("skip-btn").addEventListener("click", () => { nextPuzzle(); });
+      document.getElementById("next-btn").addEventListener("click", () => { nextPuzzle(); });
+      document.getElementById("prev-btn").addEventListener("click", () => { prevPuzzle(); });
+      el.voiceBtn.addEventListener("click", () => { toggleVoiceMode(); focusMoveInputDesktopOnly(); });
+
+      el.mobileVoiceBtn.addEventListener("click", () => { toggleVoiceMode(); focusMoveInputDesktopOnly(); });
+      document.getElementById("mobile-hint-btn").addEventListener("click", () => { showHint(); focusMoveInputDesktopOnly(); });
+      document.getElementById("mobile-reveal-btn").addEventListener("click", () => { revealSolution(); focusMoveInputDesktopOnly(); });
+      document.getElementById("mobile-next-btn").addEventListener("click", () => { nextPuzzle(); });
+
+      el.copyReportBtn.addEventListener("click", () => { copyBatchReport(); });
+      el.downloadJsonBtn.addEventListener("click", () => { downloadRsiJson(); });
+
+      document.getElementById("next-cycle-btn").addEventListener("click", async () => {
+        try {
+          if (state.storageMode === "client") {
+            state.sessions = ClientStore.updateCycle(state.activeProfileId);
+            updateDashboard();
+            rebuildFilterQueue();
+            loadPuzzleAtQueuePos(0);
+            setFeedback("ok", `Started Woodpecker Cycle #${state.sessions.cycle}!`);
+            return;
+          }
+          const resp = await fetch("/api/cycle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ profile_id: state.activeProfileId }),
+          });
+          if (resp.ok) {
+            state.sessions = await resp.json();
+            updateDashboard();
+            rebuildFilterQueue();
+            loadPuzzleAtQueuePos(0);
+            setFeedback("ok", `Started Woodpecker Cycle #${state.sessions.cycle}!`);
+          }
+        } catch (err) {
+          setFeedback("err", `Failed to start next cycle: ${err}`);
+        }
+      });
+
+      document.querySelectorAll(".tab-btn[data-filter]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn[data-filter]").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          state.filter = tab.dataset.filter;
+          rebuildFilterQueue();
+          loadPuzzleAtQueuePos(0);
+        });
+      });
+
+      state.timerInterval = setInterval(() => {
+        if (!state.puzzleSolved && state.boardState) {
+          const sec = (performance.now() - state.puzzleStartMs) / 1000;
+          el.timerReadout.textContent = `${sec.toFixed(1)}s`;
+        }
+      }, 100);
+
+      async function bootstrap() {
+        try {
+          state.storageMode = "client";
+          if (el.saveStatusText) {
+            el.saveStatusText.textContent = "Saved locally in this browser";
+          }
+
+          if (!ClientStore.hasStoredProfiles()) {
+            let kids = [];
+            try {
+              const cfgResp = await fetch("/api/config", { cache: "no-store" });
+              if (cfgResp.ok) {
+                const cfg = await cfgResp.json();
+                if (cfg && Array.isArray(cfg.kids)) {
+                  kids = cfg.kids;
+                }
+              }
+            } catch (_) {}
+            ClientStore.seedProfiles(kids);
+          }
+
+          const puzResp = await fetch("./puzzles.json");
+          const puzData = await puzResp.json();
+          if (Array.isArray(puzData)) {
+            state.packs = [];
+            state.puzzles = puzData;
+          } else {
+            state.packs = puzData.packs || [];
+            state.puzzles = puzData.puzzles || [];
+          }
+
+          const savedProfileId = localStorage.getItem(STORAGE_PROFILE_KEY);
+          const profData = ClientStore.listProfiles();
+          let prog;
+          try {
+            prog = ClientStore.getProgress(savedProfileId || profData.active_profile_id);
+          } catch (_) {
+            localStorage.removeItem(STORAGE_PROFILE_KEY);
+            prog = ClientStore.getProgress(profData.active_profile_id);
+          }
+
+          state.profiles = profData.profiles || [];
+          state.activeProfileId = prog.profile_id || profData.active_profile_id || "player-1";
+          state.activeProfileName = prog.name || "Player 1";
+          state.sessions = prog;
+          state.settings = { ...DEFAULT_SETTINGS, ...(prog.settings || {}) };
+          localStorage.setItem(STORAGE_PROFILE_KEY, state.activeProfileId);
+
+          applySettingsToUi();
+          updateDashboard();
+          rebuildFilterQueue();
+          loadPuzzleAtQueuePos(0);
+
+          if (state.settings.voice_auto_start && !state.voiceEnabled) {
+            toggleVoiceMode(true);
+          }
+        } catch (err) {
+          setFeedback("err", `Failed to load trainer data: ${err}`);
+        }
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
