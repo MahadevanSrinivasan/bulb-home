@@ -168,6 +168,36 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   const progGet = await (await fetch(`${baseUrl}/api/kids/progress`)).json();
   assert.equal(progGet.progress.mathclub.streak, 3);
 
+  const chessPayload = {
+    chessbulb: {
+      active_profile_id: 'player-1',
+      profiles: {
+        'player-1': {
+          id: 'player-1',
+          name: 'Player 1',
+          cycle: 2,
+          attempts: [{ puzzle_id: 1, correct: true, elapsed_ms: 1200 }],
+        },
+      },
+    },
+  };
+  const chessPost = await fetch(`${baseUrl}/api/kids/progress`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(chessPayload),
+  });
+  assert.equal(chessPost.status, 200);
+  const chessPostJson = await chessPost.json();
+  assert.equal(chessPostJson.ok, true);
+  assert.equal(chessPostJson.progress.chessbulb.active_profile_id, 'player-1');
+  assert.equal(chessPostJson.progress.chessbulb.profiles['player-1'].cycle, 2);
+
+  const chessGet = await (await fetch(`${baseUrl}/api/kids/progress`)).json();
+  assert.equal(chessGet.ok, true);
+  assert.equal(chessGet.progress.chessbulb.active_profile_id, 'player-1');
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].attempts.length, 1);
+  assert.equal(chessGet.progress.mathclub.streak, 3);
+
   // 7. Bundled apps redirect, load hub-bridge.js, and have zero external analytics
   const redirRes = await fetch(`${baseUrl}/apps/spellbulb`, { redirect: 'manual' });
   assert.equal(redirRes.status, 302);

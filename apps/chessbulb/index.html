@@ -2382,6 +2382,72 @@
       }
 
       const ClientStore = {
+        _normalizeStore(parsed) {
+          if (!parsed || !parsed.profiles || typeof parsed.profiles !== "object") {
+            return null;
+          }
+          const ids = Object.keys(parsed.profiles);
+          if (ids.length === 0) return null;
+          const profiles = {};
+          for (const id of ids) {
+            const p = parsed.profiles[id];
+            if (!p || typeof p !== "object") continue;
+            profiles[id] = {
+              id: String(p.id || id),
+              name: String(p.name || id),
+              created_utc: p.created_utc || new Date().toISOString(),
+              cycle: Math.max(1, Number(p.cycle || 1)),
+              attempts: Array.isArray(p.attempts) ? p.attempts : [],
+              settings: normalizeClientSettings(p.settings),
+            };
+          }
+          const validIds = Object.keys(profiles);
+          if (validIds.length === 0) return null;
+          const activeId = parsed.active_profile_id && profiles[parsed.active_profile_id]
+            ? parsed.active_profile_id
+            : validIds[0];
+          return {
+            active_profile_id: activeId,
+            profiles,
+          };
+        },
+        async init() {
+          try {
+            const resp = await fetch("/api/kids/progress", { cache: "no-store" });
+            if (resp.ok) {
+              const data = await resp.json();
+              const serverChess = data && data.ok && data.progress && data.progress.chessbulb;
+              if (
+                serverChess &&
+                serverChess.profiles &&
+                typeof serverChess.profiles === "object" &&
+                Object.keys(serverChess.profiles).length > 0
+              ) {
+                const normalized = this._normalizeStore(serverChess);
+                if (normalized) {
+                  this._write(normalized);
+                  return { synced: true, store: normalized };
+                }
+              }
+            }
+          } catch (_) {}
+
+          if (!this.hasStoredProfiles()) {
+            let kids = [];
+            try {
+              const cfgResp = await fetch("/api/config", { cache: "no-store" });
+              if (cfgResp.ok) {
+                const cfg = await cfgResp.json();
+                if (cfg && Array.isArray(cfg.kids)) {
+                  kids = cfg.kids;
+                }
+              }
+            } catch (_) {}
+            return { synced: false, store: this.seedProfiles(kids) };
+          }
+
+          return { synced: false, store: this._read() };
+        },
         hasStoredProfiles() {
           try {
             const raw = localStorage.getItem(CLIENT_STORE_KEY);
@@ -2443,27 +2509,43 @@
             const raw = localStorage.getItem(CLIENT_STORE_KEY);
             if (raw) {
               const parsed = JSON.parse(raw);
-              if (parsed && parsed.profiles && typeof parsed.profiles === "object") {
-                const ids = Object.keys(parsed.profiles);
-                if (ids.length > 0) {
-                  for (const id of ids) {
-                    const p = parsed.profiles[id];
-                    p.cycle = Math.max(1, Number(p.cycle || 1));
-                    p.attempts = Array.isArray(p.attempts) ? p.attempts : [];
-                    p.settings = normalizeClientSettings(p.settings);
-                  }
-                  if (!parsed.active_profile_id || !parsed.profiles[parsed.active_profile_id]) {
-                    parsed.active_profile_id = ids[0];
-                  }
-                  return parsed;
-                }
-              }
+              const normalized = this._normalizeStore(parsed);
+              if (normalized) return normalized;
             }
           } catch (_) {}
           return this.seedProfiles([]);
         },
         _write(store) {
-          localStorage.setItem(CLIENT_STORE_KEY, JSON.stringify(store));
+          try {
+            localStorage.setItem(CLIENT_STORE_KEY, JSON.stringify(store));
+          } catch (_) {}
+        },
+        save(store) {
+          this._write(store);
+          try {
+            fetch("/api/kids/progress", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chessbulb: {
+                  active_profile_id: store.active_profile_id,
+                  profiles: store.profiles,
+                },
+              }),
+            })
+              .then((resp) => {
+                if (typeof el !== "undefined" && el && el.saveStatusText) {
+                  el.saveStatusText.textContent = resp && resp.ok
+                    ? "Synced with Bulb Home"
+                    : "Saved locally in this browser";
+                }
+              })
+              .catch(() => {
+                if (typeof el !== "undefined" && el && el.saveStatusText) {
+                  el.saveStatusText.textContent = "Saved locally in this browser";
+                }
+              });
+          } catch (_) {}
         },
         _resolve(store, profileId) {
           const targetId = profileId || store.active_profile_id;
@@ -2512,7 +2594,7 @@
           };
           store.profiles[slug] = profile;
           store.active_profile_id = slug;
-          this._write(store);
+          this.save(store);
           const summary = summarizeClientProfile(profile);
           return { ok: true, profile: summary, ...summary };
         },
@@ -2520,7 +2602,7 @@
           const store = this._read();
           const profile = this._resolve(store, profileId);
           profile.settings = normalizeClientSettings(partial, profile.settings);
-          this._write(store);
+          this.save(store);
           const summary = summarizeClientProfile(profile);
           return { ok: true, profile: summary, name: profile.name, settings: profile.settings };
         },
@@ -2533,7 +2615,7 @@
           if (store.active_profile_id === profileId) {
             store.active_profile_id = Object.keys(store.profiles)[0];
           }
-          this._write(store);
+          this.save(store);
           return { ok: true, deleted_id: profileId, active_profile_id: store.active_profile_id };
         },
         recordAttempt(payload) {
@@ -2552,7 +2634,7 @@
             elapsed_ms: Math.max(0, Math.round(Number(payload.elapsed_ms || 0))),
           };
           profile.attempts.push(attempt);
-          this._write(store);
+          this.save(store);
           return {
             ok: true,
             profile_id: profile.id,
@@ -2568,7 +2650,7 @@
           const store = this._read();
           const profile = this._resolve(store, profileId);
           profile.cycle = cycleVal !== null ? Math.max(1, Number(cycleVal)) : Number(profile.cycle || 1) + 1;
-          this._write(store);
+          this.save(store);
           return {
             ok: true,
             profile_id: profile.id,
@@ -4278,22 +4360,11 @@
       async function bootstrap() {
         try {
           state.storageMode = "client";
+          const initResult = await ClientStore.init();
           if (el.saveStatusText) {
-            el.saveStatusText.textContent = "Saved locally in this browser";
-          }
-
-          if (!ClientStore.hasStoredProfiles()) {
-            let kids = [];
-            try {
-              const cfgResp = await fetch("/api/config", { cache: "no-store" });
-              if (cfgResp.ok) {
-                const cfg = await cfgResp.json();
-                if (cfg && Array.isArray(cfg.kids)) {
-                  kids = cfg.kids;
-                }
-              }
-            } catch (_) {}
-            ClientStore.seedProfiles(kids);
+            el.saveStatusText.textContent = initResult && initResult.synced
+              ? "Synced with Bulb Home"
+              : "Saved locally in this browser";
           }
 
           const puzResp = await fetch("./puzzles.json");
