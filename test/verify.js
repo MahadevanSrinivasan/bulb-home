@@ -1,0 +1,197 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const qr = require('../lib/qr');
+
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+function copyDirRecursive(src, dst) {
+  fs.mkdirSync(dst, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const srcPath = path.join(src, entry.name);
+    const dstPath = path.join(dst, entry.name);
+    if (entry.isDirectory()) {
+      copyDirRecursive(srcPath, dstPath);
+    } else if (
+      entry.name !== 'family-config.json' &&
+      entry.name !== 'progress.json'
+    ) {
+      fs.copyFileSync(srcPath, dstPath);
+    }
+  }
+}
+
+async function waitForServer(baseUrl, timeoutMs = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(`${baseUrl}/api/info`);
+      if (res.ok) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  throw new Error(`Server at ${baseUrl} did not become ready within ${timeoutMs}ms`);
+}
+
+test('QR code generator produces valid finder patterns and SVG', () => {
+  const sampleUrl = 'http://192.168.1.42:8080';
+  const matrix = qr.buildMatrix(sampleUrl);
+  const n = matrix.length;
+  assert.ok(n >= 21 && n <= 33, `Unexpected QR size ${n}`);
+
+  // Verify 7x7 finder corners are dark on outer border and center 3x3
+  const checkFinder = (r0, c0) => {
+    assert.equal(matrix[r0][c0], 1);
+    assert.equal(matrix[r0 + 6][c0 + 6], 1);
+    assert.equal(matrix[r0 + 3][c0 + 3], 1);
+    assert.equal(matrix[r0 + 1][c0 + 1], 0);
+  };
+  checkFinder(0, 0);
+  checkFinder(0, n - 7);
+  checkFinder(n - 7, 0);
+
+  const svg = qr.renderSvg(sampleUrl, 8);
+  assert.ok(svg.startsWith('<svg '), 'Expected SVG root element');
+  assert.ok(svg.includes('<rect '), 'Expected QR module rects');
+
+  const term = qr.renderTerminal(sampleUrl);
+  assert.ok(term.includes('█'), 'Expected terminal block characters');
+});
+
+test('Clean first-run server setup, APIs, customization, privacy, and drop-in app discovery', async (t) => {
+  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bulb-home-test-'));
+  copyDirRecursive(REPO_ROOT, sandbox);
+
+  // Confirm clean state before starting
+  assert.equal(fs.existsSync(path.join(sandbox, 'data', 'family-config.json')), false);
+
+  const port = 18000 + Math.floor(Math.random() * 10000);
+  const baseUrl = `http://127.0.0.1:${port}`;
+  let stdout = '';
+  let stderr = '';
+
+  const proc = spawn(process.execPath, ['start.js'], {
+    cwd: sandbox,
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
+  });
+  proc.stdout.on('data', (d) => { stdout += d.toString(); });
+  proc.stderr.on('data', (d) => { stderr += d.toString(); });
+
+  t.after(() => {
+    proc.kill();
+    try {
+      fs.rmSync(sandbox, { recursive: true, force: true });
+    } catch {}
+  });
+
+  await waitForServer(baseUrl);
+
+  // 1. First-run auto-created family-config.json & printed Wi-Fi banner
+  assert.equal(fs.existsSync(path.join(sandbox, 'data', 'family-config.json')), true);
+  assert.ok(stdout.includes('Home Wi-Fi URL:'), `Missing Wi-Fi URL in banner:\n${stdout}\n${stderr}`);
+
+  // 2. Hub & Setup pages serve 200 HTML
+  const hubRes = await fetch(`${baseUrl}/`);
+  assert.equal(hubRes.status, 200);
+  const hubHtml = await hubRes.text();
+  assert.ok(hubHtml.includes('Bulb Home'));
+
+  const setupRes = await fetch(`${baseUrl}/setup.html`);
+  assert.equal(setupRes.status, 200);
+  const setupHtml = await setupRes.text();
+  assert.ok(setupHtml.includes('Family Setup'));
+
+  // 3. Apps discovery returns SpellBulb & MathBulb
+  const appsRes = await fetch(`${baseUrl}/api/apps`);
+  const appsJson = await appsRes.json();
+  assert.deepEqual(appsJson.apps.map((a) => a.id), ['spellbulb', 'mathbulb']);
+
+  // 4. QR SVG endpoint
+  const qrRes = await fetch(`${baseUrl}/api/qr.svg`);
+  assert.equal(qrRes.status, 200);
+  assert.ok((qrRes.headers.get('content-type') || '').includes('image/svg+xml'));
+  const qrSvg = await qrRes.text();
+  assert.ok(qrSvg.startsWith('<svg '));
+
+  // 5. Config GET & POST persistence
+  const cfgRes = await fetch(`${baseUrl}/api/config`);
+  const cfg = await cfgRes.json();
+  assert.equal(cfg.schema, 'bulb-home.family-config.v1');
+
+  const updated = {
+    ...cfg,
+    familyName: 'The Demo Family Hub',
+    kids: [
+      {
+        id: 'kid_1',
+        name: 'Maya',
+        avatar: '🌟',
+        ageMode: 'age8_9',
+        defaultSpellingTier: 'medium',
+        schoolWords: ['volcano', 'glacier', 'autumn'],
+      },
+    ],
+    mathbulb: { defaultThinkingMode: 'slow', deckSize: 10 },
+  };
+  const saveRes = await fetch(`${baseUrl}/api/config`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updated),
+  });
+  const saveJson = await saveRes.json();
+  assert.equal(saveRes.status, 200);
+  assert.equal(saveJson.ok, true);
+  assert.equal(saveJson.config.familyName, 'The Demo Family Hub');
+  assert.deepEqual(saveJson.config.kids[0].schoolWords, ['volcano', 'glacier', 'autumn']);
+
+  // Verify persisted on disk
+  const diskCfg = JSON.parse(fs.readFileSync(path.join(sandbox, 'data', 'family-config.json'), 'utf8'));
+  assert.equal(diskCfg.familyName, 'The Demo Family Hub');
+  assert.equal(diskCfg.mathbulb.deckSize, 10);
+
+  // 6. Progress sync API
+  const progPost = await fetch(`${baseUrl}/api/kids/progress`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mathclub: { stars: 15, streak: 3 } }),
+  });
+  const progPostJson = await progPost.json();
+  assert.equal(progPostJson.ok, true);
+  assert.equal(progPostJson.progress.mathclub.stars, 15);
+
+  const progGet = await (await fetch(`${baseUrl}/api/kids/progress`)).json();
+  assert.equal(progGet.progress.mathclub.streak, 3);
+
+  // 7. Bundled apps redirect, load hub-bridge.js, and have zero external analytics
+  const redirRes = await fetch(`${baseUrl}/apps/spellbulb`, { redirect: 'manual' });
+  assert.equal(redirRes.status, 302);
+  assert.equal(redirRes.headers.get('location'), '/apps/spellbulb/');
+
+  const spellHtml = await (await fetch(`${baseUrl}/apps/spellbulb/`)).text();
+  assert.ok(spellHtml.includes('/hub-bridge.js'));
+  assert.equal(spellHtml.includes('googletagmanager'), false, 'Self-hosted SpellBulb must not include external analytics');
+
+  const mathHtml = await (await fetch(`${baseUrl}/apps/mathbulb/`)).text();
+  assert.ok(mathHtml.includes('/hub-bridge.js'));
+
+  // 8. Path traversal protection
+  const travRes = await fetch(`${baseUrl}/apps/spellbulb/../../package.json`);
+  assert.ok(travRes.status === 404 || travRes.status === 403);
+
+  // 9. Drop-in app auto-discovery (e.g., ChessBulb)
+  const chessDir = path.join(sandbox, 'apps', 'chessbulb');
+  fs.mkdirSync(chessDir, { recursive: true });
+  fs.writeFileSync(path.join(chessDir, 'index.html'), '<!doctype html><h1>ChessBulb</h1>');
+  fs.writeFileSync(
+    path.join(chessDir, 'app.json'),
+    JSON.stringify({ id: 'chessbulb', name: 'ChessBulb', icon: '♟️', order: 3 })
+  );
+  const appsAfter = await (await fetch(`${baseUrl}/api/apps`)).json();
+  assert.deepEqual(appsAfter.apps.map((a) => a.id), ['spellbulb', 'mathbulb', 'chessbulb']);
+});

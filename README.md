@@ -1,5 +1,7 @@
 # 💡 Bulb Home — Self-Hosted Family Learning Hub
 
+[![Verify Setup (macOS, Windows, Linux)](https://github.com/MahadevanSrinivasan/bulb-home/actions/workflows/ci.yml/badge.svg)](https://github.com/MahadevanSrinivasan/bulb-home/actions/workflows/ci.yml)
+
 Run your own private, ad-free, zero-tracking **Family Learning Hub** (**SpellBulb** + **MathBulb** + drop-in **ChessBulb**) right on your **home Wi-Fi**—with **zero `npm install`**, a scannable **QR code** for kids' iPads & phones, an in-browser **Family Setup** page, and **Agent RSI Performance Export**.
 
 ---

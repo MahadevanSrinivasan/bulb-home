@@ -4,7 +4,8 @@
   "private": true,
   "description": "Self-hosted Family Learning Hub (SpellBulb + MathBulb + drop-in ChessBulb) for your home Wi-Fi",
   "scripts": {
-    "start": "node start.js"
+    "start": "node start.js",
+    "test": "node --test test/verify.js"
   },
   "engines": {
     "node": ">=18"
