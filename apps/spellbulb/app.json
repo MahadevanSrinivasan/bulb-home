@@ -1,0 +1,8 @@
+{
+  "id": "spellbulb",
+  "name": "SpellBulb",
+  "icon": "💡",
+  "tagline": "Calm spelling practice with browser speech, LCS diff, school lists & RSI export.",
+  "accent": "#f59e0b",
+  "order": 1
+}

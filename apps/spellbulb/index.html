@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpellBulb</title>
+  <meta name="description" content="Minimalist SpellBulb spelling practice web app with browser speech synthesis and LCS character diff.">
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand" aria-label="SpellBulb">💡 SpellBulb</div>
+      <button type="button" id="profile-switcher-btn" class="profile-switcher-btn" aria-haspopup="dialog" aria-expanded="false">👦 Spelling Champ ▾</button>
+    </div>
+
+    <nav class="difficulty-pill" role="tablist" aria-label="Difficulty Tier">
+      <button type="button" role="tab" class="tier-btn active" data-tier="easy" aria-selected="true">Easy</button>
+      <button type="button" role="tab" class="tier-btn" data-tier="medium" aria-selected="false">Medium</button>
+      <button type="button" role="tab" class="tier-btn" data-tier="hard" aria-selected="false">Hard</button>
+      <button type="button" role="tab" class="tier-btn" data-tier="stretch" aria-selected="false">Stretch</button>
+    </nav>
+
+    <div class="top-bar-right">
+      <span id="status-readout" class="status-readout" aria-live="polite">Score: 0 · 1/10</span>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle light/dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="stage-wrapper">
+    <!-- Active Spelling Stage -->
+    <section id="practice-stage" class="stage" aria-label="Spelling Practice">
+      <!-- Discreet Age 4-5 mode toggle (Pre-Reader 2x2 tap vs Typing) -->
+      <div id="age4-mode-pill" class="age4-mode-pill" role="group" aria-label="Age 4 to 5 Practice Mode" hidden>
+        <button type="button" class="age4-submode-btn active" data-submode="prereader" id="submode-prereader-btn">🔤 Letters (Pre-Reader)</button>
+        <button type="button" class="age4-submode-btn" data-submode="typing" id="submode-typing-btn">⌨️ Type Words</button>
+      </div>
+
+      <!-- Pre-Reader Age 4-5 Visual 2x2 Tap Stage -->
+      <div id="prereader-stage" class="prereader-stage" hidden>
+        <div class="prereader-header">
+          <div id="prereader-prompt" class="prereader-prompt" aria-live="polite"></div>
+          <button type="button" id="prereader-hear-btn" class="hear-word-btn prereader-hear-btn" title="Hear letter or word (Alt+P)">
+            🔊 Hear
+          </button>
+        </div>
+        <div id="prereader-choices" class="prereader-choices" role="group" aria-label="Answer Choices"></div>
+      </div>
+
+      <!-- Hidden by default; enabled only when ?aids=... URL parameter is present -->
+      <div id="word-aids" class="word-aids" hidden></div>
+
+      <form id="spell-form" class="input-row" autocomplete="off" novalidate>
+        <button type="button" id="hear-word-btn" class="hear-word-btn" title="Pronounce word (Alt+P)">
+          🔊 Hear Word
+        </button>
+        <input
+          type="text"
+          id="spell-input"
+          class="spell-input"
+          placeholder="Type the word..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          inputmode="none"
+          enterkeyhint="done"
+          aria-label="Spell the word"
+        />
+        <button type="submit" id="check-btn" class="check-btn">Check</button>
+      </form>
+
+      <div id="feedback-area" class="feedback-area" aria-live="polite" hidden>
+        <div class="feedback-banner">
+          <span id="feedback-text" class="feedback-text"></span>
+          <button type="button" id="next-btn" class="next-btn">Next →</button>
+        </div>
+
+        <div id="diff-container" class="diff-container" hidden>
+          <div class="diff-row">
+            <span class="diff-label">Yours</span>
+            <div id="diff-yours" class="diff-tiles" aria-label="Your spelling"></div>
+          </div>
+          <div class="diff-row">
+            <span class="diff-label">Correct</span>
+            <div id="diff-correct" class="diff-tiles" aria-label="Correct spelling"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Built-in 3-Row QWERTY Keyboard (prevents oversized mobile/tablet OS keyboard) -->
+      <div id="sb-touch-kb" class="sb-touch-kb" aria-label="On-screen keyboard"></div>
+    </section>
+
+    <!-- 10-Word Round Summary -->
+    <section id="summary-stage" class="stage summary-stage" aria-label="Round Summary" hidden>
+      <h1 class="summary-title">Round Summary</h1>
+
+      <div class="summary-metrics">
+        <div class="summary-metric">
+          <span class="metric-label">Score</span>
+          <strong id="summary-score" class="metric-value">0</strong>
+        </div>
+        <div class="summary-metric">
+          <span class="metric-label">Correct</span>
+          <strong id="summary-correct" class="metric-value">0 / 10</strong>
+        </div>
+        <div class="summary-metric">
+          <span class="metric-label">Accuracy</span>
+          <strong id="summary-accuracy" class="metric-value">0%</strong>
+        </div>
+      </div>
+
+      <div id="review-section" class="review-section">
+        <h2 class="review-heading">Words to Review</h2>
+        <p id="review-empty" class="review-empty" hidden>Perfect round! No missed words.</p>
+        <ul id="review-list" class="review-list"></ul>
+      </div>
+
+      <div class="summary-actions">
+        <button type="button" id="practice-missed-btn" class="secondary-action-btn">Practice Missed</button>
+        <button type="button" id="next-round-btn" class="primary-action-btn">Next Round →</button>
+      </div>
+
+      <div class="summary-rsi-bar">
+        <div class="summary-rsi-buttons">
+          <button type="button" id="summary-copy-rsi-btn" class="summary-rsi-btn">🤖 Copy for Agent (RSI)</button>
+          <button type="button" id="summary-download-rsi-btn" class="summary-rsi-btn">⬇ JSON</button>
+        </div>
+        <span id="summary-rsi-status" class="rsi-export-status" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Profiles & Weekly Packs Modal -->
+  <div id="profile-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
+    <div class="profile-modal-card">
+      <div class="profile-modal-header">
+        <h2 id="profile-modal-title" class="profile-modal-title">Profiles</h2>
+        <button type="button" id="profile-modal-close" class="profile-modal-close" aria-label="Close profiles">✕</button>
+      </div>
+
+      <div id="profile-list" class="profile-list" aria-label="Saved profiles"></div>
+
+      <div id="weekly-packs-section" class="weekly-packs-section">
+        <h3 id="weekly-packs-heading" class="modal-section-heading">Weekly Word Packs</h3>
+        <div id="weekly-packs-list" class="weekly-packs-list"></div>
+      </div>
+
+      <div id="custom-words-section" class="custom-words-section">
+        <div class="custom-words-header">
+          <h3 id="custom-words-heading" class="modal-section-heading">📝 My School List</h3>
+          <div class="custom-words-header-actions">
+            <span id="custom-words-count" class="custom-words-count">0 words</span>
+            <button type="button" id="clear-custom-words-btn" class="link-danger-btn">Clear</button>
+          </div>
+        </div>
+        <div class="custom-words-paste-row">
+          <textarea id="custom-words-input" class="custom-words-input" rows="2" placeholder="Paste words (comma, new line, or 1. volcano 2. glacier)..."></textarea>
+          <button type="button" id="add-custom-words-btn" class="primary-btn small-btn">+ Add</button>
+        </div>
+        <button type="button" id="focus-custom-btn" class="focus-custom-btn" aria-pressed="false">🎯 Practice Only My List</button>
+        <div id="custom-words-chips" class="custom-words-chips"></div>
+      </div>
+
+      <div id="rsi-export-section" class="rsi-export-section">
+        <div class="rsi-export-header">
+          <h3 class="modal-section-heading">🤖 Export for Agent (RSI)</h3>
+          <span id="rsi-export-summary" class="rsi-export-summary">0 attempts · 0 rounds</span>
+        </div>
+        <p class="rsi-export-desc">Export misspellings, response times, audio replays, and Leitner mastery for an AI agent to personalize word lists and improve SpellBulb.</p>
+        <label class="rsi-scope-toggle">
+          <input type="checkbox" id="rsi-include-all-profiles" />
+          <span>Include all profiles</span>
+        </label>
+        <div class="rsi-export-actions">
+          <button type="button" id="rsi-copy-agent-btn" class="primary-btn small-btn rsi-copy-btn">📋 Copy for Agent</button>
+          <button type="button" id="rsi-download-json-btn" class="rsi-download-btn">⬇ Download JSON</button>
+        </div>
+        <div id="rsi-export-status" class="rsi-export-status" aria-live="polite"></div>
+      </div>
+
+      <form id="add-profile-form" class="add-profile-form" autocomplete="off">
+        <h3 class="modal-section-heading">+ Add New Profile</h3>
+        <div class="add-profile-row">
+          <input
+            type="text"
+            id="new-profile-name"
+            class="profile-name-input"
+            maxlength="24"
+            placeholder="Child's name..."
+            aria-label="Profile name"
+            required
+          />
+          <select id="new-profile-level" class="profile-level-select" aria-label="Profile level">
+            <option value="age4_5">Age 4–5 (Pre-Reader)</option>
+            <option value="age8_9" selected>Age 8–9 (Spelling Bee)</option>
+          </select>
+        </div>
+        <div class="add-profile-bottom">
+          <div id="new-profile-avatars" class="avatar-picker" role="group" aria-label="Choose avatar">
+            <button type="button" class="avatar-choice-btn active" data-avatar="👦" aria-pressed="true">👦</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="👧" aria-pressed="false">👧</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🦊" aria-pressed="false">🦊</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🦁" aria-pressed="false">🦁</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🚀" aria-pressed="false">🚀</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🌟" aria-pressed="false">🌟</button>
+          </div>
+          <button type="submit" id="create-profile-btn" class="create-profile-btn">Create Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js?v=9"></script>
+  <script src="/hub-bridge.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "id": "mathbulb",
+  "name": "MathBulb",
+  "icon": "🧮",
+  "tagline": "Think-slow System 2 mental math with step breakdowns, trap catching & RSI export.",
+  "accent": "#3b82f6",
+  "order": 2
+}

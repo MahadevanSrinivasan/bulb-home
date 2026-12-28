@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulb Home — Family Learning Hub</title>
+  <link rel="stylesheet" href="/hub.css">
+</head>
+<body>
+  <header class="hub-header">
+    <a class="hub-brand" href="/">💡 <span id="header-family-name">Bulb Home</span></a>
+    <nav class="hub-nav">
+      <button type="button" class="btn" id="open-qr-btn">📱 Open on iPad / Phone</button>
+      <a class="btn btn-primary" href="/setup.html">⚙️ Family Setup</a>
+    </nav>
+  </header>
+
+  <main class="hub-main">
+    <section class="hero">
+      <h1 id="hero-title">Our Family Learning Hub</h1>
+      <p id="hero-tagline">Calm, distraction-free practice on our home Wi-Fi.</p>
+      <div class="kids-pills" id="kids-pills"></div>
+    </section>
+
+    <section class="apps-grid" id="apps-grid" aria-label="Learning Apps"></section>
+
+    <section class="wifi-banner">
+      <div>
+        <strong>Home Wi-Fi Address:</strong>
+        <span class="wifi-url" id="wifi-url-text">Loading...</span>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="btn" id="copy-wifi-url-btn">📋 Copy URL</button>
+        <a class="btn" href="/setup.html">✏️ Customize Kids &amp; Words</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" hidden>
+    <div class="modal-card">
+      <h2 id="qr-modal-title" style="margin:0 0 0.3rem;">Join on Home Wi-Fi</h2>
+      <p style="margin:0;color:var(--text-muted);font-size:0.88rem;">Point your iPad or phone camera at this QR code (same Wi-Fi network).</p>
+      <img id="qr-svg-img" src="/api/qr.svg" alt="Home Wi-Fi QR Code" />
+      <div class="wifi-url" id="qr-modal-url" style="margin-bottom:1rem;"></div>
+      <button type="button" class="btn btn-primary" id="close-qr-btn">Done</button>
+    </div>
+  </div>
+
+  <script src="/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Setup — Bulb Home</title>
+  <link rel="stylesheet" href="/hub.css">
+</head>
+<body>
+  <header class="hub-header">
+    <a class="hub-brand" href="/">← Back to Hub</a>
+    <nav class="hub-nav">
+      <button type="button" class="btn" id="export-config-btn">⬇ Export JSON</button>
+      <button type="button" class="btn btn-primary" id="save-top-btn">💾 Save Changes</button>
+    </nav>
+  </header>
+
+  <main class="hub-main">
+    <section class="hero" style="text-align:left;margin-bottom:1.35rem;">
+      <h1>⚙️ Family Setup &amp; Customization</h1>
+      <p>Changes save directly to <code>data/family-config.json</code> on your home server and sync automatically to SpellBulb and MathBulb on every iPad and phone on your Wi-Fi.</p>
+    </section>
+
+    <form id="setup-form">
+      <section class="setup-card">
+        <h2>🏡 Family Hub</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="family-name">Family Hub Name</label>
+            <input type="text" id="family-name" maxlength="60" placeholder="e.g. The Patel Family Hub" required />
+          </div>
+          <div class="field">
+            <label for="family-theme">Theme</label>
+            <select id="family-theme">
+              <option value="auto">Auto (match device)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:0.85rem;">
+          <label for="family-tagline">Welcome Tagline</label>
+          <input type="text" id="family-tagline" maxlength="140" placeholder="Calm, distraction-free practice on our home Wi-Fi." />
+        </div>
+      </section>
+
+      <section class="setup-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.85rem;flex-wrap:wrap;">
+          <h2 style="margin:0;">👧👦 Kids &amp; School Spelling Lists</h2>
+          <button type="button" class="btn" id="add-kid-btn">+ Add Kid</button>
+        </div>
+        <div id="kids-editor-list"></div>
+      </section>
+
+      <section class="setup-card">
+        <h2>🧮 MathBulb Defaults</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="math-mode">Default Thinking Mode</label>
+            <select id="math-mode">
+              <option value="step">🧩 Step-by-Step</option>
+              <option value="slow">🐢 Slow Think (with estimate check)</option>
+              <option value="fast">⚡ Fast</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="math-deck-size">Questions Per Round (5–25)</label>
+            <input type="number" id="math-deck-size" min="5" max="25" value="12" />
+          </div>
+        </div>
+      </section>
+
+      <section class="setup-card" id="drop-in">
+        <h2>♟️ Drop-In More Apps (ChessBulb, etc.)</h2>
+        <p style="margin:0;color:var(--text-muted);font-size:0.9rem;line-height:1.5;">
+          To add <strong>ChessBulb</strong> or any other web app to your home Wi-Fi hub, copy its folder into
+          <code>apps/chessbulb/</code> (with an <code>index.html</code> and optional <code>app.json</code>) and refresh the Hub.
+          See <code>apps/README.md</code> for the 30-second template.
+        </p>
+      </section>
+
+      <div class="setup-footer">
+        <span class="status-msg" id="save-status" aria-live="polite"></span>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="button" class="btn" id="copy-agent-prompt-btn">🤖 Copy Agent Customize Prompt</button>
+          <button type="submit" class="btn btn-primary" id="save-bottom-btn">💾 Save to Home Server</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script src="/setup.js"></script>
+</body>
+</html>

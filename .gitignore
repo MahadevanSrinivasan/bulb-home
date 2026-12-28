@@ -1,0 +1,9 @@
+# Keep family data & progress private on each home machine
+data/family-config.json
+data/progress.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+node_modules/

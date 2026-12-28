@@ -1,0 +1,31 @@
+{
+  "schema": "bulb-home.family-config.v1",
+  "familyName": "Our Family Learning Hub",
+  "tagline": "Calm, distraction-free practice on our home Wi-Fi.",
+  "theme": "auto",
+  "kids": [
+    {
+      "id": "kid_older",
+      "name": "Spelling Champ",
+      "avatar": "👦",
+      "ageMode": "age8_9",
+      "defaultSpellingTier": "easy",
+      "schoolWords": []
+    },
+    {
+      "id": "kid_younger",
+      "name": "Little Learner",
+      "avatar": "👧",
+      "ageMode": "age4_5",
+      "defaultSpellingTier": "easy",
+      "schoolWords": []
+    }
+  ],
+  "spellbulb": {
+    "customWeeklyPacks": []
+  },
+  "mathbulb": {
+    "defaultThinkingMode": "step",
+    "deckSize": 12
+  }
+}
