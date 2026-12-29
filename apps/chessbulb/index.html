@@ -70,81 +70,80 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 16px 28px;
+      padding: 14px 12px 24px;
     }
 
     .app-shell {
       width: 100%;
-      max-width: 1120px;
+      max-width: 500px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
+    }
+
+    body.board-size-compact .app-shell {
+      max-width: 400px;
+    }
+
+    body.board-size-large .app-shell {
+      max-width: 600px;
     }
 
     .topbar {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 16px;
+      padding: 8px 12px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
+      min-width: 0;
+      flex-shrink: 0;
     }
 
     .brand-mark {
-      width: 30px;
-      height: 30px;
+      width: 22px;
+      height: 22px;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.28));
-    }
-
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.28));
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 16.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
+      white-space: nowrap;
     }
 
     .brand-accent {
       color: var(--amber);
     }
 
-    .brand-subtitle {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--muted);
-      letter-spacing: 0.01em;
-    }
-
     .topbar-actions {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      min-width: 0;
     }
 
     .hub-back-link {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-decoration: none;
       border: 1px solid var(--border);
@@ -160,149 +159,6 @@
       border-color: #64748b;
     }
 
-    .btn-rules {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.12);
-      color: #fde68a;
-      padding: 6px 12px;
-      font-size: 12.5px;
-    }
-
-    .btn-rules:hover {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: var(--amber);
-    }
-
-    .btn-profile {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.12);
-      color: #e0f2fe;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      border-radius: 999px;
-      max-width: 190px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-profile:hover {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--blue);
-    }
-
-    .save-status {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      color: var(--muted);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    .save-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      flex-shrink: 0;
-    }
-
-    .save-dot.saving {
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
-    }
-
-    .dashboard {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    .dashboard-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      justify-content: center;
-    }
-
-    .dashboard-rsi-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dashboard-rsi-row .btn {
-      flex: 1 1 auto;
-      white-space: nowrap;
-      padding: 8px 10px;
-      font-size: 12.5px;
-    }
-
-    .btn-copied {
-      border-color: rgba(34, 197, 94, 0.7);
-      background: rgba(34, 197, 94, 0.18);
-      color: #bbf7d0;
-    }
-
-    .app-footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 6px 8px 2px;
-      opacity: 0.88;
-    }
-
-    .app-footer a {
-      color: #cbd5e1;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    .stat-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .stat-label {
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    .stat-value {
-      font-size: 21px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-bar-wrap {
-      margin-top: 5px;
-      width: 100%;
-      height: 5px;
-      background: var(--panel-2);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #16a34a, #4ade80);
-      transition: width 0.25s ease;
-    }
-
     .btn {
       appearance: none;
       border: 1px solid var(--border);
@@ -316,7 +172,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
       user-select: none;
       -webkit-user-select: none;
@@ -333,6 +189,12 @@
       transform: translateY(1px);
     }
 
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .btn-primary {
       background: #166534;
       border-color: #22c55e;
@@ -343,68 +205,134 @@
       background: #15803d;
     }
 
-    .btn-voice {
-      padding: 12px 18px;
-      font-size: 15px;
-      border-width: 1.5px;
+    .btn-copied {
+      border-color: rgba(34, 197, 94, 0.7);
+      background: rgba(34, 197, 94, 0.18);
+      color: #bbf7d0;
+    }
+
+    .top-pill {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-profile {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+      max-width: 128px;
+      display: inline-block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    .btn-profile:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--blue);
+    }
+
+    .btn-stats {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .btn-rules {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
+
+    .btn-rules:hover {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--amber);
+    }
+
+    .puzzle-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 38px;
+    }
+
+    .pack-pos-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .puzzle-strip-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-pause-mini {
+      padding: 4px 9px;
+      font-size: 12px;
+      border-radius: 999px;
+      min-width: 30px;
+      min-height: 26px;
+      line-height: 1;
+    }
+
+    .btn-pause-mini.paused {
+      border-color: rgba(245, 158, 11, 0.7);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+    }
+
+    .stage-main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       width: 100%;
     }
 
-    .btn-voice.listening {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: #ef4444;
-      color: #fecaca;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
-    }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(320px, 540px) minmax(300px, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    body.board-size-compact .workspace {
-      grid-template-columns: minmax(280px, 420px) minmax(300px, 1fr);
-    }
-
-    body.board-size-large .app-shell {
-      max-width: 1240px;
-    }
-
-    body.board-size-large .workspace {
-      grid-template-columns: minmax(340px, 660px) minmax(300px, 1fr);
-    }
-
-    body.rsi-large-targets .btn,
-    body.rsi-large-targets .thumb-btn,
+    body.rsi-large-targets .action-btn,
     body.rsi-large-targets .tab-btn,
-    body.rsi-large-targets .choice-pill {
+    body.rsi-large-targets .choice-pill,
+    body.rsi-large-targets .rules-modal-panel .btn {
       min-height: 56px;
-      padding: 12px 18px;
+      padding: 12px 16px;
       font-size: 15.5px;
     }
 
     body.rsi-large-targets .move-input {
       min-height: 56px;
-      font-size: 17px;
+      font-size: 16.5px;
     }
 
-    body.rsi-large-targets .action-grid,
-    body.rsi-large-targets .thumb-action-row,
+    body.rsi-large-targets .move-play-btn {
+      min-height: 56px;
+    }
+
+    body.rsi-large-targets .action-row,
     body.rsi-large-targets .nav-arrows {
-      gap: 12px;
-    }
-
-    body.rsi-large-targets .toggle-label input[type="checkbox"] {
-      width: 22px;
-      height: 22px;
-    }
-
-    .board-column {
-      display: flex;
-      flex-direction: column;
       gap: 10px;
+    }
+
+    body.rsi-large-targets .switch-checkbox {
+      width: 24px;
+      height: 24px;
     }
 
     .board-frame {
@@ -620,41 +548,11 @@
       gap: 6px;
     }
 
-    .side-column {
+    .bottom-strip {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .puzzle-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .puzzle-title {
-      margin: 0;
-      font-size: 16.5px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .puzzle-header-badges {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 8px;
+      width: 100%;
     }
 
     .timer-pill {
@@ -662,7 +560,7 @@
       font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -680,7 +578,7 @@
       flex-shrink: 0;
       font-size: 12px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -698,28 +596,232 @@
       border-color: #475569;
     }
 
-    .filter-row {
+    .feedback-pill {
+      height: 42px;
+      min-height: 42px;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      background: var(--panel);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 8px;
+      overflow: hidden;
+    }
+
+    .feedback-pill.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #dcfce7;
+    }
+
+    .feedback-pill.err {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fee2e2;
+    }
+
+    .feedback-pill.hint {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fef3c7;
+    }
+
+    .feedback-msg {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .feedback-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .feedback-actions .btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      min-height: 28px;
+      border-radius: 7px;
+    }
+
+    .transcript-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      min-height: 36px;
+    }
+
+    .transcript-pill[hidden] {
+      display: none;
+    }
+
+    .transcript-text {
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .transcript-badge {
+      font-size: 11px;
+      color: #fecaca;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 46px;
+      padding: 8px 6px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .action-btn.listening {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #ef4444;
+      color: #fecaca;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+    }
+
+    .move-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .move-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      outline: none;
+      min-height: 38px;
+    }
+
+    .move-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+    }
+
+    .move-play-btn {
+      min-height: 38px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .shortcut-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+      opacity: 0.82;
+    }
+
+    kbd {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10.5px;
+      font-family: ui-monospace, monospace;
+      color: var(--text);
+    }
+
+    @media (pointer: coarse) {
+      .desktop-only-control {
+        display: none !important;
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 5px;
+      width: 100%;
+      height: 5px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      transition: width 0.25s ease;
     }
 
     .tabs {
       display: inline-flex;
-      background: var(--panel-2);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 3px;
       gap: 3px;
+      width: 100%;
     }
 
     .tab-btn {
+      flex: 1;
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 6px 11px;
+      padding: 7px 10px;
       border-radius: 6px;
       font-size: 12.5px;
       font-weight: 600;
@@ -733,148 +835,38 @@
       color: var(--text);
     }
 
+    .stats-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .nav-arrows {
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .move-form {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .move-input {
-      flex: 1;
-      background: #0f172a;
-      border: 1.5px solid #475569;
-      color: var(--text);
-      border-radius: 9px;
-      padding: 11px 14px;
-      font-size: 16px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .move-input:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
-    }
-
-    .shortcut-hint {
-      font-size: 12px;
+    .queue-pos-readout {
+      font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      min-width: 54px;
+      text-align: center;
     }
 
-    kbd {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1px 5px;
-      font-size: 11px;
-      font-family: ui-monospace, monospace;
-      color: var(--text);
-    }
-
-    .action-grid {
+    .stats-rsi-row {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .action-grid .btn {
-      padding: 9px 8px;
-      font-size: 13px;
+    .stats-rsi-row .btn {
       white-space: nowrap;
-    }
-
-    body.rsi-large-targets .action-grid {
-      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-    }
-
-    .btn-pause.paused,
-    .mobile-pause-btn.paused {
-      border-color: rgba(245, 158, 11, 0.7);
-      background: rgba(245, 158, 11, 0.2);
-      color: #fde68a;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .voice-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .transcript-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 13px;
-      min-height: 38px;
-    }
-
-    .transcript-text {
-      color: var(--text);
-      font-family: ui-monospace, monospace;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .transcript-badge {
-      font-size: 11px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .feedback-box {
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-size: 14px;
-      line-height: 1.45;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .feedback-box.ok {
-      background: rgba(34, 197, 94, 0.14);
-      border-color: rgba(34, 197, 94, 0.55);
-      color: #dcfce7;
-    }
-
-    .feedback-box.err {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.55);
-      color: #fee2e2;
-    }
-
-    .feedback-box.hint {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fef3c7;
-    }
-
-    .feedback-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      font-size: 12.5px;
+      padding: 9px 10px;
     }
 
     .toggle-row {
@@ -895,9 +887,55 @@
       font-weight: 500;
     }
 
-    .mobile-topbar,
-    .mobile-under-board {
-      display: none;
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+
+    .save-dot.saving {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .stats-footer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .stats-attribution {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .stats-attribution a {
+      color: #cbd5e1;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .stats-modal-note {
+      font-size: 12.5px;
+      color: #86efac;
+      min-height: 16px;
     }
 
     .rules-modal-backdrop {
@@ -1235,9 +1273,9 @@
       flex-shrink: 0;
     }
 
-    @media (max-width: 839px) {
+    @media (max-width: 480px) {
       body {
-        padding: 8px 10px 20px;
+        padding: 8px 8px 18px;
       }
 
       .app-shell {
@@ -1245,144 +1283,54 @@
       }
 
       .topbar {
-        order: 4;
-        padding: 10px 12px;
-        gap: 8px;
+        padding: 7px 9px;
+        gap: 6px;
+      }
+
+      .brand {
+        gap: 5px;
+      }
+
+      .brand-mark {
+        width: 18px;
+        height: 18px;
       }
 
       .brand h1 {
-        font-size: 15px;
+        font-size: 14px;
       }
 
-      .mobile-topbar {
-        order: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 3px;
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 4px 5px;
-        min-height: 36px;
-        width: 100%;
-        max-width: min(96vw, 420px);
-        margin: 0 auto;
-        white-space: nowrap;
-        overflow: hidden;
+      .hub-back-link {
+        padding: 4px 8px;
+        font-size: 11px;
       }
 
-      .mobile-topbar .btn,
-      body.rsi-large-targets .mobile-topbar .btn {
-        min-height: 0;
-        padding: 3px 6px;
-        font-size: 10.5px;
-      }
-
-      .mobile-brand-mini {
-        display: inline-flex;
-        align-items: center;
+      .topbar-actions {
         gap: 4px;
-        flex-shrink: 0;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
       }
 
-      .mobile-topbar .turn-pill {
-        font-size: 10.5px;
-        padding: 2px 6px;
-      }
-
-      .mobile-cycle-pos {
+      .top-pill {
+        padding: 4px 7px;
         font-size: 11px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: var(--text);
-        letter-spacing: -0.01em;
       }
 
-      .mobile-acc-pill {
-        font-size: 10.5px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        padding: 2px 6px;
-        border-radius: 999px;
-        background: var(--panel-2);
-        border: 1px solid var(--border);
-        color: var(--green);
+      .btn-profile {
+        max-width: 78px;
       }
 
-      .mobile-pause-btn {
+      .puzzle-strip {
+        padding: 5px 8px;
+        gap: 6px;
+      }
+
+      .turn-pill,
+      .timer-pill {
         font-size: 11px;
         padding: 3px 7px;
-        border-radius: 999px;
-        flex-shrink: 0;
-        min-width: 26px;
-        line-height: 1.2;
       }
 
-      .mobile-profile-btn {
-        font-size: 10.5px;
-        padding: 3px 6px;
-        border-radius: 999px;
-        flex-shrink: 1;
-        min-width: 0;
-        max-width: 68px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .mobile-rules-btn {
-        font-size: 10.5px;
-        padding: 3px 7px;
-        border-radius: 999px;
-        flex-shrink: 0;
-      }
-
-      .mobile-hub-link {
-        font-size: 10.5px;
-        padding: 3px 7px;
-        border-radius: 999px;
-      }
-
-      @media (max-width: 400px) {
-        .mobile-brand-mini {
-          display: none;
-        }
-      }
-
-      .rules-modal-panel {
-        max-width: 100%;
-        border-left: none;
-      }
-
-      .workspace,
-      body.board-size-compact .workspace,
-      body.board-size-large .workspace {
-        order: 2;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-      }
-
-      .board-column {
-        gap: 8px;
-      }
-
-      .board-frame {
-        width: 100%;
-        max-width: min(96vw, 420px);
-        aspect-ratio: 1 / 1;
-        margin: 0 auto;
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-      }
-
-      body.board-size-compact .board-frame {
-        max-width: min(86vw, 340px);
-      }
-
-      body.board-size-large .board-frame {
-        max-width: min(98vw, 460px);
+      .pack-pos-pill {
+        font-size: 11.5px;
       }
 
       .coord-rank,
@@ -1390,384 +1338,206 @@
         font-size: clamp(9px, 2.3vw, 11px);
       }
 
-      .board-pause-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      .rules-modal-panel {
+        max-width: 100%;
+        border-left: none;
+      }
     }
 
-    .board-pause-overlay[hidden] {
-      display: none;
-    }
-
-    .board-pause-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 22px 28px;
-      border-radius: 14px;
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid var(--border);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-      text-align: center;
-    }
-
-    .board-pause-icon {
-      font-size: 28px;
-      line-height: 1;
-      color: var(--amber);
-    }
-
-    .board-pause-title {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-
-    .board-pause-time {
-      font-size: 15px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: #fde68a;
-    }
-
-    .board-resume-btn {
-      margin-top: 4px;
-      padding: 12px 26px;
-      font-size: 16px;
-      font-weight: 700;
-      border-radius: 10px;
-    }
-
-    .promo-bar {
-        width: 100%;
-        max-width: min(96vw, 420px);
-        margin: 0 auto;
-        flex-wrap: wrap;
-      }
-
-      .mobile-under-board {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        width: 100%;
-        max-width: min(96vw, 420px);
-        margin: 0 auto;
-      }
-
-      .mobile-feedback-box {
-        height: 46px;
-        min-height: 46px;
-        max-height: 46px;
-        padding: 6px 10px;
-        font-size: 12.5px;
-        line-height: 1.28;
-        justify-content: center;
-        overflow: hidden;
-        border-radius: 9px;
-      }
-
-      .mobile-feedback-msg {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .thumb-action-row {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-      }
-
-      .thumb-btn {
-        min-height: 48px;
-        padding: 8px 4px;
-        font-size: 14px;
-        font-weight: 700;
-        border-radius: 10px;
-      }
-
-      .thumb-btn.listening {
-        background: rgba(239, 68, 68, 0.18);
-        border-color: #ef4444;
-        color: #fecaca;
-        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
-      }
-
-      .side-column .card {
-        padding: 12px;
-        gap: 10px;
-      }
-
-      .side-column .puzzle-header .turn-pill,
-      .side-column #voice-btn,
-      .side-column .shortcut-hint,
-      .side-column #feedback-box,
-      .side-column #hint-btn,
-      .side-column #reveal-btn,
-      .side-column #skip-btn,
-      .side-column #pause-btn {
+    @media (max-width: 360px) {
+      .brand-mark {
         display: none;
-      }
-
-      .side-column .action-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .side-column #retry-btn,
-      .side-column .nav-arrows .btn,
-      .side-column .move-form .btn {
-        min-height: 42px;
-      }
-
-      .tab-btn {
-        min-height: 36px;
-        padding: 6px 9px;
-        font-size: 12px;
-      }
-
-      .dashboard {
-        order: 3;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .dashboard .dashboard-actions {
-        grid-column: 1 / -1;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .dashboard .dashboard-rsi-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-
-      .dashboard .dashboard-actions .btn {
-        min-height: 44px;
       }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <div class="mobile-topbar" aria-label="Puzzle status">
-      <a class="hub-back-link mobile-hub-link" href="/" title="Back to Bulb Home Hub">← Hub</a>
-      <span class="mobile-brand-mini" title="ChessBulb — Woodpecker Tactics Trainer">
-        <svg viewBox="0 0 64 64" width="18" height="18" aria-hidden="true">
-          <path d="M32 4C19.85 4 10 13.85 10 26c0 7.7 3.98 14.47 10 18.38V50h24v-5.62c6.02-3.91 10-10.68 10-18.38C54 13.85 44.15 4 32 4z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
-          <rect x="22" y="50" width="20" height="5" rx="2" fill="#94a3b8"/>
-          <path d="M25 56h14l-2 4H27z" fill="#64748b"/>
-          <path d="M39.5 14.5c-2.2-1.8-6-2.2-8.5-1.4L29 10.5 27.2 13c-3.2 1.2-6.2 4.6-7.2 8.2l3 1.4c-.9 1.6-2.4 2.7-4 3 .4 1.8 1.8 2.8 3.5 2.4 1.4-.3 2.8-1.2 3.8-2.6-.7 3.2-4.6 4.8-5.1 10.6H41c.4-7.6-2.2-14.2-1.5-21.5z" fill="#0f172a"/>
-        </svg>
-      </span>
-      <span class="turn-pill white" id="mobile-turn-pill">White to move</span>
-      <span class="mobile-cycle-pos" id="mobile-cycle-pos">C1 · #1/128</span>
-      <span class="mobile-acc-pill" id="mobile-accuracy-pill">—</span>
-      <button class="btn mobile-pause-btn" id="mobile-pause-btn" type="button" title="Pause / Resume (p)" aria-label="Pause puzzle">⏸</button>
-      <button class="btn btn-profile mobile-profile-btn" id="mobile-profile-btn" type="button" title="Profiles &amp; RSI Settings">👤 Player 1</button>
-      <button class="btn btn-rules mobile-rules-btn" id="mobile-rules-btn" type="button">Rules</button>
-    </div>
-
     <header class="topbar">
       <div class="brand">
         <a class="hub-back-link" href="/" title="Back to Bulb Home Hub">← Hub</a>
-        <svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+        <svg class="brand-mark" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
           <path d="M32 4C19.85 4 10 13.85 10 26c0 7.7 3.98 14.47 10 18.38V50h24v-5.62c6.02-3.91 10-10.68 10-18.38C54 13.85 44.15 4 32 4z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
           <rect x="22" y="50" width="20" height="5" rx="2" fill="#94a3b8"/>
           <path d="M25 56h14l-2 4H27z" fill="#64748b"/>
           <path d="M39.5 14.5c-2.2-1.8-6-2.2-8.5-1.4L29 10.5 27.2 13c-3.2 1.2-6.2 4.6-7.2 8.2l3 1.4c-.9 1.6-2.4 2.7-4 3 .4 1.8 1.8 2.8 3.5 2.4 1.4-.3 2.8-1.2 3.8-2.6-.7 3.2-4.6 4.8-5.1 10.6H41c.4-7.6-2.2-14.2-1.5-21.5z" fill="#0f172a"/>
         </svg>
-        <div class="brand-text">
-          <h1>Chess<span class="brand-accent">Bulb</span></h1>
-          <span class="brand-subtitle">Woodpecker Tactics Trainer</span>
-        </div>
+        <h1>Chess<span class="brand-accent">Bulb</span></h1>
       </div>
-      <div class="topbar-actions">
-        <button class="btn btn-profile" id="profile-btn" type="button" title="Switch profile &amp; customize RSI settings">
-          👤 Player 1 ▾
+      <nav class="topbar-actions" aria-label="App tools">
+        <button class="btn top-pill btn-profile" id="profile-btn" type="button" title="Profiles &amp; RSI settings">
+          👤 Player 1
         </button>
-        <button class="btn btn-rules" id="rules-btn" type="button" title="View 3-Step System &amp; 9 Lessons">
-          Rules
+        <button class="btn top-pill btn-stats" id="stats-btn" type="button" title="Stats, filters &amp; cycle">
+          📊 Stats
         </button>
-        <div class="save-status" id="save-status">
-          <span class="save-dot" id="save-dot"></span>
-          <span id="save-status-text">Saved locally in this browser</span>
-        </div>
-      </div>
+        <button class="btn top-pill btn-rules" id="rules-btn" type="button" title="Rules &amp; checklist">
+          📖 Rules
+        </button>
+      </nav>
     </header>
 
-    <section class="dashboard">
-      <div class="stat-card">
-        <span class="stat-label">Cycle</span>
-        <span class="stat-value" id="stat-cycle">#1</span>
+    <div class="puzzle-strip" aria-label="Current puzzle status">
+      <span class="turn-pill white" id="turn-pill">White to move</span>
+      <span class="pack-pos-pill" id="pack-pos-pill">Foundations · #1 / 128</span>
+      <div class="puzzle-strip-right">
+        <span class="timer-pill" id="timer-pill" title="Active puzzle timer">0:00</span>
+        <button class="btn btn-pause-mini" id="pause-btn" type="button" title="Pause / Resume (p)" aria-label="Pause puzzle">⏸</button>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">Progress</span>
-        <span class="stat-value" id="stat-progress">0 / 128</span>
-        <div class="progress-bar-wrap">
-          <div class="progress-bar-fill" id="progress-bar"></div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Accuracy</span>
-        <span class="stat-value" id="stat-accuracy">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Avg Time</span>
-        <span class="stat-value" id="stat-avg-time">—</span>
-      </div>
-      <div class="dashboard-actions">
-        <button class="btn btn-primary" id="next-cycle-btn" type="button" title="Increment cycle counter and start a fresh Woodpecker pass">
-          Start Next Cycle
-        </button>
-        <div class="dashboard-rsi-row">
-          <button class="btn" id="copy-report-btn" type="button" title="Copy Markdown batch summary of current cycle to clipboard">
-            🤖 Copy for Agent (RSI)
-          </button>
-          <button class="btn" id="download-json-btn" type="button" title="Download full RSI performance JSON report">
-            ⬇ Download JSON
-          </button>
-        </div>
-      </div>
-    </section>
+    </div>
 
-    <main class="workspace">
-      <div class="board-column">
-        <div class="board-frame" id="board-frame">
-          <div class="board-grid" id="board-grid"></div>
-          <svg class="arrow-overlay" id="arrow-overlay" viewBox="0 0 800 800" preserveAspectRatio="none">
-            <defs>
-              <marker id="arrow-green" markerWidth="4" markerHeight="4" refX="2.7" refY="2" orient="auto">
-                <polygon points="0 0.4, 3.6 2, 0 3.6" fill="#22c55e" />
-              </marker>
-              <marker id="arrow-red" markerWidth="4" markerHeight="4" refX="2.7" refY="2" orient="auto">
-                <polygon points="0 0.4, 3.6 2, 0 3.6" fill="#ef4444" />
-              </marker>
-            </defs>
-          </svg>
-          <div class="board-pause-overlay" id="board-pause-overlay" hidden aria-live="polite">
-            <div class="board-pause-card">
-              <div class="board-pause-icon" aria-hidden="true">⏸</div>
-              <div class="board-pause-title">Puzzle Paused</div>
-              <div class="board-pause-time" id="board-pause-time">0:00</div>
-              <button class="btn btn-primary board-resume-btn" id="board-resume-btn" type="button">▶ Resume</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="promo-bar" id="promo-bar">
-          <span>Choose promotion piece:</span>
-          <div class="promo-choices">
-            <button class="btn" type="button" data-promo="Q">Queen</button>
-            <button class="btn" type="button" data-promo="R">Rook</button>
-            <button class="btn" type="button" data-promo="B">Bishop</button>
-            <button class="btn" type="button" data-promo="N">Knight</button>
-          </div>
-        </div>
-
-        <div class="mobile-under-board">
-          <div class="feedback-box mobile-feedback-box" id="mobile-feedback-box">
-            <div class="mobile-feedback-msg" id="mobile-feedback-msg">Ready. Find the best continuation.</div>
-          </div>
-          <div class="thumb-action-row" role="group" aria-label="Quick actions">
-            <button class="btn thumb-btn" type="button" id="mobile-voice-btn">Voice</button>
-            <button class="btn thumb-btn" type="button" id="mobile-hint-btn">Hint</button>
-            <button class="btn thumb-btn" type="button" id="mobile-reveal-btn">Reveal</button>
-            <button class="btn btn-primary thumb-btn" type="button" id="mobile-next-btn">Next</button>
+    <main class="stage-main">
+      <div class="board-frame" id="board-frame">
+        <div class="board-grid" id="board-grid"></div>
+        <svg class="arrow-overlay" id="arrow-overlay" viewBox="0 0 800 800" preserveAspectRatio="none">
+          <defs>
+            <marker id="arrow-green" markerWidth="4" markerHeight="4" refX="2.7" refY="2" orient="auto">
+              <polygon points="0 0.4, 3.6 2, 0 3.6" fill="#22c55e" />
+            </marker>
+            <marker id="arrow-red" markerWidth="4" markerHeight="4" refX="2.7" refY="2" orient="auto">
+              <polygon points="0 0.4, 3.6 2, 0 3.6" fill="#ef4444" />
+            </marker>
+          </defs>
+        </svg>
+        <div class="board-pause-overlay" id="board-pause-overlay" hidden aria-live="polite">
+          <div class="board-pause-card">
+            <div class="board-pause-icon" aria-hidden="true">⏸</div>
+            <div class="board-pause-title">Puzzle Paused</div>
+            <div class="board-pause-time" id="board-pause-time">0:00</div>
+            <button class="btn btn-primary board-resume-btn" id="board-resume-btn" type="button">▶ Resume</button>
           </div>
         </div>
       </div>
 
-      <div class="side-column">
-        <div class="card">
-          <div class="filter-row">
-            <div class="tabs" role="tablist" aria-label="Puzzle filter">
-              <button class="tab-btn active" type="button" data-filter="all" id="tab-all">All (0)</button>
-              <button class="tab-btn" type="button" data-filter="remaining" id="tab-remaining">Remaining (0)</button>
-              <button class="tab-btn" type="button" data-filter="missed" id="tab-missed">Missed (0)</button>
-            </div>
-            <div class="nav-arrows">
-              <button class="btn" type="button" id="prev-btn" title="Previous puzzle">Prev</button>
-              <span id="queue-pos" style="font-size:13px; color:var(--muted); min-width:56px; text-align:center;">1 / 128</span>
-              <button class="btn" type="button" id="next-btn" title="Next puzzle (n)">Next</button>
-            </div>
-          </div>
+      <div class="promo-bar" id="promo-bar">
+        <span>Choose promotion piece:</span>
+        <div class="promo-choices">
+          <button class="btn" type="button" data-promo="Q">Queen</button>
+          <button class="btn" type="button" data-promo="R">Rook</button>
+          <button class="btn" type="button" data-promo="B">Bishop</button>
+          <button class="btn" type="button" data-promo="N">Knight</button>
+        </div>
+      </div>
 
-          <div class="puzzle-header">
-            <h2 class="puzzle-title" id="puzzle-title">Loading puzzles...</h2>
-            <div class="puzzle-header-badges">
-              <span class="timer-pill" id="timer-pill" title="Active puzzle timer">0:00</span>
-              <span class="turn-pill white" id="turn-pill">White to move</span>
-            </div>
-          </div>
+      <div class="bottom-strip">
+        <div class="feedback-pill" id="feedback-box" aria-live="polite">
+          <span class="feedback-msg" id="feedback-msg">Find the best move.</span>
+          <span class="feedback-actions" id="feedback-actions"></span>
+        </div>
 
-          <div class="voice-box">
-            <button class="btn btn-voice" id="voice-btn" type="button">
-              Voice Mode: OFF (press v)
-            </button>
-            <div class="transcript-pill">
-              <span class="transcript-text" id="transcript-text">Say e.g. "rook a1 to a6", "bishop f6", "hint", "next"</span>
-              <span class="transcript-badge" id="transcript-badge">IDLE</span>
-            </div>
-          </div>
+        <div class="transcript-pill" id="transcript-pill" hidden>
+          <span class="transcript-text" id="transcript-text">Say e.g. "rook a1 to a6", "bishop f6", "hint", "next"</span>
+          <span class="transcript-badge" id="transcript-badge">LIVE</span>
+        </div>
 
-          <form class="move-form" id="move-form" autocomplete="off">
-            <input
-              id="move-input"
-              class="move-input"
-              type="text"
-              placeholder="Type move: a1a6, rxa6, bf6 + Enter"
-              aria-label="Enter chess move"
-            />
-            <button class="btn btn-primary" type="submit">Play</button>
-          </form>
+        <div class="action-row" role="group" aria-label="Puzzle actions">
+          <button class="btn action-btn" type="button" id="hint-btn">Hint</button>
+          <button class="btn action-btn" type="button" id="reveal-btn">Reveal</button>
+          <button class="btn action-btn" type="button" id="voice-btn">Voice</button>
+          <button class="btn btn-primary action-btn" type="button" id="next-btn">Next</button>
+        </div>
 
-          <div class="shortcut-hint">
-            Zero-drag click-to-move (click piece, then target square).
-            Empty-input shortcuts: <kbd>h</kbd> Hint, <kbd>n</kbd> Next, <kbd>r</kbd> Retry, <kbd>v</kbd> Voice, <kbd>p</kbd> Pause.
-            Use <kbd>Shift</kbd>+<kbd>R</kbd>/<kbd>N</kbd>/<kbd>H</kbd> for SAN starting with R/N/h.
-          </div>
+        <form class="move-form desktop-only-control" id="move-form" autocomplete="off">
+          <input
+            id="move-input"
+            class="move-input"
+            type="text"
+            placeholder="Type move: a1a6, Nf3 + Enter"
+            aria-label="Enter chess move"
+          />
+          <button class="btn move-play-btn" type="submit">Play</button>
+        </form>
 
-          <div class="action-grid">
-            <button class="btn" type="button" id="hint-btn">Hint (h)</button>
-            <button class="btn" type="button" id="retry-btn">Retry (r)</button>
-            <button class="btn" type="button" id="reveal-btn">Reveal</button>
-            <button class="btn" type="button" id="skip-btn">Skip (n)</button>
-            <button class="btn btn-pause" type="button" id="pause-btn" title="Pause / Resume timer (p)">Pause (p)</button>
-          </div>
-
-          <div class="feedback-box" id="feedback-box">
-            <div id="feedback-msg">Ready. Find the best continuation.</div>
-            <div class="feedback-actions" id="feedback-actions"></div>
-          </div>
-
-          <div class="toggle-row">
-            <label class="toggle-label">
-              <input type="checkbox" id="auto-advance-toggle" checked />
-              <span id="auto-advance-label">Auto-advance after correct solve (900ms)</span>
-            </label>
-            <span id="timer-readout" style="font-variant-numeric: tabular-nums;">0.0s</span>
-          </div>
+        <div class="shortcut-hint desktop-only-control">
+          <kbd>h</kbd> hint · <kbd>p</kbd> pause · <kbd>n</kbd> next · <kbd>r</kbd> retry · <kbd>v</kbd> voice
         </div>
       </div>
     </main>
-    <footer class="app-footer">
-      Puzzles sourced from the <a href="https://database.lichess.org/" target="_blank" rel="noopener noreferrer">Lichess Open Puzzle Database</a> (CC0).
-    </footer>
+  </div>
+
+  <div class="rules-modal-backdrop" id="stats-modal" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title" hidden>
+    <div class="rules-modal-panel">
+      <div class="rules-modal-header">
+        <div class="rules-modal-title-wrap">
+          <span aria-hidden="true">📊</span>
+          <h2 id="stats-modal-title">Stats &amp; <span class="brand-accent">Cycle</span></h2>
+        </div>
+        <button class="btn" id="stats-close-btn" type="button" aria-label="Close stats">Close</button>
+      </div>
+      <div class="settings-modal-body">
+        <section class="settings-section" aria-label="Cycle Progress">
+          <h3 class="settings-section-title">Current Cycle</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Cycle</span>
+              <span class="stat-value" id="stat-cycle">#1</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Progress</span>
+              <span class="stat-value" id="stat-progress">0 / 128</span>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progress-bar"></div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">First-Try Accuracy</span>
+              <span class="stat-value" id="stat-accuracy">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Avg Solve Time</span>
+              <span class="stat-value" id="stat-avg-time">—</span>
+            </div>
+          </div>
+          <div class="stats-modal-note" id="stats-modal-note" aria-live="polite"></div>
+        </section>
+
+        <section class="settings-section" aria-label="Filter and Navigation">
+          <h3 class="settings-section-title">Queue &amp; Cycle Controls</h3>
+          <div class="tabs" role="tablist" aria-label="Puzzle filter">
+            <button class="tab-btn active" type="button" data-filter="all" id="tab-all">All (0)</button>
+            <button class="tab-btn" type="button" data-filter="remaining" id="tab-remaining">Remaining (0)</button>
+            <button class="tab-btn" type="button" data-filter="missed" id="tab-missed">Missed (0)</button>
+          </div>
+          <div class="stats-actions-row">
+            <div class="nav-arrows">
+              <button class="btn" type="button" id="prev-btn" title="Previous puzzle">← Prev</button>
+              <span class="queue-pos-readout" id="queue-pos">1 / 128</span>
+              <button class="btn" type="button" id="retry-btn" title="Retry current puzzle (r)">Retry</button>
+            </div>
+            <button class="btn btn-primary" id="next-cycle-btn" type="button" title="Increment cycle counter and start a fresh Woodpecker pass">
+              Start Next Cycle
+            </button>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-label">
+              <input class="switch-checkbox" type="checkbox" id="auto-advance-toggle" checked />
+              <span id="auto-advance-label">Auto-advance after correct solve (900ms)</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-label="RSI Export and Sync">
+          <h3 class="settings-section-title">Agent RSI Export &amp; Sync</h3>
+          <div class="stats-rsi-row">
+            <button class="btn" id="copy-report-btn" type="button" title="Copy Markdown batch summary of current cycle to clipboard">
+              🤖 Copy for Agent (RSI)
+            </button>
+            <button class="btn" id="download-json-btn" type="button" title="Download full RSI performance JSON report">
+              ⬇ Download JSON
+            </button>
+          </div>
+          <div class="stats-footer-meta">
+            <div class="save-status" id="save-status">
+              <span class="save-dot" id="save-dot"></span>
+              <span id="save-status-text">Saved locally in this browser</span>
+            </div>
+            <div class="stats-attribution">
+              Puzzles sourced from the <a href="https://database.lichess.org/" target="_blank" rel="noopener noreferrer">Lichess Open Puzzle Database</a> (CC0).
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <div class="rules-modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title" hidden>
@@ -2922,6 +2692,7 @@
         recognition: null,
         rulesOpen: false,
         settingsOpen: false,
+        statsOpen: false,
         checklistMarkdown: null,
         copyResetTimer: null,
         downloadResetTimer: null,
@@ -2931,7 +2702,7 @@
         boardGrid: document.getElementById("board-grid"),
         arrowOverlay: document.getElementById("arrow-overlay"),
         promoBar: document.getElementById("promo-bar"),
-        puzzleTitle: document.getElementById("puzzle-title"),
+        packPosPill: document.getElementById("pack-pos-pill"),
         turnPill: document.getElementById("turn-pill"),
         moveForm: document.getElementById("move-form"),
         moveInput: document.getElementById("move-input"),
@@ -2939,6 +2710,7 @@
         feedbackMsg: document.getElementById("feedback-msg"),
         feedbackActions: document.getElementById("feedback-actions"),
         voiceBtn: document.getElementById("voice-btn"),
+        transcriptPill: document.getElementById("transcript-pill"),
         transcriptText: document.getElementById("transcript-text"),
         transcriptBadge: document.getElementById("transcript-badge"),
         statCycle: document.getElementById("stat-cycle"),
@@ -2952,10 +2724,8 @@
         tabMissed: document.getElementById("tab-missed"),
         autoAdvance: document.getElementById("auto-advance-toggle"),
         autoAdvanceLabel: document.getElementById("auto-advance-label"),
-        timerReadout: document.getElementById("timer-readout"),
         timerPill: document.getElementById("timer-pill"),
         pauseBtn: document.getElementById("pause-btn"),
-        mobilePauseBtn: document.getElementById("mobile-pause-btn"),
         boardPauseOverlay: document.getElementById("board-pause-overlay"),
         boardPauseTime: document.getElementById("board-pause-time"),
         boardResumeBtn: document.getElementById("board-resume-btn"),
@@ -2963,16 +2733,12 @@
         saveStatusText: document.getElementById("save-status-text"),
         copyReportBtn: document.getElementById("copy-report-btn"),
         downloadJsonBtn: document.getElementById("download-json-btn"),
-        mobileTurnPill: document.getElementById("mobile-turn-pill"),
-        mobileCyclePos: document.getElementById("mobile-cycle-pos"),
-        mobileAccuracyPill: document.getElementById("mobile-accuracy-pill"),
-        mobileFeedbackBox: document.getElementById("mobile-feedback-box"),
-        mobileFeedbackMsg: document.getElementById("mobile-feedback-msg"),
-        mobileVoiceBtn: document.getElementById("mobile-voice-btn"),
         profileBtn: document.getElementById("profile-btn"),
-        mobileProfileBtn: document.getElementById("mobile-profile-btn"),
+        statsBtn: document.getElementById("stats-btn"),
         rulesBtn: document.getElementById("rules-btn"),
-        mobileRulesBtn: document.getElementById("mobile-rules-btn"),
+        statsModal: document.getElementById("stats-modal"),
+        statsCloseBtn: document.getElementById("stats-close-btn"),
+        statsModalNote: document.getElementById("stats-modal-note"),
         rulesModal: document.getElementById("rules-modal"),
         rulesModalBody: document.getElementById("rules-modal-body"),
         rulesCloseBtn: document.getElementById("rules-close-btn"),
@@ -3000,7 +2766,7 @@
       }
 
       function focusMoveInputDesktopOnly() {
-        if (!isCoarsePointer() && !state.rulesOpen && !state.settingsOpen && !state.paused) {
+        if (!isCoarsePointer() && !state.rulesOpen && !state.settingsOpen && !state.statsOpen && !state.paused) {
           el.moveInput.focus();
         }
       }
@@ -3022,7 +2788,6 @@
         if (!state.boardState) {
           el.timerPill.textContent = "0:00";
           el.timerPill.classList.remove("paused");
-          el.timerReadout.textContent = "0.0s";
           return;
         }
         const ms = overrideMs !== null ? Math.max(0, overrideMs) : getElapsedMs();
@@ -3033,11 +2798,6 @@
         }
         el.timerPill.classList.toggle("paused", Boolean(state.paused));
 
-        const secText = `${(ms / 1000).toFixed(1)}s`;
-        const readoutText = state.paused ? `⏸ ${secText}` : secText;
-        if (el.timerReadout.textContent !== readoutText) {
-          el.timerReadout.textContent = readoutText;
-        }
         if (state.paused && el.boardPauseTime.textContent !== formatted) {
           el.boardPauseTime.textContent = formatted;
         }
@@ -3047,19 +2807,15 @@
         const canPause = Boolean(state.boardState) && !state.puzzleSolved;
         el.boardPauseOverlay.hidden = !state.paused;
         el.pauseBtn.disabled = !canPause;
-        el.mobilePauseBtn.disabled = !canPause;
         el.pauseBtn.classList.toggle("paused", state.paused);
-        el.mobilePauseBtn.classList.toggle("paused", state.paused);
         if (state.paused) {
-          el.pauseBtn.textContent = "▶ Resume (p)";
+          el.pauseBtn.textContent = "▶";
           el.pauseBtn.setAttribute("aria-label", "Resume puzzle");
-          el.mobilePauseBtn.textContent = "▶";
-          el.mobilePauseBtn.setAttribute("aria-label", "Resume puzzle");
+          el.pauseBtn.title = "Resume (p)";
         } else {
-          el.pauseBtn.textContent = "Pause (p)";
+          el.pauseBtn.textContent = "⏸";
           el.pauseBtn.setAttribute("aria-label", "Pause puzzle");
-          el.mobilePauseBtn.textContent = "⏸";
-          el.mobilePauseBtn.setAttribute("aria-label", "Pause puzzle");
+          el.pauseBtn.title = "Pause (p)";
         }
       }
 
@@ -3169,8 +2925,7 @@
           ? `Auto-advance after correct solve (${advMs}ms)`
           : "Auto-advance after correct solve (OFF)";
 
-        el.profileBtn.textContent = `👤 ${state.activeProfileName} ▾`;
-        el.mobileProfileBtn.textContent = `👤 ${state.activeProfileName}`;
+        el.profileBtn.textContent = `👤 ${state.activeProfileName}`;
 
         renderSettingsControls();
       }
@@ -3223,6 +2978,18 @@
           }
         }
         return { solvedSet, missedSet };
+      }
+
+      const PACK_SHORT_LABELS = {
+        foundations: "Foundations",
+        tactics: "Tactics",
+        combos: "Combos",
+        openings: "Openings",
+        custom: "Custom",
+      };
+
+      function getPackShortName(packId = getActivePackId()) {
+        return PACK_SHORT_LABELS[packId] || packId;
       }
 
       function getActivePackId() {
@@ -3327,31 +3094,41 @@
             packIds.has(a.puzzle_id) &&
             (a.pack ? a.pack === packId : packId !== "custom")
         );
+        const firstByPuzzle = new Map();
+        for (const att of packCycleAttempts) {
+          if (!firstByPuzzle.has(att.puzzle_id)) {
+            firstByPuzzle.set(att.puzzle_id, att);
+          }
+        }
+        const firstAttempts = Array.from(firstByPuzzle.values());
+        const firstTrySolved = firstAttempts.filter((a) => Boolean(a.correct)).length;
         const attemptCount = packCycleAttempts.length;
-        const correctCount = packCycleAttempts.filter((a) => Boolean(a.correct)).length;
-        const accuracyPct = attemptCount ? Math.round((1000 * correctCount) / attemptCount) / 10 : 0;
+        const accuracyPct = firstAttempts.length
+          ? Math.round((1000 * firstTrySolved) / firstAttempts.length) / 10
+          : 0;
         const avgMs = attemptCount
           ? Math.round(
               packCycleAttempts.reduce((acc, a) => acc + Math.max(0, Number(a.elapsed_ms || 0)), 0) /
                 attemptCount
             )
           : 0;
-        const accText = attemptCount ? `${accuracyPct}%` : "—";
+        const accText = firstAttempts.length ? `${accuracyPct}%` : "—";
 
         el.statCycle.textContent = `#${cycle}`;
         el.statProgress.textContent = `${solved} / ${total}`;
         el.progressBar.style.width = `${pct.toFixed(1)}%`;
         el.statAccuracy.textContent = accText;
         el.statAvgTime.textContent = attemptCount ? `${(avgMs / 1000).toFixed(1)}s` : "—";
-        el.mobileAccuracyPill.textContent = attemptCount ? `${Math.round(accuracyPct)}%` : "Acc —";
         const qTotal = state.filteredIndices.length;
         const qNum = qTotal > 0 ? state.queuePos + 1 : 0;
-        el.mobileCyclePos.textContent = `C${cycle} · #${qNum}/${qTotal}`;
+        el.packPosPill.textContent = `${getPackShortName(packId)} · #${qNum} / ${qTotal}`;
+        el.queuePos.textContent = `${qNum} / ${qTotal}`;
       }
 
       function setFeedback(kind, message, actions = []) {
-        el.feedbackBox.className = "feedback-box" + (kind ? ` ${kind}` : "");
+        el.feedbackBox.className = "feedback-pill" + (kind ? ` ${kind}` : "");
         el.feedbackMsg.textContent = message;
+        el.feedbackMsg.title = message;
         el.feedbackActions.innerHTML = "";
         for (const act of actions) {
           const btn = document.createElement("button");
@@ -3361,8 +3138,6 @@
           btn.addEventListener("click", act.onClick);
           el.feedbackActions.appendChild(btn);
         }
-        el.mobileFeedbackBox.className = "feedback-box mobile-feedback-box" + (kind ? ` ${kind}` : "");
-        el.mobileFeedbackMsg.textContent = message;
       }
 
       function clearTimers() {
@@ -3452,7 +3227,7 @@
               if (canDwell) {
                 sqDiv.addEventListener("pointerenter", (e) => {
                   if (e.pointerType === "touch") return;
-                  if (state.rulesOpen || state.settingsOpen || state.puzzleSolved || state.replyTimer || state.pendingPromo) return;
+                  if (state.rulesOpen || state.settingsOpen || state.statsOpen || state.puzzleSolved || state.replyTimer || state.pendingPromo) return;
                   clearDwell();
                   state.dwellSquare = sq;
                   sqDiv.classList.add("dwelling");
@@ -3517,17 +3292,17 @@
         el.promoBar.classList.remove("visible");
 
         if (state.filteredIndices.length === 0) {
-          el.puzzleTitle.textContent = "No puzzles in this filter";
+          const packShort = getPackShortName();
           el.queuePos.textContent = "0 / 0";
-          el.mobileCyclePos.textContent = `C${state.sessions.cycle || 1} · #0/0`;
+          el.packPosPill.textContent = `${packShort} · #0 / 0`;
           state.boardState = null;
           updatePauseUi();
           updateTimerDisplay();
           renderBoard();
           if (getActivePackId() === "custom" && state.customPuzzles.length === 0) {
-            setFeedback("hint", "No custom drills yet for this profile. Switch packs in Profiles & Settings.");
+            setFeedback("hint", "No custom drills yet. Switch packs in Profile.");
           } else {
-            setFeedback("ok", "All puzzles in this filter are complete! Switch to All or Start Next Cycle.");
+            setFeedback("ok", "Filter complete! Open Stats to switch or start next cycle.");
           }
           return;
         }
@@ -3548,22 +3323,18 @@
         state.elapsedBeforePauseMs = 0;
         state.puzzleStartMs = Date.now();
 
-        el.puzzleTitle.textContent = puzzle.name;
+        const packShort = getPackShortName(puzzle.pack || getActivePackId());
         el.queuePos.textContent = `${state.queuePos + 1} / ${state.filteredIndices.length}`;
-        el.mobileCyclePos.textContent = `C${state.sessions.cycle || 1} · #${state.queuePos + 1}/${state.filteredIndices.length}`;
+        el.packPosPill.textContent = `${packShort} · #${state.queuePos + 1} / ${state.filteredIndices.length}`;
         const sideLabel = puzzle.side_to_move === "w" ? "White to move" : "Black to move";
         const turnClass = "turn-pill " + (puzzle.side_to_move === "w" ? "white" : "black");
         el.turnPill.textContent = sideLabel;
         el.turnPill.className = turnClass;
-        el.mobileTurnPill.textContent = sideLabel;
-        el.mobileTurnPill.className = turnClass;
         el.moveInput.value = "";
-        const promptKind = puzzle.pack === "openings"
-          ? (puzzle.solution_steps.length > 1 ? "multi-move opening trap" : "best opening / trap move")
-          : puzzle.pack === "custom"
-            ? (puzzle.solution_steps.length > 1 ? "multi-move game mistake drill" : "game mistake drill")
-            : (puzzle.solution_steps.length > 1 ? "multi-move tactic" : "mate / tactic in 1");
-        setFeedback("", `Find the best move (${promptKind}).`);
+        const initialPrompt = puzzle.solution_steps.length > 1
+          ? "Find the multi-move continuation."
+          : "Find the best move.";
+        setFeedback("", initialPrompt);
         updatePauseUi();
         updateTimerDisplay();
         renderBoard();
@@ -3711,15 +3482,14 @@
           const elapsedMs = getElapsedMs();
           let reason = `Not ${userLabel || `${move.from}→${move.to}`}. `;
           if (isPartialPromoMismatch) {
-            reason = `Close! ${move.from}→${move.to} is the right square, but promoting to ${PIECE_NAMES[move.promo] || move.promo} does not match the solution.`;
+            reason = `Close! ${move.from}→${move.to} is right, but not ${PIECE_NAMES[move.promo] || move.promo}.`;
           } else {
             const expPiece = expected.san.match(/^[KQRBN]/) ? PIECE_NAMES[expected.san[0]] : "Pawn";
-            reason += `Hint: look for a ${expPiece} move (${puzzle.hint}).`;
+            reason += `Try a ${expPiece} move.`;
           }
 
           setFeedback("err", reason, [
-            { label: "Retry (r)", onClick: () => retryPuzzle() },
-            { label: "Reveal Solution", onClick: () => revealSolution() },
+            { label: "Retry", onClick: () => retryPuzzle() },
           ]);
           postAttempt(
             puzzle,
@@ -3856,17 +3626,14 @@
 
       // Hands-Free Voice Recognition
       function updateVoiceUi() {
+        el.transcriptPill.hidden = !state.voiceEnabled;
         if (state.voiceEnabled) {
           el.voiceBtn.classList.add("listening");
-          el.voiceBtn.textContent = "Voice Mode: LISTENING (press v)";
-          el.mobileVoiceBtn.classList.add("listening");
-          el.mobileVoiceBtn.textContent = "Voice ●";
+          el.voiceBtn.textContent = "Voice ●";
           el.transcriptBadge.textContent = "LIVE";
         } else {
           el.voiceBtn.classList.remove("listening");
-          el.voiceBtn.textContent = "Voice Mode: OFF (press v)";
-          el.mobileVoiceBtn.classList.remove("listening");
-          el.mobileVoiceBtn.textContent = "Voice";
+          el.voiceBtn.textContent = "Voice";
           el.transcriptBadge.textContent = "IDLE";
         }
       }
@@ -4593,6 +4360,8 @@
 
       async function openSettingsModal() {
         clearDwell();
+        if (state.statsOpen) closeStatsModal();
+        if (state.rulesOpen) closeRulesModal();
         state.settingsOpen = true;
         el.settingsModal.hidden = false;
         el.settingsCloseBtn.focus();
@@ -4607,8 +4376,28 @@
         focusMoveInputDesktopOnly();
       }
 
+      function openStatsModal() {
+        clearDwell();
+        if (state.settingsOpen) closeSettingsModal();
+        if (state.rulesOpen) closeRulesModal();
+        state.statsOpen = true;
+        if (el.statsModalNote) el.statsModalNote.textContent = "";
+        updateDashboard();
+        el.statsModal.hidden = false;
+        el.statsCloseBtn.focus();
+      }
+
+      function closeStatsModal() {
+        if (!state.statsOpen) return;
+        state.statsOpen = false;
+        el.statsModal.hidden = true;
+        focusMoveInputDesktopOnly();
+      }
+
       async function openRulesModal() {
         clearDwell();
+        if (state.settingsOpen) closeSettingsModal();
+        if (state.statsOpen) closeStatsModal();
         state.rulesOpen = true;
         el.rulesModal.hidden = false;
         el.rulesCloseBtn.focus();
@@ -4644,6 +4433,10 @@
             closeSettingsModal();
             return;
           }
+          if (state.statsOpen) {
+            closeStatsModal();
+            return;
+          }
           if (state.rulesOpen) {
             closeRulesModal();
             return;
@@ -4657,7 +4450,7 @@
           return;
         }
 
-        if (state.rulesOpen || state.settingsOpen) return;
+        if (state.rulesOpen || state.settingsOpen || state.statsOpen) return;
 
         const inputEmpty = el.moveInput.value === "";
         const isLowerShortcut = !e.shiftKey && ["h", "n", "r", "v", "p"].includes(e.key);
@@ -4672,11 +4465,18 @@
       });
 
       el.profileBtn.addEventListener("click", () => { openSettingsModal(); });
-      el.mobileProfileBtn.addEventListener("click", () => { openSettingsModal(); });
       el.settingsCloseBtn.addEventListener("click", () => { closeSettingsModal(); });
       el.settingsModal.addEventListener("click", (e) => {
         if (e.target === el.settingsModal) {
           closeSettingsModal();
+        }
+      });
+
+      el.statsBtn.addEventListener("click", () => { openStatsModal(); });
+      el.statsCloseBtn.addEventListener("click", () => { closeStatsModal(); });
+      el.statsModal.addEventListener("click", (e) => {
+        if (e.target === el.statsModal) {
+          closeStatsModal();
         }
       });
 
@@ -4740,7 +4540,6 @@
       });
 
       el.rulesBtn.addEventListener("click", () => { openRulesModal(); });
-      el.mobileRulesBtn.addEventListener("click", () => { openRulesModal(); });
       el.rulesCloseBtn.addEventListener("click", () => { closeRulesModal(); });
       el.rulesModal.addEventListener("click", (e) => {
         if (e.target === el.rulesModal) {
@@ -4763,20 +4562,13 @@
       });
 
       document.getElementById("hint-btn").addEventListener("click", () => { showHint(); focusMoveInputDesktopOnly(); });
-      document.getElementById("retry-btn").addEventListener("click", () => { retryPuzzle(); });
+      document.getElementById("retry-btn").addEventListener("click", () => { closeStatsModal(); retryPuzzle(); });
       document.getElementById("reveal-btn").addEventListener("click", () => { revealSolution(); focusMoveInputDesktopOnly(); });
-      document.getElementById("skip-btn").addEventListener("click", () => { nextPuzzle(); });
       el.pauseBtn.addEventListener("click", () => { togglePause(); });
-      el.mobilePauseBtn.addEventListener("click", () => { togglePause(); });
       el.boardResumeBtn.addEventListener("click", () => { resumePuzzle(); });
       document.getElementById("next-btn").addEventListener("click", () => { nextPuzzle(); });
-      document.getElementById("prev-btn").addEventListener("click", () => { prevPuzzle(); });
+      document.getElementById("prev-btn").addEventListener("click", () => { closeStatsModal(); prevPuzzle(); });
       el.voiceBtn.addEventListener("click", () => { toggleVoiceMode(); focusMoveInputDesktopOnly(); });
-
-      el.mobileVoiceBtn.addEventListener("click", () => { toggleVoiceMode(); focusMoveInputDesktopOnly(); });
-      document.getElementById("mobile-hint-btn").addEventListener("click", () => { showHint(); focusMoveInputDesktopOnly(); });
-      document.getElementById("mobile-reveal-btn").addEventListener("click", () => { revealSolution(); focusMoveInputDesktopOnly(); });
-      document.getElementById("mobile-next-btn").addEventListener("click", () => { nextPuzzle(); });
 
       el.copyReportBtn.addEventListener("click", () => { copyBatchReport(); });
       el.downloadJsonBtn.addEventListener("click", () => { downloadRsiJson(); });
@@ -4788,7 +4580,8 @@
             updateDashboard();
             rebuildFilterQueue();
             loadPuzzleAtQueuePos(0);
-            setFeedback("ok", `Started Woodpecker Cycle #${state.sessions.cycle}!`);
+            if (el.statsModalNote) el.statsModalNote.textContent = `Started Woodpecker Cycle #${state.sessions.cycle}!`;
+            setFeedback("ok", `Started Cycle #${state.sessions.cycle}!`);
             return;
           }
           const resp = await fetch("/api/cycle", {
@@ -4801,7 +4594,8 @@
             updateDashboard();
             rebuildFilterQueue();
             loadPuzzleAtQueuePos(0);
-            setFeedback("ok", `Started Woodpecker Cycle #${state.sessions.cycle}!`);
+            if (el.statsModalNote) el.statsModalNote.textContent = `Started Woodpecker Cycle #${state.sessions.cycle}!`;
+            setFeedback("ok", `Started Cycle #${state.sessions.cycle}!`);
           }
         } catch (err) {
           setFeedback("err", `Failed to start next cycle: ${err}`);
