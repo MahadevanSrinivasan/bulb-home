@@ -4626,6 +4626,15 @@
 
       async function bootstrap() {
         try {
+          if (window.self !== window.top) {
+            const hubLink = document.querySelector(".hub-back-link");
+            if (hubLink) hubLink.style.display = "none";
+          }
+        } catch (_) {
+          const hubLink = document.querySelector(".hub-back-link");
+          if (hubLink) hubLink.style.display = "none";
+        }
+        try {
           state.storageMode = "client";
           const initResult = await ClientStore.init();
           if (el.saveStatusText) {
