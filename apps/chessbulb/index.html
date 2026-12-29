@@ -1494,6 +1494,16 @@
         padding: 8px 6px;
       }
 
+      .inline-filter-tabs {
+        padding: 3px;
+        gap: 3px;
+      }
+
+      .inline-filter-tabs .tab-btn {
+        padding: 5px 6px;
+        font-size: 11.5px;
+      }
+
       body.rsi-large-targets .action-btn {
         min-height: 50px;
         padding: 10px 12px;
@@ -1607,6 +1617,12 @@
             <button class="btn action-btn" type="button" id="reveal-btn">Reveal</button>
             <button class="btn action-btn" type="button" id="voice-btn">Voice</button>
             <button class="btn btn-primary action-btn" type="button" id="next-btn">Next</button>
+          </div>
+
+          <div class="tabs inline-filter-tabs" role="tablist" aria-label="Puzzle filter">
+            <button class="tab-btn active" type="button" data-filter="all">All (0)</button>
+            <button class="tab-btn" type="button" data-filter="remaining">Remaining (0)</button>
+            <button class="tab-btn" type="button" data-filter="missed">Missed (0)</button>
           </div>
 
           <form class="move-form desktop-only-control" id="move-form" autocomplete="off">
@@ -3224,9 +3240,15 @@
           if (missedSet.has(puzzle.id)) missedIndices.push(globalIdx);
         }
 
-        el.tabAll.textContent = `All (${allIndices.length})`;
-        el.tabRemaining.textContent = `Remaining (${remainingIndices.length})`;
-        el.tabMissed.textContent = `Missed (${missedIndices.length})`;
+        document.querySelectorAll('.tab-btn[data-filter="all"]').forEach((t) => {
+          t.textContent = `All (${allIndices.length})`;
+        });
+        document.querySelectorAll('.tab-btn[data-filter="remaining"]').forEach((t) => {
+          t.textContent = `Remaining (${remainingIndices.length})`;
+        });
+        document.querySelectorAll('.tab-btn[data-filter="missed"]').forEach((t) => {
+          t.textContent = `Missed (${missedIndices.length})`;
+        });
 
         if (state.filter === "remaining") {
           state.filteredIndices = remainingIndices;
@@ -4777,9 +4799,11 @@
 
       document.querySelectorAll(".tab-btn[data-filter]").forEach((tab) => {
         tab.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn[data-filter]").forEach((t) => t.classList.remove("active"));
-          tab.classList.add("active");
-          state.filter = tab.dataset.filter;
+          const selectedFilter = tab.dataset.filter;
+          document.querySelectorAll(".tab-btn[data-filter]").forEach((t) => {
+            t.classList.toggle("active", t.dataset.filter === selectedFilter);
+          });
+          state.filter = selectedFilter;
           rebuildFilterQueue();
           loadPuzzleAtQueuePos(0);
         });
