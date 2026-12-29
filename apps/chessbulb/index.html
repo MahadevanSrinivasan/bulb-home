@@ -542,6 +542,64 @@
       z-index: 4;
     }
 
+    .board-pause-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .board-pause-overlay[hidden] {
+      display: none;
+    }
+
+    .board-pause-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 22px 28px;
+      border-radius: 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .board-pause-icon {
+      font-size: 28px;
+      line-height: 1;
+      color: var(--amber);
+    }
+
+    .board-pause-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .board-pause-time {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fde68a;
+    }
+
+    .board-resume-btn {
+      margin-top: 4px;
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
     .promo-bar {
       display: none;
       background: var(--panel);
@@ -590,6 +648,32 @@
       font-size: 16.5px;
       font-weight: 700;
       line-height: 1.3;
+    }
+
+    .puzzle-header-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .timer-pill {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .timer-pill.paused {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.14);
     }
 
     .turn-pill {
@@ -697,8 +781,31 @@
 
     .action-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .action-grid .btn {
+      padding: 9px 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    body.rsi-large-targets .action-grid {
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    }
+
+    .btn-pause.paused,
+    .mobile-pause-btn.paused {
+      border-color: rgba(245, 158, 11, 0.7);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .voice-box {
@@ -1152,17 +1259,24 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 4px;
+        gap: 3px;
         background: var(--panel);
         border: 1px solid var(--border);
         border-radius: 10px;
-        padding: 4px 6px;
+        padding: 4px 5px;
         min-height: 36px;
         width: 100%;
         max-width: min(96vw, 420px);
         margin: 0 auto;
         white-space: nowrap;
         overflow: hidden;
+      }
+
+      .mobile-topbar .btn,
+      body.rsi-large-targets .mobile-topbar .btn {
+        min-height: 0;
+        padding: 3px 6px;
+        font-size: 10.5px;
       }
 
       .mobile-brand-mini {
@@ -1199,13 +1313,22 @@
         color: var(--green);
       }
 
+      .mobile-pause-btn {
+        font-size: 11px;
+        padding: 3px 7px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        min-width: 26px;
+        line-height: 1.2;
+      }
+
       .mobile-profile-btn {
         font-size: 10.5px;
         padding: 3px 6px;
         border-radius: 999px;
         flex-shrink: 1;
         min-width: 0;
-        max-width: 82px;
+        max-width: 68px;
         overflow: hidden;
         text-overflow: ellipsis;
       }
@@ -1267,7 +1390,65 @@
         font-size: clamp(9px, 2.3vw, 11px);
       }
 
-      .promo-bar {
+      .board-pause-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .board-pause-overlay[hidden] {
+      display: none;
+    }
+
+    .board-pause-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 22px 28px;
+      border-radius: 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .board-pause-icon {
+      font-size: 28px;
+      line-height: 1;
+      color: var(--amber);
+    }
+
+    .board-pause-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .board-pause-time {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fde68a;
+    }
+
+    .board-resume-btn {
+      margin-top: 4px;
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
+    .promo-bar {
         width: 100%;
         max-width: min(96vw, 420px);
         margin: 0 auto;
@@ -1335,7 +1516,8 @@
       .side-column #feedback-box,
       .side-column #hint-btn,
       .side-column #reveal-btn,
-      .side-column #skip-btn {
+      .side-column #skip-btn,
+      .side-column #pause-btn {
         display: none;
       }
 
@@ -1395,6 +1577,7 @@
       <span class="turn-pill white" id="mobile-turn-pill">White to move</span>
       <span class="mobile-cycle-pos" id="mobile-cycle-pos">C1 · #1/128</span>
       <span class="mobile-acc-pill" id="mobile-accuracy-pill">—</span>
+      <button class="btn mobile-pause-btn" id="mobile-pause-btn" type="button" title="Pause / Resume (p)" aria-label="Pause puzzle">⏸</button>
       <button class="btn btn-profile mobile-profile-btn" id="mobile-profile-btn" type="button" title="Profiles &amp; RSI Settings">👤 Player 1</button>
       <button class="btn btn-rules mobile-rules-btn" id="mobile-rules-btn" type="button">Rules</button>
     </div>
@@ -1476,6 +1659,14 @@
               </marker>
             </defs>
           </svg>
+          <div class="board-pause-overlay" id="board-pause-overlay" hidden aria-live="polite">
+            <div class="board-pause-card">
+              <div class="board-pause-icon" aria-hidden="true">⏸</div>
+              <div class="board-pause-title">Puzzle Paused</div>
+              <div class="board-pause-time" id="board-pause-time">0:00</div>
+              <button class="btn btn-primary board-resume-btn" id="board-resume-btn" type="button">▶ Resume</button>
+            </div>
+          </div>
         </div>
 
         <div class="promo-bar" id="promo-bar">
@@ -1518,7 +1709,10 @@
 
           <div class="puzzle-header">
             <h2 class="puzzle-title" id="puzzle-title">Loading puzzles...</h2>
-            <span class="turn-pill white" id="turn-pill">White to move</span>
+            <div class="puzzle-header-badges">
+              <span class="timer-pill" id="timer-pill" title="Active puzzle timer">0:00</span>
+              <span class="turn-pill white" id="turn-pill">White to move</span>
+            </div>
           </div>
 
           <div class="voice-box">
@@ -1544,7 +1738,7 @@
 
           <div class="shortcut-hint">
             Zero-drag click-to-move (click piece, then target square).
-            Empty-input shortcuts: <kbd>h</kbd> Hint, <kbd>n</kbd> Next, <kbd>r</kbd> Retry, <kbd>v</kbd> Voice.
+            Empty-input shortcuts: <kbd>h</kbd> Hint, <kbd>n</kbd> Next, <kbd>r</kbd> Retry, <kbd>v</kbd> Voice, <kbd>p</kbd> Pause.
             Use <kbd>Shift</kbd>+<kbd>R</kbd>/<kbd>N</kbd>/<kbd>H</kbd> for SAN starting with R/N/h.
           </div>
 
@@ -1553,6 +1747,7 @@
             <button class="btn" type="button" id="retry-btn">Retry (r)</button>
             <button class="btn" type="button" id="reveal-btn">Reveal</button>
             <button class="btn" type="button" id="skip-btn">Skip (n)</button>
+            <button class="btn btn-pause" type="button" id="pause-btn" title="Pause / Resume timer (p)">Pause (p)</button>
           </div>
 
           <div class="feedback-box" id="feedback-box">
@@ -2163,6 +2358,8 @@
         if (/\b(next|skip|forward)\b/.test(raw)) return { command: "next", raw };
         if (/\b(retry|reset|again|restart)\b/.test(raw)) return { command: "retry", raw };
         if (/\b(reveal|solution|answer|show me)\b/.test(raw)) return { command: "reveal", raw };
+        if (/\bpause\b/.test(raw)) return { command: "pause", raw };
+        if (/\bresume\b/.test(raw)) return { command: "resume", raw };
         if (/\b(stop listening|voice off|mute|mic off)\b/.test(raw)) return { command: "voice_off", raw };
 
         // Castling
@@ -2708,7 +2905,10 @@
         hintSquare: null,
         wrongSquare: null,
         arrows: [],
-        puzzleStartMs: performance.now(),
+        puzzleStartMs: Date.now(),
+        elapsedBeforePauseMs: 0,
+        paused: false,
+        wasVoiceActiveBeforePause: false,
         puzzleSolved: false,
         puzzleFailedThisRun: false,
         pendingPromo: null,
@@ -2753,6 +2953,12 @@
         autoAdvance: document.getElementById("auto-advance-toggle"),
         autoAdvanceLabel: document.getElementById("auto-advance-label"),
         timerReadout: document.getElementById("timer-readout"),
+        timerPill: document.getElementById("timer-pill"),
+        pauseBtn: document.getElementById("pause-btn"),
+        mobilePauseBtn: document.getElementById("mobile-pause-btn"),
+        boardPauseOverlay: document.getElementById("board-pause-overlay"),
+        boardPauseTime: document.getElementById("board-pause-time"),
+        boardResumeBtn: document.getElementById("board-resume-btn"),
         saveDot: document.getElementById("save-dot"),
         saveStatusText: document.getElementById("save-status-text"),
         copyReportBtn: document.getElementById("copy-report-btn"),
@@ -2794,8 +3000,101 @@
       }
 
       function focusMoveInputDesktopOnly() {
-        if (!isCoarsePointer() && !state.rulesOpen && !state.settingsOpen) {
+        if (!isCoarsePointer() && !state.rulesOpen && !state.settingsOpen && !state.paused) {
           el.moveInput.focus();
+        }
+      }
+
+      function getElapsedMs() {
+        return state.paused
+          ? state.elapsedBeforePauseMs
+          : state.elapsedBeforePauseMs + Math.max(0, Date.now() - state.puzzleStartMs);
+      }
+
+      function formatTimerPill(ms) {
+        const totalSec = Math.floor(Math.max(0, ms) / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${mins}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function updateTimerDisplay(overrideMs = null) {
+        if (!state.boardState) {
+          el.timerPill.textContent = "0:00";
+          el.timerPill.classList.remove("paused");
+          el.timerReadout.textContent = "0.0s";
+          return;
+        }
+        const ms = overrideMs !== null ? Math.max(0, overrideMs) : getElapsedMs();
+        const formatted = formatTimerPill(ms);
+        const pillText = state.paused ? `⏸ ${formatted}` : formatted;
+        if (el.timerPill.textContent !== pillText) {
+          el.timerPill.textContent = pillText;
+        }
+        el.timerPill.classList.toggle("paused", Boolean(state.paused));
+
+        const secText = `${(ms / 1000).toFixed(1)}s`;
+        const readoutText = state.paused ? `⏸ ${secText}` : secText;
+        if (el.timerReadout.textContent !== readoutText) {
+          el.timerReadout.textContent = readoutText;
+        }
+        if (state.paused && el.boardPauseTime.textContent !== formatted) {
+          el.boardPauseTime.textContent = formatted;
+        }
+      }
+
+      function updatePauseUi() {
+        const canPause = Boolean(state.boardState) && !state.puzzleSolved;
+        el.boardPauseOverlay.hidden = !state.paused;
+        el.pauseBtn.disabled = !canPause;
+        el.mobilePauseBtn.disabled = !canPause;
+        el.pauseBtn.classList.toggle("paused", state.paused);
+        el.mobilePauseBtn.classList.toggle("paused", state.paused);
+        if (state.paused) {
+          el.pauseBtn.textContent = "▶ Resume (p)";
+          el.pauseBtn.setAttribute("aria-label", "Resume puzzle");
+          el.mobilePauseBtn.textContent = "▶";
+          el.mobilePauseBtn.setAttribute("aria-label", "Resume puzzle");
+        } else {
+          el.pauseBtn.textContent = "Pause (p)";
+          el.pauseBtn.setAttribute("aria-label", "Pause puzzle");
+          el.mobilePauseBtn.textContent = "⏸";
+          el.mobilePauseBtn.setAttribute("aria-label", "Pause puzzle");
+        }
+      }
+
+      function pausePuzzle() {
+        if (!state.boardState || state.puzzleSolved || state.paused) return;
+        clearDwell();
+        state.elapsedBeforePauseMs = getElapsedMs();
+        state.paused = true;
+        state.wasVoiceActiveBeforePause = Boolean(state.voiceEnabled);
+        if (state.voiceEnabled) {
+          toggleVoiceMode(false);
+        }
+        updatePauseUi();
+        updateTimerDisplay(state.elapsedBeforePauseMs);
+      }
+
+      function resumePuzzle() {
+        if (!state.paused) return;
+        state.puzzleStartMs = Date.now();
+        state.paused = false;
+        const shouldRestoreVoice = state.wasVoiceActiveBeforePause;
+        state.wasVoiceActiveBeforePause = false;
+        updatePauseUi();
+        updateTimerDisplay();
+        if (shouldRestoreVoice && !state.voiceEnabled) {
+          toggleVoiceMode(true);
+        }
+        focusMoveInputDesktopOnly();
+      }
+
+      function togglePause() {
+        if (state.paused) {
+          resumePuzzle();
+        } else {
+          pausePuzzle();
         }
       }
 
@@ -3209,6 +3508,11 @@
 
       function loadPuzzleAtQueuePos(pos) {
         clearTimers();
+        const shouldRestoreVoiceAfterPause = state.paused && state.wasVoiceActiveBeforePause;
+        state.paused = false;
+        state.elapsedBeforePauseMs = 0;
+        state.puzzleStartMs = Date.now();
+        state.wasVoiceActiveBeforePause = false;
         state.pendingPromo = null;
         el.promoBar.classList.remove("visible");
 
@@ -3217,6 +3521,8 @@
           el.queuePos.textContent = "0 / 0";
           el.mobileCyclePos.textContent = `C${state.sessions.cycle || 1} · #0/0`;
           state.boardState = null;
+          updatePauseUi();
+          updateTimerDisplay();
           renderBoard();
           if (getActivePackId() === "custom" && state.customPuzzles.length === 0) {
             setFeedback("hint", "No custom drills yet for this profile. Switch packs in Profiles & Settings.");
@@ -3239,7 +3545,8 @@
         state.arrows = [];
         state.puzzleSolved = false;
         state.puzzleFailedThisRun = false;
-        state.puzzleStartMs = performance.now();
+        state.elapsedBeforePauseMs = 0;
+        state.puzzleStartMs = Date.now();
 
         el.puzzleTitle.textContent = puzzle.name;
         el.queuePos.textContent = `${state.queuePos + 1} / ${state.filteredIndices.length}`;
@@ -3257,7 +3564,12 @@
             ? (puzzle.solution_steps.length > 1 ? "multi-move game mistake drill" : "game mistake drill")
             : (puzzle.solution_steps.length > 1 ? "multi-move tactic" : "mate / tactic in 1");
         setFeedback("", `Find the best move (${promptKind}).`);
+        updatePauseUi();
+        updateTimerDisplay();
         renderBoard();
+        if (shouldRestoreVoiceAfterPause && !state.voiceEnabled) {
+          toggleVoiceMode(true);
+        }
         focusMoveInputDesktopOnly();
       }
 
@@ -3312,7 +3624,7 @@
 
       function executeValidatedMove(move, userLabel) {
         const puzzle = getCurrentPuzzle();
-        if (!puzzle || state.puzzleSolved) return;
+        if (!puzzle || state.puzzleSolved || state.paused) return;
         if (state.replyTimer) return; // Wait for opponent auto-reply
 
         const expected = puzzle.solution_steps[state.stepIndex];
@@ -3348,8 +3660,11 @@
           renderBoard();
 
           if (state.stepIndex + 1 >= puzzle.solution_steps.length || matchedStep !== expected) {
+            const elapsedMs = getElapsedMs();
+            state.elapsedBeforePauseMs = elapsedMs;
             state.puzzleSolved = true;
-            const elapsedMs = performance.now() - state.puzzleStartMs;
+            updatePauseUi();
+            updateTimerDisplay(elapsedMs);
             const playedSan = matchedStep.san || userLabel || `${move.from}${move.to}`;
             setFeedback(
               "ok",
@@ -3393,7 +3708,7 @@
           state.arrows = [{ from: move.from, to: move.to, color: "red" }];
           renderBoard();
 
-          const elapsedMs = performance.now() - state.puzzleStartMs;
+          const elapsedMs = getElapsedMs();
           let reason = `Not ${userLabel || `${move.from}→${move.to}`}. `;
           if (isPartialPromoMismatch) {
             reason = `Close! ${move.from}→${move.to} is the right square, but promoting to ${PIECE_NAMES[move.promo] || move.promo} does not match the solution.`;
@@ -3419,7 +3734,7 @@
       function onSquareClick(sq) {
         clearDwell();
         const puzzle = getCurrentPuzzle();
-        if (!puzzle || !state.boardState || state.puzzleSolved || state.replyTimer) return;
+        if (!puzzle || !state.boardState || state.puzzleSolved || state.replyTimer || state.paused) return;
 
         const [f, r] = sqToCoords(sq);
         const clickedPiece = state.boardState.grid[r][f];
@@ -3474,7 +3789,7 @@
       }
 
       function submitTextMove(rawText) {
-        if (!state.boardState || state.puzzleSolved || state.replyTimer) return;
+        if (!state.boardState || state.puzzleSolved || state.replyTimer || state.paused) return;
         const parsed = parseUserMoveText(rawText, state.boardState);
         if (parsed.error) {
           setFeedback("err", parsed.error);
@@ -3495,7 +3810,7 @@
 
       function showHint() {
         const puzzle = getCurrentPuzzle();
-        if (!puzzle) return;
+        if (!puzzle || state.paused) return;
         const expected = puzzle.solution_steps[state.stepIndex] || puzzle.solution_steps[0];
         state.hintSquare = expected.from;
         state.wrongSquare = null;
@@ -3505,7 +3820,7 @@
 
       function revealSolution() {
         const puzzle = getCurrentPuzzle();
-        if (!puzzle) return;
+        if (!puzzle || state.paused) return;
         const expected = puzzle.solution_steps[state.stepIndex] || puzzle.solution_steps[0];
         const alts = state.stepIndex === 0 && Array.isArray(puzzle.alt_solutions) ? puzzle.alt_solutions : [];
         const arrows = [{ from: expected.from, to: expected.to, color: "green" }];
@@ -3606,6 +3921,8 @@
                 else if (parsed.command === "next") nextPuzzle();
                 else if (parsed.command === "retry") retryPuzzle();
                 else if (parsed.command === "reveal") revealSolution();
+                else if (parsed.command === "pause") pausePuzzle();
+                else if (parsed.command === "resume") resumePuzzle();
                 else if (parsed.command === "voice_off") toggleVoiceMode(false);
                 else if (parsed.moveText) submitTextMove(parsed.moveText);
               }
@@ -4343,13 +4660,14 @@
         if (state.rulesOpen || state.settingsOpen) return;
 
         const inputEmpty = el.moveInput.value === "";
-        const isLowerShortcut = !e.shiftKey && ["h", "n", "r", "v"].includes(e.key);
+        const isLowerShortcut = !e.shiftKey && ["h", "n", "r", "v", "p"].includes(e.key);
         if (inputEmpty && isLowerShortcut) {
           e.preventDefault();
           if (e.key === "h") showHint();
           else if (e.key === "n") nextPuzzle();
           else if (e.key === "r") retryPuzzle();
           else if (e.key === "v") toggleVoiceMode();
+          else if (e.key === "p") togglePause();
         }
       });
 
@@ -4448,6 +4766,9 @@
       document.getElementById("retry-btn").addEventListener("click", () => { retryPuzzle(); });
       document.getElementById("reveal-btn").addEventListener("click", () => { revealSolution(); focusMoveInputDesktopOnly(); });
       document.getElementById("skip-btn").addEventListener("click", () => { nextPuzzle(); });
+      el.pauseBtn.addEventListener("click", () => { togglePause(); });
+      el.mobilePauseBtn.addEventListener("click", () => { togglePause(); });
+      el.boardResumeBtn.addEventListener("click", () => { resumePuzzle(); });
       document.getElementById("next-btn").addEventListener("click", () => { nextPuzzle(); });
       document.getElementById("prev-btn").addEventListener("click", () => { prevPuzzle(); });
       el.voiceBtn.addEventListener("click", () => { toggleVoiceMode(); focusMoveInputDesktopOnly(); });
@@ -4497,12 +4818,17 @@
         });
       });
 
-      state.timerInterval = setInterval(() => {
-        if (!state.puzzleSolved && state.boardState) {
-          const sec = (performance.now() - state.puzzleStartMs) / 1000;
-          el.timerReadout.textContent = `${sec.toFixed(1)}s`;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.boardState && !state.puzzleSolved && !state.paused) {
+          pausePuzzle();
         }
-      }, 100);
+      });
+
+      state.timerInterval = setInterval(() => {
+        if (!state.puzzleSolved && !state.paused && state.boardState) {
+          updateTimerDisplay();
+        }
+      }, 250);
 
       async function bootstrap() {
         try {
