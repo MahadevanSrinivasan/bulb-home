@@ -1102,6 +1102,11 @@
       color: #f0f9ff;
     }
 
+    .choice-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .range-inputs {
       display: flex;
       align-items: center;
@@ -1704,6 +1709,7 @@
               <button class="choice-pill" type="button" data-value="tactics">Tactics 900–1200</button>
               <button class="choice-pill" type="button" data-value="combos">Combos 1200–1500</button>
               <button class="choice-pill" type="button" data-value="openings">Openings &amp; Traps (22 drills)</button>
+              <button class="choice-pill" type="button" id="pack-custom-pill" data-value="custom" disabled>No custom drills yet</button>
             </div>
           </div>
 
@@ -2278,6 +2284,7 @@
         tactics: "Tactics · 900–1200",
         combos: "Combos · 1200–1500",
         openings: "Openings & Traps · Starter Kit",
+        custom: "My Game Mistakes",
       };
 
       const PACK_FALLBACK_COUNTS = {
@@ -2312,15 +2319,17 @@
         },
       };
 
-      function normalizeClientSettings(updates, base = DEFAULT_SETTINGS) {
+      function normalizeClientSettings(updates, base = DEFAULT_SETTINGS, customCount = 0) {
         const raw = { ...DEFAULT_SETTINGS, ...(base || {}), ...(updates || {}) };
         const themes = new Set(["classic", "slate", "warm", "high_contrast"]);
         const sizes = new Set(["compact", "medium", "large"]);
         const dwells = new Set([0, 500, 800]);
         const advances = new Set([0, 500, 900, 1500]);
-        const packs = new Set(["foundations", "tactics", "combos", "openings"]);
+        const packs = new Set(["foundations", "tactics", "combos", "openings", "custom"]);
         const pack = packs.has(raw.puzzle_pack) ? raw.puzzle_pack : DEFAULT_SETTINGS.puzzle_pack;
-        const packMax = PACK_FALLBACK_COUNTS[pack] || 128;
+        const packMax = pack === "custom"
+          ? Math.max(1, Number(customCount) || 0)
+          : (PACK_FALLBACK_COUNTS[pack] || 128);
         const packChanged = Boolean(updates && "puzzle_pack" in updates && base && pack !== base.puzzle_pack);
         const startRaw = packChanged && !("puzzle_start" in updates)
           ? 1
@@ -2377,6 +2386,7 @@
           attempts_count: (profile.attempts || []).length,
           solved_count: stats.unique_solved,
           accuracy_pct: stats.accuracy_pct,
+          custom_puzzles_count: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles.length : 0,
           settings: profile.settings,
         };
       }
@@ -2392,13 +2402,15 @@
           for (const id of ids) {
             const p = parsed.profiles[id];
             if (!p || typeof p !== "object") continue;
+            const customPuzzles = Array.isArray(p.custom_puzzles) ? p.custom_puzzles : [];
             profiles[id] = {
               id: String(p.id || id),
               name: String(p.name || id),
               created_utc: p.created_utc || new Date().toISOString(),
               cycle: Math.max(1, Number(p.cycle || 1)),
               attempts: Array.isArray(p.attempts) ? p.attempts : [],
-              settings: normalizeClientSettings(p.settings),
+              custom_puzzles: customPuzzles,
+              settings: normalizeClientSettings(p.settings, DEFAULT_SETTINGS, customPuzzles.length),
             };
           }
           const validIds = Object.keys(profiles);
@@ -2481,6 +2493,7 @@
                 created_utc: now,
                 cycle: 1,
                 attempts: [],
+                custom_puzzles: [],
                 settings: { ...DEFAULT_SETTINGS },
               };
             }
@@ -2493,6 +2506,7 @@
               created_utc: now,
               cycle: 1,
               attempts: [],
+              custom_puzzles: [],
               settings: { ...DEFAULT_SETTINGS },
             };
           }
@@ -2570,6 +2584,7 @@
             cycle: profile.cycle,
             settings: profile.settings,
             attempts: profile.attempts,
+            custom_puzzles: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles : [],
             stats: computeStatsFromProfile(profile),
           };
         },
@@ -2590,6 +2605,7 @@
             created_utc: new Date().toISOString(),
             cycle: 1,
             attempts: [],
+            custom_puzzles: [],
             settings: normalizeClientSettings(presetBase),
           };
           store.profiles[slug] = profile;
@@ -2601,7 +2617,8 @@
         updateSettings(profileId, partial) {
           const store = this._read();
           const profile = this._resolve(store, profileId);
-          profile.settings = normalizeClientSettings(partial, profile.settings);
+          const customCount = Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles.length : 0;
+          profile.settings = normalizeClientSettings(partial, profile.settings, customCount);
           this.save(store);
           const summary = summarizeClientProfile(profile);
           return { ok: true, profile: summary, name: profile.name, settings: profile.settings };
@@ -2621,11 +2638,15 @@
         recordAttempt(payload) {
           const store = this._read();
           const profile = this._resolve(store, payload.profile_id);
+          const rawPid = payload.puzzle_id;
+          const puzzleId = (typeof rawPid === "number" && Number.isFinite(rawPid)) || /^\d+$/.test(String(rawPid))
+            ? Number(rawPid)
+            : String(rawPid || "");
           const attempt = {
             timestamp_utc: new Date().toISOString(),
             cycle: Number(payload.cycle || profile.cycle),
             pack: String(payload.pack || profile.settings.puzzle_pack || "foundations"),
-            puzzle_id: Number(payload.puzzle_id),
+            puzzle_id: puzzleId,
             name: String(payload.name || ""),
             fen: String(payload.fen || ""),
             user_move: String(payload.user_move || ""),
@@ -2643,6 +2664,7 @@
             settings: profile.settings,
             attempt,
             attempts: profile.attempts,
+            custom_puzzles: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles : [],
             stats: computeStatsFromProfile(profile),
           };
         },
@@ -2658,6 +2680,7 @@
             cycle: profile.cycle,
             settings: profile.settings,
             attempts: profile.attempts,
+            custom_puzzles: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles : [],
             stats: computeStatsFromProfile(profile),
           };
         },
@@ -2667,6 +2690,8 @@
       const state = {
         storageMode: "server",
         packs: [],
+        basePuzzles: [],
+        customPuzzles: [],
         puzzles: [],
         profiles: [],
         activeProfileId: "player-1",
@@ -2757,6 +2782,7 @@
         settingPuzzleStart: document.getElementById("setting-puzzle-start"),
         settingPuzzleEnd: document.getElementById("setting-puzzle-end"),
         puzzleRangeLabel: document.getElementById("puzzle-range-label"),
+        packCustomPill: document.getElementById("pack-custom-pill"),
         rangeAllBtn: document.getElementById("range-all-btn"),
         rangePart1Btn: document.getElementById("range-part1-btn"),
         rangePart2Btn: document.getElementById("range-part2-btn"),
@@ -2856,12 +2882,41 @@
         return state.puzzles[idx] || null;
       }
 
-      function getCycleAttemptsMap() {
+      function normalizeCustomPuzzles(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        return rawList
+          .filter((p) => p && typeof p === "object" && p.fen && Array.isArray(p.solution_steps) && p.solution_steps.length > 0)
+          .map((p, idx) => {
+            const fenSide = String(p.fen).split(" ")[1] === "b" ? "b" : "w";
+            const sideToMove = p.side_to_move || fenSide;
+            return {
+              ...p,
+              id: p.id !== undefined && p.id !== null ? p.id : `custom-${idx + 1}`,
+              pack: "custom",
+              pack_index: idx + 1,
+              name: p.name || `Custom Drill #${idx + 1}`,
+              orientation: p.orientation || (sideToMove === "b" ? "black" : "white"),
+              side_to_move: sideToMove,
+              solution_san: Array.isArray(p.solution_san) ? p.solution_san : p.solution_steps.map((s) => s.san),
+              hint: p.hint || "Find the best move",
+              themes: Array.isArray(p.themes) ? p.themes : [],
+              alt_solutions: Array.isArray(p.alt_solutions) ? p.alt_solutions : undefined,
+            };
+          });
+      }
+
+      function syncActiveProfileCustomPuzzles(rawList) {
+        state.customPuzzles = normalizeCustomPuzzles(rawList);
+        state.puzzles = [...state.basePuzzles, ...state.customPuzzles];
+      }
+
+      function getCycleAttemptsMap(packId = getActivePackId()) {
         const cycle = state.sessions.cycle || 1;
         const solvedSet = new Set();
         const missedSet = new Set();
         for (const att of state.sessions.attempts || []) {
           if (Number(att.cycle) !== Number(cycle)) continue;
+          if (att.pack ? att.pack !== packId : packId === "custom") continue;
           if (att.correct) {
             solvedSet.add(att.puzzle_id);
           } else {
@@ -2876,12 +2931,21 @@
       }
 
       function getActivePackLabel(packId = getActivePackId()) {
+        if (packId === "custom") {
+          const count = state.customPuzzles.length;
+          return count > 0
+            ? `My Game Mistakes (${count} ${count === 1 ? "drill" : "drills"})`
+            : "No custom drills yet";
+        }
         const meta = (state.packs || []).find((pk) => pk.id === packId);
         if (meta && (meta.label || meta.name)) return meta.label || meta.name;
         return PACK_FALLBACK_LABELS[packId] || packId;
       }
 
       function getPackMaxCount(packId = getActivePackId()) {
+        if (packId === "custom") {
+          return state.customPuzzles.length;
+        }
         const meta = (state.packs || []).find((pk) => pk.id === packId);
         if (meta && Number(meta.count) > 0) return Number(meta.count);
         const count = state.puzzles.filter((p) => (p.pack || "foundations") === packId).length;
@@ -2901,6 +2965,7 @@
 
       function getPuzzleRange() {
         const maxCount = getPackMaxCount();
+        if (maxCount <= 0) return { startId: 1, endId: 0 };
         const startId = Math.max(1, Math.min(maxCount, Number(state.settings.puzzle_start) || 1));
         const endId = Math.min(maxCount, Math.max(startId, Number(state.settings.puzzle_end) || maxCount));
         return { startId, endId };
@@ -2944,19 +3009,24 @@
 
       function updateDashboard() {
         const cycle = state.sessions.cycle || 1;
+        const packId = getActivePackId();
+        const maxCount = getPackMaxCount(packId);
         const { startId, endId } = getPuzzleRange();
-        const { solvedSet } = getCycleAttemptsMap();
+        const { solvedSet } = getCycleAttemptsMap(packId);
         const packEntries = getActivePackEntries();
         const packIds = new Set(packEntries.map((e) => e.puzzle.id));
         const rangedPuzzles = packEntries
           .filter((e) => e.packPos >= startId && e.packPos <= endId)
           .map((e) => e.puzzle);
-        const total = rangedPuzzles.length || (endId - startId + 1);
+        const total = maxCount <= 0 ? 0 : (rangedPuzzles.length || (endId - startId + 1));
         const solved = rangedPuzzles.filter((p) => solvedSet.has(p.id)).length;
         const pct = total > 0 ? Math.min(100, (100 * solved) / total) : 0;
 
         const packCycleAttempts = (state.sessions.attempts || []).filter(
-          (a) => Number(a.cycle) === Number(cycle) && packIds.has(a.puzzle_id)
+          (a) =>
+            Number(a.cycle) === Number(cycle) &&
+            packIds.has(a.puzzle_id) &&
+            (a.pack ? a.pack === packId : packId !== "custom")
         );
         const attemptCount = packCycleAttempts.length;
         const correctCount = packCycleAttempts.filter((a) => Boolean(a.correct)).length;
@@ -3148,7 +3218,11 @@
           el.mobileCyclePos.textContent = `C${state.sessions.cycle || 1} · #0/0`;
           state.boardState = null;
           renderBoard();
-          setFeedback("ok", "All puzzles in this filter are complete! Switch to All or Start Next Cycle.");
+          if (getActivePackId() === "custom" && state.customPuzzles.length === 0) {
+            setFeedback("hint", "No custom drills yet for this profile. Switch packs in Profiles & Settings.");
+          } else {
+            setFeedback("ok", "All puzzles in this filter are complete! Switch to All or Start Next Cycle.");
+          }
           return;
         }
 
@@ -3179,7 +3253,9 @@
         el.moveInput.value = "";
         const promptKind = puzzle.pack === "openings"
           ? (puzzle.solution_steps.length > 1 ? "multi-move opening trap" : "best opening / trap move")
-          : (puzzle.solution_steps.length > 1 ? "multi-move tactic" : "mate / tactic in 1");
+          : puzzle.pack === "custom"
+            ? (puzzle.solution_steps.length > 1 ? "multi-move game mistake drill" : "game mistake drill")
+            : (puzzle.solution_steps.length > 1 ? "multi-move tactic" : "mate / tactic in 1");
         setFeedback("", `Find the best move (${promptKind}).`);
         renderBoard();
         focusMoveInputDesktopOnly();
@@ -3225,6 +3301,15 @@
         }
       }
 
+      function matchesSolutionStep(move, step) {
+        if (!step) return { squaresMatch: false, promoMatches: false };
+        const expPromoMatch = step.san ? String(step.san).match(/=([QRBN])/) : null;
+        const expectedPromo = step.promo || (expPromoMatch ? expPromoMatch[1] : undefined);
+        const squaresMatch = move.from === step.from && move.to === step.to;
+        const promoMatches = !expectedPromo || move.promo === expectedPromo;
+        return { squaresMatch, promoMatches };
+      }
+
       function executeValidatedMove(move, userLabel) {
         const puzzle = getCurrentPuzzle();
         if (!puzzle || state.puzzleSolved) return;
@@ -3233,32 +3318,44 @@
         const expected = puzzle.solution_steps[state.stepIndex];
         if (!expected) return;
 
-        // Parse expected promotion if any (e.g. "c8=N#" -> "N")
-        const expPromoMatch = expected.san.match(/=([QRBN])/);
-        const expectedPromo = expPromoMatch ? expPromoMatch[1] : undefined;
+        const primaryCheck = matchesSolutionStep(move, expected);
+        let matchedStep = primaryCheck.squaresMatch && primaryCheck.promoMatches ? expected : null;
+        let isPartialPromoMismatch = primaryCheck.squaresMatch && !primaryCheck.promoMatches;
 
-        const squaresMatch = move.from === expected.from && move.to === expected.to;
-        const promoMatches = !expectedPromo || move.promo === expectedPromo;
+        if (!matchedStep && state.stepIndex === 0 && Array.isArray(puzzle.alt_solutions)) {
+          for (const alt of puzzle.alt_solutions) {
+            const altCheck = matchesSolutionStep(move, alt);
+            if (altCheck.squaresMatch && altCheck.promoMatches) {
+              matchedStep = alt;
+              isPartialPromoMismatch = false;
+              break;
+            }
+            if (altCheck.squaresMatch && !altCheck.promoMatches) {
+              isPartialPromoMismatch = true;
+            }
+          }
+        }
 
         state.selectedSquare = null;
         state.wrongSquare = null;
         state.hintSquare = null;
 
-        if (squaresMatch && promoMatches) {
+        if (matchedStep) {
           playChime("ok");
           state.boardState = applyMoveOnState(state.boardState, move);
           state.lastMove = { from: move.from, to: move.to };
           state.arrows = [{ from: move.from, to: move.to, color: "green" }];
           renderBoard();
 
-          if (state.stepIndex + 1 >= puzzle.solution_steps.length) {
+          if (state.stepIndex + 1 >= puzzle.solution_steps.length || matchedStep !== expected) {
             state.puzzleSolved = true;
             const elapsedMs = performance.now() - state.puzzleStartMs;
+            const playedSan = matchedStep.san || userLabel || `${move.from}${move.to}`;
             setFeedback(
               "ok",
-              `Correct! ${expected.san} (${(elapsedMs / 1000).toFixed(1)}s)`
+              `Correct! ${playedSan} (${(elapsedMs / 1000).toFixed(1)}s)`
             );
-            postAttempt(puzzle, expected.san, puzzle.solution_san.join(" "), true, elapsedMs);
+            postAttempt(puzzle, playedSan, puzzle.solution_san.join(" "), true, elapsedMs);
 
             const advanceDelay = Number(state.settings.auto_advance_ms) || 0;
             if (advanceDelay > 0) {
@@ -3298,7 +3395,7 @@
 
           const elapsedMs = performance.now() - state.puzzleStartMs;
           let reason = `Not ${userLabel || `${move.from}→${move.to}`}. `;
-          if (squaresMatch && !promoMatches) {
+          if (isPartialPromoMismatch) {
             reason = `Close! ${move.from}→${move.to} is the right square, but promoting to ${PIECE_NAMES[move.promo] || move.promo} does not match the solution.`;
           } else {
             const expPiece = expected.san.match(/^[KQRBN]/) ? PIECE_NAMES[expected.san[0]] : "Pawn";
@@ -3410,13 +3507,23 @@
         const puzzle = getCurrentPuzzle();
         if (!puzzle) return;
         const expected = puzzle.solution_steps[state.stepIndex] || puzzle.solution_steps[0];
-        state.arrows = [{ from: expected.from, to: expected.to, color: "green" }];
+        const alts = state.stepIndex === 0 && Array.isArray(puzzle.alt_solutions) ? puzzle.alt_solutions : [];
+        const arrows = [{ from: expected.from, to: expected.to, color: "green" }];
+        for (const alt of alts) {
+          if (alt && alt.from && alt.to) {
+            arrows.push({ from: alt.from, to: alt.to, color: "green" });
+          }
+        }
+        state.arrows = arrows;
         state.hintSquare = expected.from;
         state.wrongSquare = null;
         renderBoard();
+        const altNote = alts.length
+          ? ` (also: ${alts.map((a) => a.san).filter(Boolean).join(", ")})`
+          : "";
         setFeedback(
           "hint",
-          `Solution line: ${puzzle.solution_san.join(" ")} (next: ${expected.san}, ${expected.from}→${expected.to})`
+          `Solution line: ${puzzle.solution_san.join(" ")} (next: ${expected.san}, ${expected.from}→${expected.to})${altNote}`
         );
       }
 
@@ -3659,7 +3766,10 @@
           const meta = document.createElement("div");
           meta.className = "profile-meta";
           const accLabel = prof.attempts_count > 0 ? `${prof.accuracy_pct}% acc` : "No attempts yet";
-          meta.textContent = `Cycle #${prof.cycle} · ${prof.solved_count} solved · ${accLabel}`;
+          const customLabel = prof.custom_puzzles_count > 0
+            ? ` · ${prof.custom_puzzles_count} custom`
+            : "";
+          meta.textContent = `Cycle #${prof.cycle} · ${prof.solved_count} solved · ${accLabel}${customLabel}`;
 
           main.appendChild(titleRow);
           main.appendChild(meta);
@@ -3698,6 +3808,17 @@
 
       function renderSettingsControls() {
         const s = state.settings;
+        if (el.packCustomPill) {
+          const customCount = state.customPuzzles.length;
+          if (customCount > 0) {
+            el.packCustomPill.disabled = false;
+            el.packCustomPill.textContent = `My Game Mistakes (${customCount} ${customCount === 1 ? "drill" : "drills"})`;
+          } else {
+            el.packCustomPill.disabled = true;
+            el.packCustomPill.textContent = "No custom drills yet";
+          }
+        }
+
         document.querySelectorAll(".choice-group[data-setting-group]").forEach((group) => {
           const key = group.dataset.settingGroup;
           const currentVal = String(s[key]);
@@ -3711,29 +3832,49 @@
         el.settingSoundFeedback.checked = Boolean(s.sound_feedback);
         const maxCount = getPackMaxCount(s.puzzle_pack);
         const mid = Math.ceil(maxCount / 2);
-        const pStart = Math.max(1, Math.min(maxCount, Number(s.puzzle_start) || 1));
-        const pEnd = Math.max(pStart, Math.min(maxCount, Number(s.puzzle_end) || maxCount));
+        const pStart = maxCount > 0 ? Math.max(1, Math.min(maxCount, Number(s.puzzle_start) || 1)) : 0;
+        const pEnd = maxCount > 0 ? Math.max(pStart, Math.min(maxCount, Number(s.puzzle_end) || maxCount)) : 0;
 
         if (el.puzzleRangeLabel) {
-          el.puzzleRangeLabel.textContent = `Puzzle Range (1–${maxCount})`;
+          el.puzzleRangeLabel.textContent = maxCount > 0
+            ? `Puzzle Range (1–${maxCount})`
+            : "Puzzle Range (0 drills)";
         }
         if (el.rangeAllBtn && el.rangePart1Btn && el.rangePart2Btn) {
-          el.rangeAllBtn.dataset.range = `1-${maxCount}`;
-          el.rangeAllBtn.textContent = `All 1–${maxCount}`;
-          el.rangePart1Btn.dataset.range = `1-${mid}`;
-          el.rangePart1Btn.textContent = `Part 1: 1–${mid}`;
-          el.rangePart2Btn.dataset.range = `${mid + 1}-${maxCount}`;
-          el.rangePart2Btn.textContent = `Part 2: ${mid + 1}–${maxCount}`;
+          if (maxCount <= 0) {
+            el.rangeAllBtn.hidden = true;
+            el.rangePart1Btn.hidden = true;
+            el.rangePart2Btn.hidden = true;
+          } else if (maxCount === 1) {
+            el.rangeAllBtn.hidden = false;
+            el.rangeAllBtn.dataset.range = "1-1";
+            el.rangeAllBtn.textContent = "All 1–1";
+            el.rangePart1Btn.hidden = true;
+            el.rangePart2Btn.hidden = true;
+          } else {
+            el.rangeAllBtn.hidden = false;
+            el.rangePart1Btn.hidden = false;
+            el.rangePart2Btn.hidden = false;
+            el.rangeAllBtn.dataset.range = `1-${maxCount}`;
+            el.rangeAllBtn.textContent = `All 1–${maxCount}`;
+            el.rangePart1Btn.dataset.range = `1-${mid}`;
+            el.rangePart1Btn.textContent = `Part 1: 1–${mid}`;
+            el.rangePart2Btn.dataset.range = `${mid + 1}-${maxCount}`;
+            el.rangePart2Btn.textContent = `Part 2: ${mid + 1}–${maxCount}`;
+          }
         }
 
+        el.settingPuzzleStart.min = maxCount > 0 ? "1" : "0";
+        el.settingPuzzleEnd.min = maxCount > 0 ? "1" : "0";
         el.settingPuzzleStart.max = String(maxCount);
         el.settingPuzzleEnd.max = String(maxCount);
         el.settingPuzzleStart.value = String(pStart);
         el.settingPuzzleEnd.value = String(pEnd);
+        el.applyRangeBtn.disabled = maxCount <= 0;
 
         const activeRange = `${pStart}-${pEnd}`;
         document.querySelectorAll("#range-preset-group .choice-pill").forEach((pill) => {
-          pill.classList.toggle("active", pill.dataset.range === activeRange);
+          pill.classList.toggle("active", !pill.hidden && pill.dataset.range === activeRange);
         });
       }
 
@@ -3762,10 +3903,10 @@
         const nextPartial = { ...partial };
         if ("puzzle_pack" in nextPartial && nextPartial.puzzle_pack !== prevPack) {
           nextPartial.puzzle_start = 1;
-          nextPartial.puzzle_end = getPackMaxCount(nextPartial.puzzle_pack);
+          nextPartial.puzzle_end = Math.max(1, getPackMaxCount(nextPartial.puzzle_pack));
         }
 
-        state.settings = { ...state.settings, ...nextPartial };
+        state.settings = normalizeClientSettings(nextPartial, state.settings, state.customPuzzles.length);
         applySettingsToUi();
 
         const nextPack = getActivePackId();
@@ -3837,7 +3978,8 @@
           state.activeProfileId = prog.profile_id || profileId;
           state.activeProfileName = prog.name || profileId;
           state.sessions = prog;
-          state.settings = { ...DEFAULT_SETTINGS, ...(prog.settings || {}) };
+          syncActiveProfileCustomPuzzles(prog.custom_puzzles);
+          state.settings = normalizeClientSettings(prog.settings, DEFAULT_SETTINGS, state.customPuzzles.length);
           localStorage.setItem(STORAGE_PROFILE_KEY, state.activeProfileId);
 
           applySettingsToUi();
@@ -3923,15 +4065,18 @@
         const packLabel = getActivePackLabel(packId);
         const { startId, endId } = getPuzzleRange();
         const packEntries = getActivePackEntries();
-        const puzzleById = new Map(state.puzzles.map((p) => [p.id, p]));
+        const puzzleById = new Map(packEntries.map((e) => [e.puzzle.id, e.puzzle]));
         const packIds = new Set(packEntries.map((e) => e.puzzle.id));
         const rangedPuzzles = packEntries
           .filter((e) => e.packPos >= startId && e.packPos <= endId)
           .map((e) => e.puzzle);
-        const totalCount = rangedPuzzles.length || (endId - startId + 1);
+        const totalCount = getPackMaxCount(packId) <= 0 ? 0 : (rangedPuzzles.length || (endId - startId + 1));
 
         const cycleAttempts = (state.sessions.attempts || []).filter(
-          (a) => Number(a.cycle || 1) === cycle && packIds.has(a.puzzle_id)
+          (a) =>
+            Number(a.cycle || 1) === cycle &&
+            packIds.has(a.puzzle_id) &&
+            (a.pack ? a.pack === packId : packId !== "custom")
         );
         const solvedSet = new Set(cycleAttempts.filter((a) => Boolean(a.correct)).map((a) => a.puzzle_id));
         const solvedCount = rangedPuzzles.filter((p) => solvedSet.has(p.id)).length;
@@ -4228,6 +4373,7 @@
         const key = group.dataset.settingGroup;
         group.querySelectorAll(".choice-pill").forEach((pill) => {
           pill.addEventListener("click", () => {
+            if (pill.disabled) return;
             const rawVal = pill.dataset.value;
             const parsedVal = (key === "dwell_click_ms" || key === "auto_advance_ms")
               ? Number(rawVal)
@@ -4265,6 +4411,7 @@
 
       el.applyRangeBtn.addEventListener("click", () => {
         const maxCount = getPackMaxCount();
+        if (maxCount <= 0) return;
         let s = Math.max(1, Math.min(maxCount, parseInt(el.settingPuzzleStart.value, 10) || 1));
         let e = Math.max(s, Math.min(maxCount, parseInt(el.settingPuzzleEnd.value, 10) || maxCount));
         updateProfileSettings({ puzzle_start: s, puzzle_end: e });
@@ -4371,10 +4518,10 @@
           const puzData = await puzResp.json();
           if (Array.isArray(puzData)) {
             state.packs = [];
-            state.puzzles = puzData;
+            state.basePuzzles = puzData;
           } else {
             state.packs = puzData.packs || [];
-            state.puzzles = puzData.puzzles || [];
+            state.basePuzzles = puzData.puzzles || [];
           }
 
           const savedProfileId = localStorage.getItem(STORAGE_PROFILE_KEY);
@@ -4391,7 +4538,8 @@
           state.activeProfileId = prog.profile_id || profData.active_profile_id || "player-1";
           state.activeProfileName = prog.name || "Player 1";
           state.sessions = prog;
-          state.settings = { ...DEFAULT_SETTINGS, ...(prog.settings || {}) };
+          syncActiveProfileCustomPuzzles(prog.custom_puzzles);
+          state.settings = normalizeClientSettings(prog.settings, DEFAULT_SETTINGS, state.customPuzzles.length);
           localStorage.setItem(STORAGE_PROFILE_KEY, state.activeProfileId);
 
           applySettingsToUi();

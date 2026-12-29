@@ -177,6 +177,27 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
           name: 'Player 1',
           cycle: 2,
           attempts: [{ puzzle_id: 1, correct: true, elapsed_ms: 1200 }],
+          settings: {
+            puzzle_pack: 'custom',
+            puzzle_start: 1,
+            puzzle_end: 1,
+          },
+          custom_puzzles: [
+            {
+              id: 'custom-1',
+              pack: 'custom',
+              name: 'Custom Drill #1 · Queen Safety',
+              fen: '4k3/8/8/8/8/3Q4/8/4K3 w - - 0 1',
+              last_move: { from: 'f7', to: 'e8' },
+              orientation: 'white',
+              side_to_move: 'w',
+              solution_san: ['Qe4'],
+              solution_steps: [{ san: 'Qe4', from: 'd3', to: 'e4', side: 'w', uci: 'd3e4' }],
+              alt_solutions: [{ san: 'Qe3', from: 'd3', to: 'e3' }],
+              hint: 'Centralize the Queen safely',
+              themes: ['middlegame', 'oneMove'],
+            },
+          ],
         },
       },
     },
@@ -191,11 +212,16 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   assert.equal(chessPostJson.ok, true);
   assert.equal(chessPostJson.progress.chessbulb.active_profile_id, 'player-1');
   assert.equal(chessPostJson.progress.chessbulb.profiles['player-1'].cycle, 2);
+  assert.equal(chessPostJson.progress.chessbulb.profiles['player-1'].custom_puzzles.length, 1);
 
   const chessGet = await (await fetch(`${baseUrl}/api/kids/progress`)).json();
   assert.equal(chessGet.ok, true);
   assert.equal(chessGet.progress.chessbulb.active_profile_id, 'player-1');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].attempts.length, 1);
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].settings.puzzle_pack, 'custom');
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].id, 'custom-1');
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].pack, 'custom');
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].alt_solutions[0].san, 'Qe3');
   assert.equal(chessGet.progress.mathclub.streak, 3);
 
   // 7. Bundled apps redirect, load hub-bridge.js, and have zero external analytics
