@@ -177,10 +177,21 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
           name: 'Player 1',
           cycle: 2,
           attempts: [{ puzzle_id: 1, correct: true, elapsed_ms: 1200 }],
+          voice_telemetry: [
+            {
+              timestamp_utc: '2026-12-30T00:00:00.000Z',
+              puzzle_id: 1,
+              expected_move: 'Qe4',
+              transcript: 'queen before',
+              parsed_move: 'Qb4',
+              outcome: 'matched_wrong',
+            },
+          ],
           settings: {
             puzzle_pack: 'custom',
             puzzle_start: 1,
             puzzle_end: 1,
+            keep_screen_awake: true,
           },
           custom_puzzles: [
             {
@@ -218,7 +229,10 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   assert.equal(chessGet.ok, true);
   assert.equal(chessGet.progress.chessbulb.active_profile_id, 'player-1');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].attempts.length, 1);
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].voice_telemetry.length, 1);
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].voice_telemetry[0].outcome, 'matched_wrong');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].settings.puzzle_pack, 'custom');
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].settings.keep_screen_awake, true);
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].id, 'custom-1');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].pack, 'custom');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].alt_solutions[0].san, 'Qe3');
@@ -242,6 +256,10 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   const chessHtml = await chessHtmlRes.text();
   assert.ok(chessHtml.includes('Chess<span class="brand-accent">Bulb</span>'));
   assert.ok(chessHtml.includes('href="/"'));
+  assert.ok(chessHtml.includes('recordVoiceTelemetry'));
+  assert.ok(chessHtml.includes('acquireWakeLock'));
+  assert.ok(chessHtml.includes('setting-keep-screen-awake'));
+  assert.ok(chessHtml.includes('Voice Misrecognitions'));
 
   const chessPuzzlesRes = await fetch(`${baseUrl}/apps/chessbulb/puzzles.json`);
   assert.equal(chessPuzzlesRes.status, 200);

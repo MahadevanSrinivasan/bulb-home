@@ -1845,6 +1845,14 @@
             <input class="switch-checkbox" type="checkbox" id="setting-sound-feedback" />
           </div>
 
+          <div class="setting-row setting-row-inline">
+            <div>
+              <div class="setting-label">Keep Screen Awake</div>
+              <div class="setting-desc">Prevent screen timeout while training · <span id="wake-lock-status">checking...</span></div>
+            </div>
+            <input class="switch-checkbox" type="checkbox" id="setting-keep-screen-awake" />
+          </div>
+
           <div class="setting-row">
             <span class="setting-label">Auto-Advance Delay</span>
             <div class="choice-group" data-setting-group="auto_advance_ms">
@@ -2202,7 +2210,7 @@
 
       function parseUserMoveText(rawText, boardState) {
         let text = rawText.trim();
-        if (!text) return { error: "Empty move input." };
+        if (!text) return { error: "Empty move input.", errorKind: "syntax" };
 
         // Support Shift+H for h-pawn moves (e.g. H6, Hxg4, H5h6).
         if (text[0] === "H") {
@@ -2216,11 +2224,11 @@
         const upperNoSpace = noAnnot.replace(/\s+/g, "").toUpperCase();
         if (upperNoSpace === "O-O" || upperNoSpace === "0-0") {
           const m = legal.find((mv) => mv.castle === "K");
-          return m ? { move: m, label: "O-O" } : { error: "Kingside castling is not legal here." };
+          return m ? { move: m, label: "O-O" } : { error: "Kingside castling is not legal here.", errorKind: "illegal_or_ambiguous" };
         }
         if (upperNoSpace === "O-O-O" || upperNoSpace === "0-0-0") {
           const m = legal.find((mv) => mv.castle === "Q");
-          return m ? { move: m, label: "O-O-O" } : { error: "Queenside castling is not legal here." };
+          return m ? { move: m, label: "O-O-O" } : { error: "Queenside castling is not legal here.", errorKind: "illegal_or_ambiguous" };
         }
 
         // 2. Coordinate form: a1a6, a1-a6, a1 a6, c7c8n, c7c8=n
@@ -2237,13 +2245,13 @@
           const promo = promoRaw ? promoRaw.toUpperCase() : undefined;
           const matches = legal.filter((mv) => mv.from === fromSq && mv.to === toSq);
           if (matches.length === 0) {
-            return { error: `Illegal move ${fromSq}→${toSq} in this position.` };
+            return { error: `Illegal move ${fromSq}→${toSq} in this position.`, errorKind: "illegal_or_ambiguous" };
           }
           if (promo) {
             const pMatch = matches.find((mv) => mv.promo === promo);
             return pMatch
               ? { move: pMatch, label: `${fromSq}${toSq}=${promo}` }
-              : { error: `Promotion to ${promo} is not valid for ${fromSq}→${toSq}.` };
+              : { error: `Promotion to ${promo} is not valid for ${fromSq}→${toSq}.`, errorKind: "illegal_or_ambiguous" };
           }
           return { move: matches[0], label: `${fromSq}${toSq}`, ambiguousPromo: matches.length > 1 ? matches : null };
         }
@@ -2254,7 +2262,7 @@
         const sanRegex = /^([KQRBNkqrbn])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=?([QRBNqrbn]))?$/;
         const sm = san.match(sanRegex);
         if (!sm) {
-          return { error: `Could not parse move "${rawText.trim()}". Try e.g. a1a6, rxa6, or bf6.` };
+          return { error: `Could not parse move "${rawText.trim()}". Try e.g. a1a6, rxa6, or bf6.`, errorKind: "syntax" };
         }
         let [, pieceRaw, origFile, origRank, captureMark, destSq, promoRaw] = sm;
         const promo = promoRaw ? promoRaw.toUpperCase() : undefined;
@@ -2300,16 +2308,20 @@
 
         if (candidates.length === 0) {
           const pName = pieceRaw ? PIECE_NAMES[pieceRaw.toUpperCase()] : "Pawn";
-          return { error: `No legal ${pName} move to ${destSq} found.` };
+          return { error: `No legal ${pName} move to ${destSq} found.`, errorKind: "illegal_or_ambiguous" };
         }
         if (candidates.length > 1) {
-          return { error: `Move "${rawText.trim()}" is ambiguous (${candidates.length} pieces can reach ${destSq}).` };
+          return { error: `Move "${rawText.trim()}" is ambiguous (${candidates.length} pieces can reach ${destSq}).`, errorKind: "illegal_or_ambiguous" };
         }
         return { move: candidates[0], label: san };
       }
 
       function parseVoiceUtterance(transcript, boardState) {
-        const raw = transcript.toLowerCase().replace(/[.,!?]/g, " ").trim();
+        const rawInitial = String(transcript || "").toLowerCase().replace(/[.,!?]/g, " ").trim();
+        if (!rawInitial) return null;
+        if (/^(o-o|0-0)$/.test(rawInitial)) return { moveText: "O-O", raw: rawInitial, hasChessTokens: true };
+        if (/^(o-o-o|0-0-0)$/.test(rawInitial)) return { moveText: "O-O-O", raw: rawInitial, hasChessTokens: true };
+        const raw = rawInitial.replace(/-/g, " ").replace(/\s+/g, " ").trim();
         if (!raw) return null;
 
         // Voice commands
@@ -2323,49 +2335,72 @@
 
         // Castling
         if (/\bcastle\b/.test(raw)) {
-          if (/\b(queen|long|queenside)\b/.test(raw)) return { moveText: "O-O-O", raw };
-          return { moveText: "O-O", raw };
+          if (/\b(queen|long|queenside)\b/.test(raw)) return { moveText: "O-O-O", raw, hasChessTokens: true };
+          return { moveText: "O-O", raw, hasChessTokens: true };
         }
 
         const wordMap = {
-          king: "K", queen: "Q", rook: "R", rock: "R", bishop: "B", knight: "N", night: "N", pawn: "",
+          king: "K", queen: "Q",
+          rook: "R", rookie: "R", rock: "R", look: "R",
+          bishop: "B",
+          knight: "N", night: "N", nite: "N",
+          pawn: "",
           takes: "x", take: "x", captures: "x", capture: "x",
           alpha: "a", ay: "a", hey: "a",
-          bravo: "b", bee: "b",
+          bravo: "b", bee: "b", be: "b",
           charlie: "c", see: "c", sea: "c",
           delta: "d", dee: "d",
           echo: "e",
           foxtrot: "f", eff: "f",
-          golf: "g", gee: "g",
+          golf: "g", gee: "g", ji: "g",
           hotel: "h", aitch: "h", age: "h",
           one: "1", won: "1",
           two: "2", too: "2",
-          three: "3", tree: "3",
+          three: "3", tree: "3", free: "3",
           four: "4", for: "4",
           five: "5",
           six: "6",
           seven: "7",
           eight: "8", ate: "8",
+          before: "b4",
           equals: "=", promote: "=", promotion: "=",
         };
 
+        const squareStartWords = new Set([
+          "alpha", "ay", "hey",
+          "bravo", "bee", "be",
+          "charlie", "see", "sea",
+          "delta", "dee",
+          "echo",
+          "foxtrot", "eff",
+          "golf", "gee", "ji",
+          "hotel", "aitch", "age",
+          "before",
+        ]);
+
         const tokens = raw.split(/\s+/);
         const mapped = [];
+        let hasMappedToken = false;
         for (let i = 0; i < tokens.length; i++) {
           const t = tokens[i];
           if (t === "to") {
             // If preceded by a single file letter and NOT followed by another square, treat "to" as rank "2" (e.g. "bishop f to")
             const prev = mapped[mapped.length - 1];
             const next = tokens[i + 1];
-            const nextIsSquareStart = next && (/^[a-h][1-8]?$/.test(next) || ["alpha","bravo","charlie","delta","echo","foxtrot","golf","hotel"].includes(next));
+            const nextIsSquareStart = next && (/^[a-h][1-8]?$/.test(next) || squareStartWords.has(next));
             if (prev && /^[a-h]$/.test(prev) && !nextIsSquareStart) {
               mapped.push("2");
+              hasMappedToken = true;
             }
             continue;
           }
           if (t in wordMap) {
+            hasMappedToken = true;
             if (wordMap[t] !== "") mapped.push(wordMap[t]);
           } else {
+            if (/^[kqrbn]?[a-h]?[1-8]?x?[a-h][1-8](?:=[qrbn])?$/i.test(t)) {
+              hasMappedToken = true;
+            }
             mapped.push(t);
           }
         }
@@ -2387,6 +2422,7 @@
         const squares = collapsed.filter((t) => /^[a-h][1-8]$/.test(t));
         const pieces = collapsed.filter((t) => /^[KQRBN]$/.test(t));
         const hasTake = collapsed.includes("x");
+        const hasChessTokens = hasMappedToken || squares.length > 0 || pieces.length > 0 || hasTake || collapsed.includes("=");
 
         // Coordinate utterance like "rook a1 a6" or "a1 a6"
         if (squares.length >= 2) {
@@ -2397,7 +2433,7 @@
           if (["Q", "R", "B", "N"].includes(lastTok) && collapsed.indexOf(lastTok) > collapsed.indexOf(toSq)) {
             promoSuffix = "=" + lastTok;
           }
-          return { moveText: `${fromSq}${toSq}${promoSuffix}`, raw };
+          return { moveText: `${fromSq}${toSq}${promoSuffix}`, raw, hasChessTokens };
         }
 
         if (squares.length === 1) {
@@ -2413,15 +2449,16 @@
             (t, idx) => /^[a-h]$/.test(t) && idx < collapsed.indexOf(destSq)
           ) || "";
           const candidate = `${firstPiece}${extraFile}${hasTake ? "x" : ""}${destSq}${promoSuffix}`;
-          return { moveText: candidate, raw };
+          return { moveText: candidate, raw, hasChessTokens };
         }
 
         // Fallback: try joined string directly
-        return { moveText: collapsed.join(""), raw };
+        return { moveText: collapsed.join(""), raw, hasChessTokens };
       }
 
       const STORAGE_PROFILE_KEY = "chessbulb_profile_id";
       const CLIENT_STORE_KEY = "chessbulb_client_store_v1";
+      const VOICE_TELEMETRY_LIMIT = 200;
       const DEFAULT_SETTINGS = {
         board_theme: "classic",
         board_size: "medium",
@@ -2429,6 +2466,7 @@
         dwell_click_ms: 0,
         voice_auto_start: false,
         sound_feedback: true,
+        keep_screen_awake: true,
         auto_advance_ms: 900,
         puzzle_pack: "foundations",
         puzzle_start: 1,
@@ -2504,6 +2542,7 @@
           dwell_click_ms: dwells.has(dwellNum) ? dwellNum : DEFAULT_SETTINGS.dwell_click_ms,
           voice_auto_start: Boolean(raw.voice_auto_start),
           sound_feedback: Boolean(raw.sound_feedback),
+          keep_screen_awake: Boolean(raw.keep_screen_awake),
           auto_advance_ms: advances.has(advNum) ? advNum : DEFAULT_SETTINGS.auto_advance_ms,
           puzzle_pack: pack,
           puzzle_start: pStart,
@@ -2548,6 +2587,27 @@
       }
 
       const ClientStore = {
+        _normalizeVoiceTelemetry(list) {
+          if (!Array.isArray(list)) return [];
+          const validOutcomes = new Set([
+            "command",
+            "matched_correct",
+            "matched_wrong",
+            "unparsed",
+            "ambiguous_or_invalid",
+          ]);
+          return list
+            .filter((e) => e && typeof e === "object")
+            .slice(-VOICE_TELEMETRY_LIMIT)
+            .map((e) => ({
+              timestamp_utc: String(e.timestamp_utc || new Date().toISOString()),
+              puzzle_id: e.puzzle_id !== undefined ? e.puzzle_id : null,
+              expected_move: String(e.expected_move || ""),
+              transcript: String(e.transcript || ""),
+              parsed_move: String(e.parsed_move || ""),
+              outcome: validOutcomes.has(e.outcome) ? e.outcome : "unparsed",
+            }));
+        },
         _normalizeStore(parsed) {
           if (!parsed || !parsed.profiles || typeof parsed.profiles !== "object") {
             return null;
@@ -2565,6 +2625,7 @@
               created_utc: p.created_utc || new Date().toISOString(),
               cycle: Math.max(1, Number(p.cycle || 1)),
               attempts: Array.isArray(p.attempts) ? p.attempts : [],
+              voice_telemetry: this._normalizeVoiceTelemetry(p.voice_telemetry),
               custom_puzzles: customPuzzles,
               settings: normalizeClientSettings(p.settings, DEFAULT_SETTINGS, customPuzzles.length),
             };
@@ -2649,6 +2710,7 @@
                 created_utc: now,
                 cycle: 1,
                 attempts: [],
+                voice_telemetry: [],
                 custom_puzzles: [],
                 settings: { ...DEFAULT_SETTINGS },
               };
@@ -2662,6 +2724,7 @@
               created_utc: now,
               cycle: 1,
               attempts: [],
+              voice_telemetry: [],
               custom_puzzles: [],
               settings: { ...DEFAULT_SETTINGS },
             };
@@ -2740,6 +2803,7 @@
             cycle: profile.cycle,
             settings: profile.settings,
             attempts: profile.attempts,
+            voice_telemetry: Array.isArray(profile.voice_telemetry) ? profile.voice_telemetry : [],
             custom_puzzles: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles : [],
             stats: computeStatsFromProfile(profile),
           };
@@ -2761,6 +2825,7 @@
             created_utc: new Date().toISOString(),
             cycle: 1,
             attempts: [],
+            voice_telemetry: [],
             custom_puzzles: [],
             settings: normalizeClientSettings(presetBase),
           };
@@ -2820,8 +2885,28 @@
             settings: profile.settings,
             attempt,
             attempts: profile.attempts,
+            voice_telemetry: Array.isArray(profile.voice_telemetry) ? profile.voice_telemetry : [],
             custom_puzzles: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles : [],
             stats: computeStatsFromProfile(profile),
+          };
+        },
+        recordVoiceTelemetry(profileId, entry) {
+          const store = this._read();
+          const profile = this._resolve(store, profileId);
+          const [normalizedEntry] = this._normalizeVoiceTelemetry([entry || {}]);
+          if (!Array.isArray(profile.voice_telemetry)) {
+            profile.voice_telemetry = [];
+          }
+          profile.voice_telemetry.push(normalizedEntry);
+          if (profile.voice_telemetry.length > VOICE_TELEMETRY_LIMIT) {
+            profile.voice_telemetry = profile.voice_telemetry.slice(-VOICE_TELEMETRY_LIMIT);
+          }
+          this.save(store);
+          return {
+            ok: true,
+            profile_id: profile.id,
+            entry: normalizedEntry,
+            voice_telemetry: profile.voice_telemetry,
           };
         },
         updateCycle(profileId, cycleVal = null) {
@@ -2836,6 +2921,7 @@
             cycle: profile.cycle,
             settings: profile.settings,
             attempts: profile.attempts,
+            voice_telemetry: Array.isArray(profile.voice_telemetry) ? profile.voice_telemetry : [],
             custom_puzzles: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles : [],
             stats: computeStatsFromProfile(profile),
           };
@@ -2853,7 +2939,7 @@
         activeProfileId: "player-1",
         activeProfileName: "Player 1",
         settings: { ...DEFAULT_SETTINGS },
-        sessions: { cycle: 1, attempts: [], stats: {} },
+        sessions: { cycle: 1, attempts: [], voice_telemetry: [], stats: {} },
         filter: "all",
         filteredIndices: [],
         queuePos: 0,
@@ -2879,6 +2965,8 @@
         audioCtx: null,
         voiceEnabled: false,
         recognition: null,
+        wakeLockSentinel: null,
+        wakeLockError: null,
         rulesOpen: false,
         settingsOpen: false,
         statsOpen: false,
@@ -2940,6 +3028,8 @@
         settingLargeTargets: document.getElementById("setting-large-targets"),
         settingVoiceAutoStart: document.getElementById("setting-voice-auto-start"),
         settingSoundFeedback: document.getElementById("setting-sound-feedback"),
+        settingKeepScreenAwake: document.getElementById("setting-keep-screen-awake"),
+        wakeLockStatus: document.getElementById("wake-lock-status"),
         settingPuzzleStart: document.getElementById("setting-puzzle-start"),
         settingPuzzleEnd: document.getElementById("setting-puzzle-end"),
         puzzleRangeLabel: document.getElementById("puzzle-range-label"),
@@ -3017,6 +3107,7 @@
         if (state.voiceEnabled) {
           toggleVoiceMode(false);
         }
+        releaseWakeLock();
         updatePauseUi();
         updateTimerDisplay(state.elapsedBeforePauseMs);
       }
@@ -3029,10 +3120,102 @@
         state.wasVoiceActiveBeforePause = false;
         updatePauseUi();
         updateTimerDisplay();
+        if (state.settings.keep_screen_awake) {
+          acquireWakeLock();
+        }
         if (shouldRestoreVoice && !state.voiceEnabled) {
           toggleVoiceMode(true);
         }
         focusMoveInputDesktopOnly();
+      }
+
+      function updateWakeLockStatusUi() {
+        if (!el.wakeLockStatus) return;
+        if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") {
+          el.wakeLockStatus.textContent = window.isSecureContext === false
+            ? "unavailable (requires HTTPS)"
+            : "unavailable in this browser";
+          return;
+        }
+        if (!state.settings.keep_screen_awake) {
+          el.wakeLockStatus.textContent = "off";
+          return;
+        }
+        if (state.wakeLockSentinel && !state.wakeLockSentinel.released) {
+          el.wakeLockStatus.textContent = "active";
+          return;
+        }
+        if (state.paused) {
+          el.wakeLockStatus.textContent = "paused";
+          return;
+        }
+        if (state.wakeLockError) {
+          el.wakeLockStatus.textContent = state.wakeLockError;
+          return;
+        }
+        el.wakeLockStatus.textContent = "inactive";
+      }
+
+      async function acquireWakeLock() {
+        if (!state.settings.keep_screen_awake || state.paused || document.hidden) {
+          updateWakeLockStatusUi();
+          return false;
+        }
+        if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") {
+          state.wakeLockError = window.isSecureContext === false
+            ? "unavailable (requires HTTPS)"
+            : "unavailable in this browser";
+          updateWakeLockStatusUi();
+          return false;
+        }
+        if (state.wakeLockSentinel && !state.wakeLockSentinel.released) {
+          state.wakeLockError = null;
+          updateWakeLockStatusUi();
+          return true;
+        }
+        try {
+          const sentinel = await navigator.wakeLock.request("screen");
+          if (!state.settings.keep_screen_awake || state.paused || document.hidden) {
+            if (sentinel && typeof sentinel.release === "function") {
+              try { await sentinel.release(); } catch (_) {}
+            }
+            state.wakeLockSentinel = null;
+            updateWakeLockStatusUi();
+            return false;
+          }
+          state.wakeLockSentinel = sentinel;
+          state.wakeLockError = null;
+          if (sentinel && typeof sentinel.addEventListener === "function") {
+            sentinel.addEventListener("release", () => {
+              if (state.wakeLockSentinel === sentinel) {
+                state.wakeLockSentinel = null;
+              }
+              updateWakeLockStatusUi();
+            });
+          }
+          updateWakeLockStatusUi();
+          return true;
+        } catch (err) {
+          state.wakeLockSentinel = null;
+          if (window.isSecureContext === false || (err && err.name === "SecurityError")) {
+            state.wakeLockError = "unavailable (requires HTTPS)";
+          } else {
+            state.wakeLockError = "waiting for interaction";
+          }
+          updateWakeLockStatusUi();
+          return false;
+        }
+      }
+
+      async function releaseWakeLock() {
+        const sentinel = state.wakeLockSentinel;
+        state.wakeLockSentinel = null;
+        if (sentinel && !sentinel.released && typeof sentinel.release === "function") {
+          try {
+            await sentinel.release();
+          } catch (_) {}
+        }
+        updateWakeLockStatusUi();
       }
 
       function togglePause() {
@@ -3590,8 +3773,8 @@
 
       function executeValidatedMove(move, userLabel) {
         const puzzle = getCurrentPuzzle();
-        if (!puzzle || state.puzzleSolved || state.paused) return;
-        if (state.replyTimer) return; // Wait for opponent auto-reply
+        if (!puzzle || state.puzzleSolved || state.paused) return { executed: false, outcome: "ignored" };
+        if (state.replyTimer) return { executed: false, outcome: "ignored" }; // Wait for opponent auto-reply
 
         const expected = puzzle.solution_steps[state.stepIndex];
         if (!expected) return;
@@ -3644,6 +3827,7 @@
                 nextPuzzle();
               }, advanceDelay);
             }
+            return { executed: true, outcome: "matched_correct", label: playedSan };
           } else {
             const reply = puzzle.solution_steps[state.stepIndex + 1];
             setFeedback("ok", `Good move (${expected.san})! Playing opponent reply...`);
@@ -3666,6 +3850,7 @@
               setFeedback("", `Opponent played ${reply.san}. Find your next move!`);
               focusMoveInputDesktopOnly();
             }, 450);
+            return { executed: true, outcome: "matched_correct", label: expected.san || userLabel || `${move.from}${move.to}` };
           }
         } else {
           playChime("err");
@@ -3693,6 +3878,7 @@
             false,
             elapsedMs
           );
+          return { executed: true, outcome: "matched_wrong", label: userLabel || `${move.from}${move.to}` };
         }
       }
 
@@ -3754,11 +3940,13 @@
       }
 
       function submitTextMove(rawText) {
-        if (!state.boardState || state.puzzleSolved || state.replyTimer || state.paused) return;
+        if (!state.boardState || state.puzzleSolved || state.replyTimer || state.paused) {
+          return { outcome: "ignored" };
+        }
         const parsed = parseUserMoveText(rawText, state.boardState);
         if (parsed.error) {
           setFeedback("err", parsed.error);
-          return;
+          return { outcome: "error", errorKind: parsed.errorKind || "syntax", error: parsed.error };
         }
         if (parsed.ambiguousPromo) {
           state.pendingPromo = {
@@ -3768,9 +3956,13 @@
           };
           el.promoBar.classList.add("visible");
           setFeedback("hint", "Choose promotion piece (Queen / Rook / Bishop / Knight).");
-          return;
+          return { outcome: "ambiguous_promo", label: parsed.label || rawText };
         }
-        executeValidatedMove(parsed.move, parsed.label);
+        const execRes = executeValidatedMove(parsed.move, parsed.label);
+        if (!execRes || !execRes.executed) {
+          return { outcome: "ignored" };
+        }
+        return { outcome: execRes.outcome, label: execRes.label || parsed.label };
       }
 
       function showHint() {
@@ -3877,16 +4069,76 @@
               const spoken = finalText.trim();
               el.transcriptText.textContent = `Heard: "${spoken}"`;
               el.transcriptBadge.textContent = "FINAL";
+
+              const curPuzzle = getCurrentPuzzle();
+              const curStep = curPuzzle && Array.isArray(curPuzzle.solution_steps)
+                ? (curPuzzle.solution_steps[state.stepIndex] || curPuzzle.solution_steps[0])
+                : null;
+              const telemetryPuzzleId = curPuzzle ? curPuzzle.id : null;
+              const telemetryExpectedMove = curStep && curStep.san
+                ? curStep.san
+                : (curPuzzle && Array.isArray(curPuzzle.solution_san) ? curPuzzle.solution_san.join(" ") : "");
+
               const parsed = parseVoiceUtterance(spoken, state.boardState);
+              let telemetryOutcome = "unparsed";
+              let telemetryParsedMove = "";
+              let shouldRecordTelemetry = true;
+
               if (parsed) {
-                if (parsed.command === "hint") showHint();
-                else if (parsed.command === "next") nextPuzzle();
-                else if (parsed.command === "retry") retryPuzzle();
-                else if (parsed.command === "reveal") revealSolution();
-                else if (parsed.command === "pause") pausePuzzle();
-                else if (parsed.command === "resume") resumePuzzle();
-                else if (parsed.command === "voice_off") toggleVoiceMode(false);
-                else if (parsed.moveText) submitTextMove(parsed.moveText);
+                if (parsed.command) {
+                  telemetryOutcome = "command";
+                  telemetryParsedMove = parsed.command;
+                  if (parsed.command === "hint") showHint();
+                  else if (parsed.command === "next") nextPuzzle();
+                  else if (parsed.command === "retry") retryPuzzle();
+                  else if (parsed.command === "reveal") revealSolution();
+                  else if (parsed.command === "pause") pausePuzzle();
+                  else if (parsed.command === "resume") resumePuzzle();
+                  else if (parsed.command === "voice_off") toggleVoiceMode(false);
+                } else if (parsed.moveText) {
+                  const res = submitTextMove(parsed.moveText);
+                  if (res && res.outcome === "ignored") {
+                    shouldRecordTelemetry = false;
+                  } else if (res && res.outcome === "matched_correct") {
+                    telemetryOutcome = "matched_correct";
+                    telemetryParsedMove = res.label || parsed.moveText;
+                  } else if (res && res.outcome === "matched_wrong") {
+                    telemetryOutcome = "matched_wrong";
+                    telemetryParsedMove = res.label || parsed.moveText;
+                  } else if (res && res.outcome === "ambiguous_promo") {
+                    telemetryOutcome = "ambiguous_or_invalid";
+                    telemetryParsedMove = res.label || parsed.moveText;
+                  } else if (res && res.outcome === "error") {
+                    if (res.errorKind === "illegal_or_ambiguous" || parsed.hasChessTokens) {
+                      telemetryOutcome = "ambiguous_or_invalid";
+                      telemetryParsedMove = parsed.moveText;
+                    } else {
+                      telemetryOutcome = "unparsed";
+                      telemetryParsedMove = "";
+                    }
+                  } else {
+                    telemetryOutcome = parsed.hasChessTokens ? "ambiguous_or_invalid" : "unparsed";
+                    telemetryParsedMove = parsed.hasChessTokens ? parsed.moveText : "";
+                  }
+                }
+              }
+
+              if (shouldRecordTelemetry && state.activeProfileId) {
+                try {
+                  const recResult = ClientStore.recordVoiceTelemetry(state.activeProfileId, {
+                    timestamp_utc: new Date().toISOString(),
+                    puzzle_id: telemetryPuzzleId,
+                    expected_move: telemetryExpectedMove,
+                    transcript: spoken,
+                    parsed_move: telemetryParsedMove,
+                    outcome: telemetryOutcome,
+                  });
+                  if (recResult && Array.isArray(recResult.voice_telemetry)) {
+                    state.sessions.voice_telemetry = recResult.voice_telemetry;
+                  }
+                } catch (err) {
+                  console.error("Failed to record voice telemetry:", err);
+                }
               }
             }
           };
@@ -4109,6 +4361,10 @@
         el.settingLargeTargets.checked = Boolean(s.large_targets);
         el.settingVoiceAutoStart.checked = Boolean(s.voice_auto_start);
         el.settingSoundFeedback.checked = Boolean(s.sound_feedback);
+        if (el.settingKeepScreenAwake) {
+          el.settingKeepScreenAwake.checked = Boolean(s.keep_screen_awake);
+        }
+        updateWakeLockStatusUi();
         const maxCount = getPackMaxCount(s.puzzle_pack);
         const mid = Math.ceil(maxCount / 2);
         const pStart = maxCount > 0 ? Math.max(1, Math.min(maxCount, Number(s.puzzle_start) || 1)) : 0;
@@ -4272,6 +4528,11 @@
           } else if (!state.settings.voice_auto_start && state.voiceEnabled) {
             toggleVoiceMode(false);
           }
+          if (state.settings.keep_screen_awake && !state.paused) {
+            acquireWakeLock();
+          } else {
+            releaseWakeLock();
+          }
           setFeedback("ok", `Switched to profile: ${state.activeProfileName}`);
         } catch (err) {
           setFeedback("err", `Failed to switch profile: ${err}`);
@@ -4432,6 +4693,10 @@
 
       function buildBatchReportMarkdown() {
         const d = collectCycleReportData();
+        const voiceTelemetry = Array.isArray(state.sessions.voice_telemetry) ? state.sessions.voice_telemetry : [];
+        const voiceMisrecognitions = voiceTelemetry
+          .filter((v) => v && (v.outcome === "unparsed" || v.outcome === "ambiguous_or_invalid"))
+          .slice(-15);
         const lines = [
           `## ChessBulb Batch Report — ${state.activeProfileName}`,
           `- **Pack:** ${d.packLabel} (Range ${d.startId}–${d.endId})`,
@@ -4453,11 +4718,24 @@
             lines.push(`  - Played: \`${mp.user_move}\` | Expected: \`${mp.expected_move}\``);
           }
         }
+
+        lines.push("", `### Voice Misrecognitions (${voiceMisrecognitions.length})`);
+        if (voiceMisrecognitions.length === 0) {
+          lines.push("- None!");
+        } else {
+          for (const vm of voiceMisrecognitions) {
+            const tr = String(vm.transcript || "").replace(/`/g, "'");
+            const exp = String(vm.expected_move || "?");
+            const pid = vm.puzzle_id !== undefined && vm.puzzle_id !== null ? ` (#${vm.puzzle_id})` : "";
+            lines.push(`- \`"${tr}"\` → expected \`${exp}\` (${vm.outcome}${pid})`);
+          }
+        }
         return lines.join("\n");
       }
 
       function buildRsiExportPayload() {
         const d = collectCycleReportData();
+        const voiceTelemetry = Array.isArray(state.sessions.voice_telemetry) ? state.sessions.voice_telemetry : [];
         return {
           schema: "chessbulb.rsi-export.v1",
           exported_utc: new Date().toISOString(),
@@ -4485,6 +4763,7 @@
           missed_puzzles: d.missedPuzzles,
           cycle_attempts: d.cycleAttempts,
           all_attempts_count: (state.sessions.attempts || []).length,
+          voice_telemetry: voiceTelemetry,
         };
       }
 
@@ -4712,6 +4991,18 @@
         if (enabled) playChime("ok");
       });
 
+      if (el.settingKeepScreenAwake) {
+        el.settingKeepScreenAwake.addEventListener("change", () => {
+          const enabled = el.settingKeepScreenAwake.checked;
+          updateProfileSettings({ keep_screen_awake: enabled });
+          if (enabled && !state.paused) {
+            acquireWakeLock();
+          } else {
+            releaseWakeLock();
+          }
+        });
+      }
+
       document.querySelectorAll("#range-preset-group .choice-pill").forEach((pill) => {
         pill.addEventListener("click", () => {
           const [startStr, endStr] = pill.dataset.range.split("-");
@@ -4810,10 +5101,31 @@
       });
 
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden && state.boardState && !state.puzzleSolved && !state.paused) {
-          pausePuzzle();
+        if (document.hidden) {
+          if (state.boardState && !state.puzzleSolved && !state.paused) {
+            pausePuzzle();
+          } else {
+            releaseWakeLock();
+          }
+        } else if (!state.paused && state.settings.keep_screen_awake) {
+          acquireWakeLock();
         }
       });
+
+      function onUserGestureWakeLock() {
+        if (
+          state.settings.keep_screen_awake &&
+          !state.paused &&
+          !document.hidden &&
+          navigator.wakeLock &&
+          window.isSecureContext !== false &&
+          (!state.wakeLockSentinel || state.wakeLockSentinel.released)
+        ) {
+          acquireWakeLock();
+        }
+      }
+      document.addEventListener("pointerdown", onUserGestureWakeLock, { passive: true });
+      document.addEventListener("keydown", onUserGestureWakeLock);
 
       state.timerInterval = setInterval(() => {
         if (!state.puzzleSolved && !state.paused && state.boardState) {
@@ -4877,6 +5189,11 @@
 
           if (state.settings.voice_auto_start && !state.voiceEnabled) {
             toggleVoiceMode(true);
+          }
+          if (state.settings.keep_screen_awake && !state.paused) {
+            acquireWakeLock();
+          } else {
+            updateWakeLockStatusUi();
           }
         } catch (err) {
           setFeedback("err", `Failed to load trainer data: ${err}`);
