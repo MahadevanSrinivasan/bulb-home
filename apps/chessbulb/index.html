@@ -1744,9 +1744,14 @@
               <span class="queue-pos-readout" id="queue-pos">1 / 128</span>
               <button class="btn" type="button" id="retry-btn" title="Retry current puzzle (r)">Retry</button>
             </div>
-            <button class="btn btn-primary" id="next-cycle-btn" type="button" title="Increment cycle counter and start a fresh Woodpecker pass">
-              Start Next Cycle
-            </button>
+            <div class="nav-arrows">
+              <button class="btn" id="reshuffle-btn" type="button" title="Generate a fresh shuffle order for this cycle">
+                🔀 Reshuffle
+              </button>
+              <button class="btn btn-primary" id="next-cycle-btn" type="button" title="Increment cycle counter and start a fresh Woodpecker pass">
+                Start Next Cycle
+              </button>
+            </div>
           </div>
           <div class="toggle-row">
             <label class="toggle-label">
@@ -1920,6 +1925,16 @@
               <div class="setting-desc">Wait for Next on Openings &amp; Traps and My Game Mistakes (or after a miss/reveal)</div>
             </div>
             <input class="switch-checkbox" type="checkbox" id="setting-wait-for-next" />
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">Puzzle Order</span>
+            <div class="setting-desc">Auto (Smart) keeps Cycle 1 sorted on Foundations/Tactics/Combos and shuffles Cycles 2+, Openings &amp; Mistakes</div>
+            <div class="choice-group" id="setting-shuffle-mode" data-setting-group="shuffle_mode">
+              <button class="choice-pill" type="button" data-value="auto">Auto (Smart)</button>
+              <button class="choice-pill" type="button" data-value="always">Always Shuffle</button>
+              <button class="choice-pill" type="button" data-value="off">Always Sorted</button>
+            </div>
           </div>
 
           <div class="setting-row">
@@ -2528,6 +2543,7 @@
         keep_screen_awake: true,
         wait_for_next_on_study_packs: true,
         auto_advance_ms: 900,
+        shuffle_mode: "auto",
         puzzle_pack: "foundations",
         puzzle_start: 1,
         puzzle_end: 128,
@@ -2579,6 +2595,7 @@
         const sizes = new Set(["compact", "medium", "large"]);
         const dwells = new Set([0, 500, 800]);
         const advances = new Set([0, 500, 900, 1500]);
+        const shuffleModes = new Set(["auto", "always", "off"]);
         const packs = new Set(["foundations", "tactics", "combos", "openings", "custom"]);
         const pack = packs.has(raw.puzzle_pack) ? raw.puzzle_pack : DEFAULT_SETTINGS.puzzle_pack;
         const packMax = pack === "custom"
@@ -2605,6 +2622,7 @@
           keep_screen_awake: Boolean(raw.keep_screen_awake),
           wait_for_next_on_study_packs: Boolean(raw.wait_for_next_on_study_packs),
           auto_advance_ms: advances.has(advNum) ? advNum : DEFAULT_SETTINGS.auto_advance_ms,
+          shuffle_mode: shuffleModes.has(raw.shuffle_mode) ? raw.shuffle_mode : DEFAULT_SETTINGS.shuffle_mode,
           puzzle_pack: pack,
           puzzle_start: pStart,
           puzzle_end: pEnd,
@@ -2639,6 +2657,7 @@
           name: profile.name,
           created_utc: profile.created_utc,
           cycle: stats.cycle,
+          shuffle_seed: Math.max(0, Math.floor(Number(profile.shuffle_seed || 0) || 0)),
           attempts_count: (profile.attempts || []).length,
           solved_count: stats.unique_solved,
           accuracy_pct: stats.accuracy_pct,
@@ -2685,6 +2704,7 @@
               name: String(p.name || id),
               created_utc: p.created_utc || new Date().toISOString(),
               cycle: Math.max(1, Number(p.cycle || 1)),
+              shuffle_seed: Math.max(0, Math.floor(Number(p.shuffle_seed || 0) || 0)),
               attempts: Array.isArray(p.attempts) ? p.attempts : [],
               voice_telemetry: this._normalizeVoiceTelemetry(p.voice_telemetry),
               custom_puzzles: customPuzzles,
@@ -2770,6 +2790,7 @@
                 name: cleanName,
                 created_utc: now,
                 cycle: 1,
+                shuffle_seed: 0,
                 attempts: [],
                 voice_telemetry: [],
                 custom_puzzles: [],
@@ -2784,6 +2805,7 @@
               name: "Player 1",
               created_utc: now,
               cycle: 1,
+              shuffle_seed: 0,
               attempts: [],
               voice_telemetry: [],
               custom_puzzles: [],
@@ -2862,6 +2884,7 @@
             profile_id: profile.id,
             name: profile.name,
             cycle: profile.cycle,
+            shuffle_seed: Math.max(0, Math.floor(Number(profile.shuffle_seed || 0) || 0)),
             settings: profile.settings,
             attempts: profile.attempts,
             voice_telemetry: Array.isArray(profile.voice_telemetry) ? profile.voice_telemetry : [],
@@ -2885,6 +2908,7 @@
             name: cleanName,
             created_utc: new Date().toISOString(),
             cycle: 1,
+            shuffle_seed: 0,
             attempts: [],
             voice_telemetry: [],
             custom_puzzles: [],
@@ -2943,6 +2967,7 @@
             profile_id: profile.id,
             name: profile.name,
             cycle: profile.cycle,
+            shuffle_seed: Math.max(0, Math.floor(Number(profile.shuffle_seed || 0) || 0)),
             settings: profile.settings,
             attempt,
             attempts: profile.attempts,
@@ -2980,6 +3005,25 @@
             profile_id: profile.id,
             name: profile.name,
             cycle: profile.cycle,
+            shuffle_seed: Math.max(0, Math.floor(Number(profile.shuffle_seed || 0) || 0)),
+            settings: profile.settings,
+            attempts: profile.attempts,
+            voice_telemetry: Array.isArray(profile.voice_telemetry) ? profile.voice_telemetry : [],
+            custom_puzzles: Array.isArray(profile.custom_puzzles) ? profile.custom_puzzles : [],
+            stats: computeStatsFromProfile(profile),
+          };
+        },
+        incrementShuffleSeed(profileId) {
+          const store = this._read();
+          const profile = this._resolve(store, profileId);
+          profile.shuffle_seed = Math.max(0, Math.floor(Number(profile.shuffle_seed || 0) || 0)) + 1;
+          this.save(store);
+          return {
+            ok: true,
+            profile_id: profile.id,
+            name: profile.name,
+            cycle: profile.cycle,
+            shuffle_seed: profile.shuffle_seed,
             settings: profile.settings,
             attempts: profile.attempts,
             voice_telemetry: Array.isArray(profile.voice_telemetry) ? profile.voice_telemetry : [],
@@ -3000,7 +3044,7 @@
         activeProfileId: "player-1",
         activeProfileName: "Player 1",
         settings: { ...DEFAULT_SETTINGS },
-        sessions: { cycle: 1, attempts: [], voice_telemetry: [], stats: {} },
+        sessions: { cycle: 1, shuffle_seed: 0, attempts: [], voice_telemetry: [], stats: {} },
         filter: "all",
         filteredIndices: [],
         queuePos: 0,
@@ -3081,6 +3125,7 @@
         statsModal: document.getElementById("stats-modal"),
         statsCloseBtn: document.getElementById("stats-close-btn"),
         statsModalNote: document.getElementById("stats-modal-note"),
+        reshuffleBtn: document.getElementById("reshuffle-btn"),
         rulesModal: document.getElementById("rules-modal"),
         rulesModalBody: document.getElementById("rules-modal-body"),
         rulesCloseBtn: document.getElementById("rules-close-btn"),
@@ -3476,18 +3521,74 @@
         return { startId, endId };
       }
 
+      function hashSeedString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffleArraySeeded(arr, seedStr) {
+        const copy = arr.slice();
+        const rng = mulberry32(hashSeedString(seedStr));
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function shouldShuffleQueue(
+        packId = getActivePackId(),
+        cycle = state.sessions.cycle || 1,
+        shuffleMode = state.settings.shuffle_mode || "auto"
+      ) {
+        if (shuffleMode === "off") return false;
+        if (shuffleMode === "always") return true;
+        if (packId === "openings" || packId === "custom") return true;
+        return Number(cycle || 1) >= 2;
+      }
+
       function rebuildFilterQueue(preservePuzzleId = null) {
         const { solvedSet, missedSet } = getCycleAttemptsMap();
         const { startId, endId } = getPuzzleRange();
-        const allIndices = [];
+        const packId = getActivePackId();
+        const cycle = Number(state.sessions.cycle || 1);
+        const shuffleSeed = Math.max(0, Math.floor(Number(state.sessions.shuffle_seed || 0) || 0));
+        const profileId = state.activeProfileId || "player-1";
+        const rangedIndices = [];
+
+        for (const { globalIdx, packPos } of getActivePackEntries()) {
+          if (packPos < startId || packPos > endId) continue;
+          rangedIndices.push(globalIdx);
+        }
+
+        const allIndices = shouldShuffleQueue(packId, cycle, state.settings.shuffle_mode || "auto")
+          ? shuffleArraySeeded(rangedIndices, `${profileId}:${packId}:${cycle}:${shuffleSeed}`)
+          : rangedIndices;
+
         const remainingIndices = [];
         const missedIndices = [];
-
-        for (const { puzzle, globalIdx, packPos } of getActivePackEntries()) {
-          if (packPos < startId || packPos > endId) continue;
-          allIndices.push(globalIdx);
-          if (!solvedSet.has(puzzle.id)) remainingIndices.push(globalIdx);
-          if (missedSet.has(puzzle.id)) missedIndices.push(globalIdx);
+        for (const idx of allIndices) {
+          const puzzle = state.puzzles[idx];
+          if (!puzzle) continue;
+          if (!solvedSet.has(puzzle.id)) remainingIndices.push(idx);
+          if (missedSet.has(puzzle.id)) missedIndices.push(idx);
         }
 
         document.querySelectorAll('.tab-btn[data-filter="all"]').forEach((t) => {
@@ -4577,6 +4678,7 @@
       async function updateProfileSettings(partial) {
         const prevPack = getActivePackId();
         const prevRange = `${state.settings.puzzle_start}-${state.settings.puzzle_end}`;
+        const prevShuffleMode = state.settings.shuffle_mode;
         const nextPartial = { ...partial };
         if ("puzzle_pack" in nextPartial && nextPartial.puzzle_pack !== prevPack) {
           nextPartial.puzzle_start = 1;
@@ -4588,7 +4690,8 @@
 
         const nextPack = getActivePackId();
         const nextRange = `${state.settings.puzzle_start}-${state.settings.puzzle_end}`;
-        if (prevPack !== nextPack) {
+        const nextShuffleMode = state.settings.shuffle_mode;
+        if (prevPack !== nextPack || prevShuffleMode !== nextShuffleMode) {
           rebuildFilterQueue(null);
           updateDashboard();
           loadPuzzleAtQueuePos(0);
@@ -5219,6 +5322,25 @@
 
       el.copyReportBtn.addEventListener("click", () => { copyBatchReport(); });
       el.downloadJsonBtn.addEventListener("click", () => { downloadRsiJson(); });
+
+      if (el.reshuffleBtn) {
+        el.reshuffleBtn.addEventListener("click", () => {
+          try {
+            state.sessions = ClientStore.incrementShuffleSeed(state.activeProfileId);
+            rebuildFilterQueue();
+            updateDashboard();
+            loadPuzzleAtQueuePos(0);
+            const shuffledNow = shouldShuffleQueue();
+            const msg = shuffledNow
+              ? `Reshuffled puzzle queue (seed #${state.sessions.shuffle_seed})!`
+              : `Seed updated (#${state.sessions.shuffle_seed}). Switch Puzzle Order to Always Shuffle in Settings to shuffle this pass.`;
+            if (el.statsModalNote) el.statsModalNote.textContent = msg;
+            setFeedback("ok", shuffledNow ? "Queue reshuffled!" : "Shuffle seed updated.");
+          } catch (err) {
+            setFeedback("err", `Failed to reshuffle queue: ${err}`);
+          }
+        });
+      }
 
       document.getElementById("next-cycle-btn").addEventListener("click", async () => {
         try {

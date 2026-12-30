@@ -176,6 +176,7 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
           id: 'player-1',
           name: 'Player 1',
           cycle: 2,
+          shuffle_seed: 2,
           attempts: [{ puzzle_id: 1, correct: true, elapsed_ms: 1200 }],
           voice_telemetry: [
             {
@@ -192,6 +193,7 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
             puzzle_start: 1,
             puzzle_end: 1,
             keep_screen_awake: true,
+            shuffle_mode: 'always',
           },
           custom_puzzles: [
             {
@@ -233,6 +235,8 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].voice_telemetry[0].outcome, 'matched_wrong');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].settings.puzzle_pack, 'custom');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].settings.keep_screen_awake, true);
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].settings.shuffle_mode, 'always');
+  assert.equal(chessGet.progress.chessbulb.profiles['player-1'].shuffle_seed, 2);
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].id, 'custom-1');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].pack, 'custom');
   assert.equal(chessGet.progress.chessbulb.profiles['player-1'].custom_puzzles[0].alt_solutions[0].san, 'Qe3');
@@ -260,6 +264,9 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   assert.ok(chessHtml.includes('acquireWakeLock'));
   assert.ok(chessHtml.includes('setting-keep-screen-awake'));
   assert.ok(chessHtml.includes('setting-wait-for-next'));
+  assert.ok(chessHtml.includes('id="setting-shuffle-mode"'));
+  assert.ok(chessHtml.includes('id="reshuffle-btn"'));
+  assert.ok(chessHtml.includes('shuffleArraySeeded'));
   assert.ok(chessHtml.includes('wait_for_next_on_study_packs'));
   assert.ok(chessHtml.includes('id="explain-box"'));
   assert.ok(chessHtml.includes('completePuzzle'));
