@@ -218,6 +218,24 @@
       background: #15803d;
     }
 
+    @keyframes nextPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55), 0 0 12px rgba(34, 197, 94, 0.35);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(34, 197, 94, 0), 0 0 18px rgba(74, 222, 128, 0.55);
+        transform: scale(1.03);
+      }
+    }
+
+    .btn-primary.waiting-next {
+      background: #15803d;
+      border-color: #4ade80;
+      color: #ffffff;
+      animation: nextPulse 1.5s ease-in-out infinite;
+    }
+
     .btn-copied {
       border-color: rgba(34, 197, 94, 0.7);
       background: rgba(34, 197, 94, 0.18);
@@ -670,6 +688,37 @@
       font-size: 12px;
       min-height: 28px;
       border-radius: 7px;
+    }
+
+    .explain-banner {
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.42;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .explain-banner[hidden] {
+      display: none;
+    }
+
+    .explain-banner.solve {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #d1fae5;
+    }
+
+    .explain-banner.reveal {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.48);
+      color: #fef3c7;
+    }
+
+    .explain-banner strong {
+      font-weight: 700;
     }
 
     .transcript-pill {
@@ -1607,6 +1656,8 @@
             <span class="feedback-actions" id="feedback-actions"></span>
           </div>
 
+          <div class="explain-banner" id="explain-box" aria-live="polite" hidden></div>
+
           <div class="transcript-pill" id="transcript-pill" hidden>
             <span class="transcript-text" id="transcript-text">Say e.g. "rook a1 to a6", "bishop f6", "hint", "next"</span>
             <span class="transcript-badge" id="transcript-badge">LIVE</span>
@@ -1861,6 +1912,14 @@
               <button class="choice-pill" type="button" data-value="900">Normal (900ms)</button>
               <button class="choice-pill" type="button" data-value="1500">Slow (1500ms)</button>
             </div>
+          </div>
+
+          <div class="setting-row setting-row-inline">
+            <div>
+              <div class="setting-label">Pause to read explanation on Openings &amp; Mistakes</div>
+              <div class="setting-desc">Wait for Next on Openings &amp; Traps and My Game Mistakes (or after a miss/reveal)</div>
+            </div>
+            <input class="switch-checkbox" type="checkbox" id="setting-wait-for-next" />
           </div>
 
           <div class="setting-row">
@@ -2467,6 +2526,7 @@
         voice_auto_start: false,
         sound_feedback: true,
         keep_screen_awake: true,
+        wait_for_next_on_study_packs: true,
         auto_advance_ms: 900,
         puzzle_pack: "foundations",
         puzzle_start: 1,
@@ -2543,6 +2603,7 @@
           voice_auto_start: Boolean(raw.voice_auto_start),
           sound_feedback: Boolean(raw.sound_feedback),
           keep_screen_awake: Boolean(raw.keep_screen_awake),
+          wait_for_next_on_study_packs: Boolean(raw.wait_for_next_on_study_packs),
           auto_advance_ms: advances.has(advNum) ? advNum : DEFAULT_SETTINGS.auto_advance_ms,
           puzzle_pack: pack,
           puzzle_start: pStart,
@@ -2956,6 +3017,8 @@
         wasVoiceActiveBeforePause: false,
         puzzleSolved: false,
         puzzleFailedThisRun: false,
+        puzzleRevealedThisRun: false,
+        waitingForNext: false,
         pendingPromo: null,
         autoAdvanceTimer: null,
         replyTimer: null,
@@ -2986,6 +3049,8 @@
         feedbackBox: document.getElementById("feedback-box"),
         feedbackMsg: document.getElementById("feedback-msg"),
         feedbackActions: document.getElementById("feedback-actions"),
+        explainBox: document.getElementById("explain-box"),
+        nextBtn: document.getElementById("next-btn"),
         voiceBtn: document.getElementById("voice-btn"),
         transcriptPill: document.getElementById("transcript-pill"),
         transcriptText: document.getElementById("transcript-text"),
@@ -3029,6 +3094,7 @@
         settingVoiceAutoStart: document.getElementById("setting-voice-auto-start"),
         settingSoundFeedback: document.getElementById("setting-sound-feedback"),
         settingKeepScreenAwake: document.getElementById("setting-keep-screen-awake"),
+        settingWaitForNext: document.getElementById("setting-wait-for-next"),
         wakeLockStatus: document.getElementById("wake-lock-status"),
         settingPuzzleStart: document.getElementById("setting-puzzle-start"),
         settingPuzzleEnd: document.getElementById("setting-puzzle-end"),
@@ -3325,6 +3391,7 @@
               side_to_move: sideToMove,
               solution_san: Array.isArray(p.solution_san) ? p.solution_san : p.solution_steps.map((s) => s.san),
               hint: p.hint || "Find the best move",
+              explanation: typeof p.explanation === "string" ? p.explanation.trim() : "",
               themes: Array.isArray(p.themes) ? p.themes : [],
               alt_solutions: Array.isArray(p.alt_solutions) ? p.alt_solutions : undefined,
             };
@@ -3518,6 +3585,58 @@
         }
       }
 
+      function formatThemeLabel(theme) {
+        return String(theme || "")
+          .replace(/([a-z])([A-Z])/g, "$1 $2")
+          .replace(/([a-zA-Z])(\d+)/g, "$1 $2")
+          .toLowerCase();
+      }
+
+      function getMotifSummary(puzzle) {
+        const themes = Array.isArray(puzzle && puzzle.themes) ? puzzle.themes : [];
+        const skip = new Set(["oneMove", "short", "long", "veryLong", "middlegame", "endgame", "opening", "gameMistake"]);
+        const specific = themes.filter((t) => !skip.has(t));
+        const chosen = (specific.length > 0 ? specific : themes).slice(0, 3).map(formatThemeLabel);
+        return chosen.join(", ");
+      }
+
+      function getPuzzleExplanationText(puzzle, includeMotifs = false) {
+        if (!puzzle) return "";
+        const base = String(puzzle.explanation || puzzle.hint || "").trim();
+        const isTactical = puzzle.pack !== "custom" && puzzle.pack !== "openings";
+        const motifs = includeMotifs && isTactical ? getMotifSummary(puzzle) : "";
+        if (base && motifs) return `${base} · Motifs: ${motifs}`;
+        if (base) return base;
+        if (motifs) return `Motifs: ${motifs}`;
+        return "";
+      }
+
+      function showExplainBox(mode, puzzle, includeMotifs = false) {
+        if (!el.explainBox) return;
+        const text = getPuzzleExplanationText(puzzle, includeMotifs);
+        if (!text) {
+          hideExplainBox();
+          return;
+        }
+        el.explainBox.className = `explain-banner ${mode === "reveal" ? "reveal" : "solve"}`;
+        el.explainBox.innerHTML = `<strong>Why:</strong> ${escapeHtml(text)}`;
+        el.explainBox.hidden = false;
+      }
+
+      function hideExplainBox() {
+        if (!el.explainBox) return;
+        el.explainBox.hidden = true;
+        el.explainBox.className = "explain-banner";
+        el.explainBox.innerHTML = "";
+      }
+
+      function setNextButtonWaiting(waiting) {
+        state.waitingForNext = Boolean(waiting);
+        if (!el.nextBtn) return;
+        el.nextBtn.classList.toggle("waiting-next", state.waitingForNext);
+        el.nextBtn.textContent = state.waitingForNext ? "Next →" : "Next";
+      }
+
       function clearTimers() {
         clearDwell();
         if (state.autoAdvanceTimer) {
@@ -3698,8 +3817,11 @@
         state.arrows = [];
         state.puzzleSolved = false;
         state.puzzleFailedThisRun = false;
+        state.puzzleRevealedThisRun = false;
         state.elapsedBeforePauseMs = 0;
         state.puzzleStartMs = Date.now();
+        hideExplainBox();
+        setNextButtonWaiting(false);
 
         const packShort = getPackShortName(puzzle.pack || getActivePackId());
         el.queuePos.textContent = `${state.queuePos + 1} / ${state.filteredIndices.length}`;
@@ -3771,6 +3893,35 @@
         return { squaresMatch, promoMatches };
       }
 
+      function completePuzzle(puzzle, playedSan, elapsedMs) {
+        state.elapsedBeforePauseMs = elapsedMs;
+        state.puzzleSolved = true;
+        updatePauseUi();
+        updateTimerDisplay(elapsedMs);
+        setFeedback(
+          "ok",
+          `Correct! ${playedSan} (${(elapsedMs / 1000).toFixed(1)}s)`
+        );
+        postAttempt(puzzle, playedSan, puzzle.solution_san.join(" "), true, elapsedMs);
+
+        const missedOrRevealed = Boolean(state.puzzleFailedThisRun || state.puzzleRevealedThisRun);
+        showExplainBox(state.puzzleRevealedThisRun ? "reveal" : "solve", puzzle, missedOrRevealed);
+
+        const isStudyPack = puzzle.pack === "custom" || puzzle.pack === "openings";
+        const waitSetting = Boolean(state.settings.wait_for_next_on_study_packs);
+        const shouldWaitForNext = (waitSetting && isStudyPack) || missedOrRevealed;
+        const advanceDelay = Number(state.settings.auto_advance_ms) || 0;
+
+        if (shouldWaitForNext || advanceDelay <= 0) {
+          setNextButtonWaiting(true);
+        } else {
+          setNextButtonWaiting(false);
+          state.autoAdvanceTimer = setTimeout(() => {
+            nextPuzzle();
+          }, advanceDelay);
+        }
+      }
+
       function executeValidatedMove(move, userLabel) {
         const puzzle = getCurrentPuzzle();
         if (!puzzle || state.puzzleSolved || state.paused) return { executed: false, outcome: "ignored" };
@@ -3810,23 +3961,8 @@
 
           if (state.stepIndex + 1 >= puzzle.solution_steps.length || matchedStep !== expected) {
             const elapsedMs = getElapsedMs();
-            state.elapsedBeforePauseMs = elapsedMs;
-            state.puzzleSolved = true;
-            updatePauseUi();
-            updateTimerDisplay(elapsedMs);
             const playedSan = matchedStep.san || userLabel || `${move.from}${move.to}`;
-            setFeedback(
-              "ok",
-              `Correct! ${playedSan} (${(elapsedMs / 1000).toFixed(1)}s)`
-            );
-            postAttempt(puzzle, playedSan, puzzle.solution_san.join(" "), true, elapsedMs);
-
-            const advanceDelay = Number(state.settings.auto_advance_ms) || 0;
-            if (advanceDelay > 0) {
-              state.autoAdvanceTimer = setTimeout(() => {
-                nextPuzzle();
-              }, advanceDelay);
-            }
+            completePuzzle(puzzle, playedSan, elapsedMs);
             return { executed: true, outcome: "matched_correct", label: playedSan };
           } else {
             const reply = puzzle.solution_steps[state.stepIndex + 1];
@@ -3978,6 +4114,7 @@
       function revealSolution() {
         const puzzle = getCurrentPuzzle();
         if (!puzzle || state.paused) return;
+        state.puzzleRevealedThisRun = true;
         const expected = puzzle.solution_steps[state.stepIndex] || puzzle.solution_steps[0];
         const alts = state.stepIndex === 0 && Array.isArray(puzzle.alt_solutions) ? puzzle.alt_solutions : [];
         const arrows = [{ from: expected.from, to: expected.to, color: "green" }];
@@ -3997,6 +4134,8 @@
           "hint",
           `Solution line: ${puzzle.solution_san.join(" ")} (next: ${expected.san}, ${expected.from}→${expected.to})${altNote}`
         );
+        showExplainBox("reveal", puzzle, true);
+        setNextButtonWaiting(true);
       }
 
       function retryPuzzle() {
@@ -4363,6 +4502,9 @@
         el.settingSoundFeedback.checked = Boolean(s.sound_feedback);
         if (el.settingKeepScreenAwake) {
           el.settingKeepScreenAwake.checked = Boolean(s.keep_screen_awake);
+        }
+        if (el.settingWaitForNext) {
+          el.settingWaitForNext.checked = Boolean(s.wait_for_next_on_study_packs);
         }
         updateWakeLockStatusUi();
         const maxCount = getPackMaxCount(s.puzzle_pack);
@@ -4927,6 +5069,19 @@
         if (state.rulesOpen || state.settingsOpen || state.statsOpen) return;
 
         const inputEmpty = el.moveInput.value === "";
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const activeId = document.activeElement ? document.activeElement.id : "";
+        const canAdvanceWithConfirm = (state.puzzleSolved || state.waitingForNext)
+          && !state.paused
+          && inputEmpty
+          && !e.shiftKey
+          && (e.key === "Enter" || e.key === " ")
+          && (activeTag !== "BUTTON" || activeId === "next-btn");
+        if (canAdvanceWithConfirm) {
+          e.preventDefault();
+          nextPuzzle();
+          return;
+        }
         const isLowerShortcut = !e.shiftKey && ["h", "n", "r", "v", "p"].includes(e.key);
         if (inputEmpty && isLowerShortcut) {
           e.preventDefault();
@@ -5000,6 +5155,12 @@
           } else {
             releaseWakeLock();
           }
+        });
+      }
+
+      if (el.settingWaitForNext) {
+        el.settingWaitForNext.addEventListener("change", () => {
+          updateProfileSettings({ wait_for_next_on_study_packs: el.settingWaitForNext.checked });
         });
       }
 

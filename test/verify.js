@@ -259,6 +259,10 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   assert.ok(chessHtml.includes('recordVoiceTelemetry'));
   assert.ok(chessHtml.includes('acquireWakeLock'));
   assert.ok(chessHtml.includes('setting-keep-screen-awake'));
+  assert.ok(chessHtml.includes('setting-wait-for-next'));
+  assert.ok(chessHtml.includes('wait_for_next_on_study_packs'));
+  assert.ok(chessHtml.includes('id="explain-box"'));
+  assert.ok(chessHtml.includes('completePuzzle'));
   assert.ok(chessHtml.includes('Voice Misrecognitions'));
 
   const chessPuzzlesRes = await fetch(`${baseUrl}/apps/chessbulb/puzzles.json`);
