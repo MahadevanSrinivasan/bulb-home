@@ -275,7 +275,7 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   const chessPuzzlesRes = await fetch(`${baseUrl}/apps/chessbulb/puzzles.json`);
   assert.equal(chessPuzzlesRes.status, 200);
   const chessPuzzles = await chessPuzzlesRes.json();
-  assert.equal(chessPuzzles.puzzles.length, 406);
+  assert.equal(chessPuzzles.puzzles.length, 424);
 
   const chessChecklistRes = await fetch(`${baseUrl}/apps/chessbulb/checklist.md`);
   assert.equal(chessChecklistRes.status, 200);

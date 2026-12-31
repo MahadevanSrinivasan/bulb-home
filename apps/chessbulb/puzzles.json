@@ -28,9 +28,9 @@
       "id": "openings",
       "name": "Openings & Traps \u00b7 Starter Kit",
       "label": "Openings & Traps \u00b7 Starter Kit",
-      "short_label": "Openings & Traps (22)",
+      "short_label": "Openings & Traps (40)",
       "rating_range": "All levels",
-      "count": 22
+      "count": 40
     }
   ],
   "puzzles": [
@@ -20025,6 +20025,815 @@
         }
       ],
       "hint": "Classic queen-sacrifice checkmate \u2014 start with Bxf7+!"
+    },
+    {
+      "id": 407,
+      "pack": "openings",
+      "pack_index": 23,
+      "lichess_id": "open-23",
+      "rating": 620,
+      "themes": [
+        "opening",
+        "philidorDefense",
+        "oneMove"
+      ],
+      "name": "Philidor Defense \u00b7 Move 3",
+      "fen": "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+      "last_move": {
+        "from": "d7",
+        "to": "d6"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "d4"
+      ],
+      "solution_steps": [
+        {
+          "san": "d4",
+          "from": "d2",
+          "to": "d4",
+          "side": "w",
+          "uci": "d2d4"
+        }
+      ],
+      "hint": "Black played passively \u2014 seize space or aim at f7!",
+      "explanation": "With 2...d6 Black blocks the f8-bishop and concedes space. Playing 3. d4 immediately claims a strong two-pawn center and opens your c1-bishop toward smooth development and O-O (3. Bc4 is also solid).",
+      "alt_solutions": [
+        {
+          "san": "Bc4",
+          "from": "f1",
+          "to": "c4",
+          "side": "w",
+          "uci": "f1c4"
+        }
+      ]
+    },
+    {
+      "id": 408,
+      "pack": "openings",
+      "pack_index": 24,
+      "lichess_id": "open-24",
+      "rating": 640,
+      "themes": [
+        "opening",
+        "philidorDefense",
+        "oneMove"
+      ],
+      "name": "Philidor Defense \u00b7 Move 4",
+      "fen": "rnbqkbnr/ppp2ppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4",
+      "last_move": {
+        "from": "e5",
+        "to": "d4"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "Nxd4"
+      ],
+      "solution_steps": [
+        {
+          "san": "Nxd4",
+          "from": "f3",
+          "to": "d4",
+          "side": "w",
+          "uci": "f3d4"
+        }
+      ],
+      "hint": "Recapture in the center while developing a piece!",
+      "explanation": "4. Nxd4 centralizes your knight without exposing your queen, clearing the way for Nc3, Bc4/Be2, and safe kingside castling (4. Qxd4 is also playable, though Nc6 hits the queen).",
+      "alt_solutions": [
+        {
+          "san": "Qxd4",
+          "from": "d1",
+          "to": "d4",
+          "side": "w",
+          "uci": "d1d4"
+        }
+      ]
+    },
+    {
+      "id": 409,
+      "pack": "openings",
+      "pack_index": 25,
+      "lichess_id": "open-25",
+      "rating": 630,
+      "themes": [
+        "opening",
+        "petrovDefense",
+        "oneMove"
+      ],
+      "name": "Petrov Defense \u00b7 Move 3",
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "last_move": {
+        "from": "g8",
+        "to": "f6"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "Nc3"
+      ],
+      "solution_steps": [
+        {
+          "san": "Nc3",
+          "from": "b1",
+          "to": "c3",
+          "side": "w",
+          "uci": "b1c3"
+        }
+      ],
+      "hint": "Answer the attack on e4 by developing (or capturing on e5)!",
+      "explanation": "Black counter-attacks e4 with 2...Nf6. Developing 3. Nc3 cleanly guards e4 and keeps you on track for Bc4/Bb5 and O-O (3. Nxe5 and 3. d3 are also principled responses).",
+      "alt_solutions": [
+        {
+          "san": "Nxe5",
+          "from": "f3",
+          "to": "e5",
+          "side": "w",
+          "uci": "f3e5"
+        },
+        {
+          "san": "d3",
+          "from": "d2",
+          "to": "d3",
+          "side": "w",
+          "uci": "d2d3"
+        }
+      ]
+    },
+    {
+      "id": 410,
+      "pack": "openings",
+      "pack_index": 26,
+      "lichess_id": "open-26",
+      "rating": 650,
+      "themes": [
+        "opening",
+        "petrovDefense",
+        "oneMove"
+      ],
+      "name": "Petrov Defense \u00b7 Move 4",
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+      "last_move": {
+        "from": "b8",
+        "to": "c6"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "Bc4"
+      ],
+      "solution_steps": [
+        {
+          "san": "Bc4",
+          "from": "f1",
+          "to": "c4",
+          "side": "w",
+          "uci": "f1c4"
+        }
+      ],
+      "hint": "Clear your kingside back rank so you can castle next move!",
+      "explanation": "Developing 4. Bc4 (or 4. Bb5 / 4. d4) clears the kingside squares between king and rook so you are ready to castle safely on move 5.",
+      "alt_solutions": [
+        {
+          "san": "Bb5",
+          "from": "f1",
+          "to": "b5",
+          "side": "w",
+          "uci": "f1b5"
+        },
+        {
+          "san": "d4",
+          "from": "d2",
+          "to": "d4",
+          "side": "w",
+          "uci": "d2d4"
+        }
+      ]
+    },
+    {
+      "id": 411,
+      "pack": "openings",
+      "pack_index": 27,
+      "lichess_id": "open-27",
+      "rating": 620,
+      "themes": [
+        "opening",
+        "sicilianDefense",
+        "oneMove"
+      ],
+      "name": "Sicilian Defense \u00b7 Move 2",
+      "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2",
+      "last_move": {
+        "from": "c7",
+        "to": "c5"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "Nf3"
+      ],
+      "solution_steps": [
+        {
+          "san": "Nf3",
+          "from": "g1",
+          "to": "f3",
+          "side": "w",
+          "uci": "g1f3"
+        }
+      ],
+      "hint": "Develop a knight to prepare d4 and kingside castling!",
+      "explanation": "2. Nf3 fights for d4 and e5 while getting your kingside knight out early, paving the way for d4, Be2/Bc4, and O-O (2. Nc3 is also a sound Closed Sicilian setup).",
+      "alt_solutions": [
+        {
+          "san": "Nc3",
+          "from": "b1",
+          "to": "c3",
+          "side": "w",
+          "uci": "b1c3"
+        }
+      ]
+    },
+    {
+      "id": 412,
+      "pack": "openings",
+      "pack_index": 28,
+      "lichess_id": "open-28",
+      "rating": 650,
+      "themes": [
+        "opening",
+        "sicilianDefense",
+        "oneMove"
+      ],
+      "name": "Sicilian Defense \u00b7 Move 3",
+      "fen": "rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+      "last_move": {
+        "from": "d7",
+        "to": "d6"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "d4"
+      ],
+      "solution_steps": [
+        {
+          "san": "d4",
+          "from": "d2",
+          "to": "d4",
+          "side": "w",
+          "uci": "d2d4"
+        }
+      ],
+      "hint": "Challenge Black's c5 pawn in the center or develop actively!",
+      "explanation": "3. d4 opens the center while you lead in kingside development, freeing both bishops toward rapid Nc3, Bc4/Be2, and O-O (3. Bc4 and 3. Nc3 are also solid).",
+      "alt_solutions": [
+        {
+          "san": "Bc4",
+          "from": "f1",
+          "to": "c4",
+          "side": "w",
+          "uci": "f1c4"
+        },
+        {
+          "san": "Nc3",
+          "from": "b1",
+          "to": "c3",
+          "side": "w",
+          "uci": "b1c3"
+        }
+      ]
+    },
+    {
+      "id": 413,
+      "pack": "openings",
+      "pack_index": 29,
+      "lichess_id": "open-29",
+      "rating": 660,
+      "themes": [
+        "opening",
+        "sicilianDefense",
+        "oneMove"
+      ],
+      "name": "Sicilian Defense \u00b7 Move 4",
+      "fen": "rnbqkbnr/pp2pppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4",
+      "last_move": {
+        "from": "c5",
+        "to": "d4"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "Nxd4"
+      ],
+      "solution_steps": [
+        {
+          "san": "Nxd4",
+          "from": "f3",
+          "to": "d4",
+          "side": "w",
+          "uci": "f3d4"
+        }
+      ],
+      "hint": "Recapture on d4 without exposing your queen to Nc6!",
+      "explanation": "4. Nxd4 puts a knight on a strong central outpost while keeping your queen safely at home, letting you follow with Nc3, Be2/Bc4, and O-O without losing tempos."
+    },
+    {
+      "id": 414,
+      "pack": "openings",
+      "pack_index": 30,
+      "lichess_id": "open-30",
+      "rating": 610,
+      "themes": [
+        "opening",
+        "frenchDefense",
+        "oneMove"
+      ],
+      "name": "French Defense \u00b7 Move 2",
+      "fen": "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "last_move": {
+        "from": "e7",
+        "to": "e6"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "d4"
+      ],
+      "solution_steps": [
+        {
+          "san": "d4",
+          "from": "d2",
+          "to": "d4",
+          "side": "w",
+          "uci": "d2d4"
+        }
+      ],
+      "hint": "Build a full two-pawn center while Black hasn't stopped it!",
+      "explanation": "Because 1...e6 does not contest d4, 2. d4 grabs the ideal e4+d4 pawn center and opens lines for both bishops so you can develop smoothly and castle."
+    },
+    {
+      "id": 415,
+      "pack": "openings",
+      "pack_index": 31,
+      "lichess_id": "open-31",
+      "rating": 640,
+      "themes": [
+        "opening",
+        "frenchDefense",
+        "oneMove"
+      ],
+      "name": "French Defense \u00b7 Move 3",
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq d6 0 3",
+      "last_move": {
+        "from": "d7",
+        "to": "d5"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "exd5"
+      ],
+      "solution_steps": [
+        {
+          "san": "exd5",
+          "from": "e4",
+          "to": "d5",
+          "side": "w",
+          "uci": "e4d5"
+        }
+      ],
+      "hint": "Resolve the e4-d5 tension cleanly, defend, or gain space!",
+      "explanation": "3. exd5 creates a clean, open structure with zero tactical traps and easy squares for Nf3, Bd3, and O-O (3. Nc3 and 3. e5 are also main-line choices).",
+      "alt_solutions": [
+        {
+          "san": "Nc3",
+          "from": "b1",
+          "to": "c3",
+          "side": "w",
+          "uci": "b1c3"
+        },
+        {
+          "san": "e5",
+          "from": "e4",
+          "to": "e5",
+          "side": "w",
+          "uci": "e4e5"
+        }
+      ]
+    },
+    {
+      "id": 416,
+      "pack": "openings",
+      "pack_index": 32,
+      "lichess_id": "open-32",
+      "rating": 640,
+      "themes": [
+        "opening",
+        "caroKannDefense",
+        "oneMove"
+      ],
+      "name": "Caro-Kann Defense \u00b7 Move 3",
+      "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq d6 0 3",
+      "last_move": {
+        "from": "d7",
+        "to": "d5"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "exd5"
+      ],
+      "solution_steps": [
+        {
+          "san": "exd5",
+          "from": "e4",
+          "to": "d5",
+          "side": "w",
+          "uci": "e4d5"
+        }
+      ],
+      "hint": "Handle the attack on e4 \u2014 simplify, defend, or push past!",
+      "explanation": "3. exd5 simplifies the center cleanly so you can develop Nf3, Bd3, c3, and castle kingside without early complications (3. Nc3 and 3. e5 are also top main lines).",
+      "alt_solutions": [
+        {
+          "san": "Nc3",
+          "from": "b1",
+          "to": "c3",
+          "side": "w",
+          "uci": "b1c3"
+        },
+        {
+          "san": "e5",
+          "from": "e4",
+          "to": "e5",
+          "side": "w",
+          "uci": "e4e5"
+        }
+      ]
+    },
+    {
+      "id": 417,
+      "pack": "openings",
+      "pack_index": 33,
+      "lichess_id": "open-33",
+      "rating": 630,
+      "themes": [
+        "opening",
+        "scandinavianDefense",
+        "oneMove"
+      ],
+      "name": "Scandinavian Defense \u00b7 Move 3",
+      "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+      "last_move": {
+        "from": "d8",
+        "to": "d5"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "Nc3"
+      ],
+      "solution_steps": [
+        {
+          "san": "Nc3",
+          "from": "b1",
+          "to": "c3",
+          "side": "w",
+          "uci": "b1c3"
+        }
+      ],
+      "hint": "Develop a minor piece while chasing Black's queen!",
+      "explanation": "3. Nc3 develops toward the center with a free tempo against Black's exposed queen, putting you ahead in development on the way to d4, Nf3, Bc4/Be2, and O-O."
+    },
+    {
+      "id": 418,
+      "pack": "openings",
+      "pack_index": 34,
+      "lichess_id": "open-34",
+      "rating": 650,
+      "themes": [
+        "opening",
+        "ruyLopez",
+        "oneMove"
+      ],
+      "name": "Ruy Lopez \u00b7 Move 3",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "last_move": {
+        "from": "f1",
+        "to": "b5"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "a6"
+      ],
+      "solution_steps": [
+        {
+          "san": "a6",
+          "from": "a7",
+          "to": "a6",
+          "side": "b",
+          "uci": "a7a6"
+        }
+      ],
+      "hint": "Question the b5 bishop right away (or develop your kingside)!",
+      "explanation": "3...a6 immediately challenges the b5 bishop so it cannot stay pinned to Nc6, preparing Nf6, Be7, and safe O-O (3...Nf6 and 3...Bc5 are also classical replies).",
+      "alt_solutions": [
+        {
+          "san": "Nf6",
+          "from": "g8",
+          "to": "f6",
+          "side": "b",
+          "uci": "g8f6"
+        },
+        {
+          "san": "Bc5",
+          "from": "f8",
+          "to": "c5",
+          "side": "b",
+          "uci": "f8c5"
+        }
+      ]
+    },
+    {
+      "id": 419,
+      "pack": "openings",
+      "pack_index": 35,
+      "lichess_id": "open-35",
+      "rating": 670,
+      "themes": [
+        "opening",
+        "ruyLopez",
+        "oneMove"
+      ],
+      "name": "Ruy Lopez \u00b7 Move 4",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 4",
+      "last_move": {
+        "from": "b5",
+        "to": "a4"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "Nf6"
+      ],
+      "solution_steps": [
+        {
+          "san": "Nf6",
+          "from": "g8",
+          "to": "f6",
+          "side": "b",
+          "uci": "g8f6"
+        }
+      ],
+      "hint": "Develop toward kingside castling and pressure White's e4 pawn!",
+      "explanation": "4...Nf6 develops a piece toward the center, attacks e4, and clears the kingside so Be7 and O-O follow smoothly (4...Bc5 and 4...Be7 are also solid).",
+      "alt_solutions": [
+        {
+          "san": "Bc5",
+          "from": "f8",
+          "to": "c5",
+          "side": "b",
+          "uci": "f8c5"
+        },
+        {
+          "san": "Be7",
+          "from": "f8",
+          "to": "e7",
+          "side": "b",
+          "uci": "f8e7"
+        }
+      ]
+    },
+    {
+      "id": 420,
+      "pack": "openings",
+      "pack_index": 36,
+      "lichess_id": "open-36",
+      "rating": 690,
+      "themes": [
+        "opening",
+        "ruyLopez",
+        "castling",
+        "oneMove"
+      ],
+      "name": "Ruy Lopez \u00b7 Move 5",
+      "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5",
+      "last_move": {
+        "from": "e1",
+        "to": "g1"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "Be7"
+      ],
+      "solution_steps": [
+        {
+          "san": "Be7",
+          "from": "f8",
+          "to": "e7",
+          "side": "b",
+          "uci": "f8e7"
+        }
+      ],
+      "hint": "Finish clearing your kingside back rank so you can castle next!",
+      "explanation": "After 5. O-O White prepares Re1 against e5, so 5...Be7 unpins the e-file and clears your back rank for immediate O-O next move (5...Bc5 and 5...Nxe4 are also main lines).",
+      "alt_solutions": [
+        {
+          "san": "Bc5",
+          "from": "f8",
+          "to": "c5",
+          "side": "b",
+          "uci": "f8c5"
+        },
+        {
+          "san": "Nxe4",
+          "from": "f6",
+          "to": "e4",
+          "side": "b",
+          "uci": "f6e4"
+        }
+      ]
+    },
+    {
+      "id": 421,
+      "pack": "openings",
+      "pack_index": 37,
+      "lichess_id": "open-37",
+      "rating": 640,
+      "themes": [
+        "opening",
+        "scotchGame",
+        "oneMove"
+      ],
+      "name": "Scotch Game \u00b7 Move 3",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq d3 0 3",
+      "last_move": {
+        "from": "d2",
+        "to": "d4"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "exd4"
+      ],
+      "solution_steps": [
+        {
+          "san": "exd4",
+          "from": "e5",
+          "to": "d4",
+          "side": "b",
+          "uci": "e5d4"
+        }
+      ],
+      "hint": "Accept the central pawn trade before White cramps your position!",
+      "explanation": "In the Scotch Game (3. d4), 3...exd4 is the essential reply \u2014 leaving tension on d4 lets White push d5 or dxe5 and gain too much space before you castle."
+    },
+    {
+      "id": 422,
+      "pack": "openings",
+      "pack_index": 38,
+      "lichess_id": "open-38",
+      "rating": 680,
+      "themes": [
+        "opening",
+        "scotchGame",
+        "oneMove"
+      ],
+      "name": "Scotch Game \u00b7 Move 4",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+      "last_move": {
+        "from": "f3",
+        "to": "d4"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "Bc5"
+      ],
+      "solution_steps": [
+        {
+          "san": "Bc5",
+          "from": "f8",
+          "to": "c5",
+          "side": "b",
+          "uci": "f8c5"
+        }
+      ],
+      "hint": "Develop a kingside piece actively \u2014 target d4 or e4!",
+      "explanation": "4...Bc5 develops your bishop with tempo against the d4 knight and clears your kingside for Nf6 and O-O (4...Nf6 attacking e4 is equally sound).",
+      "alt_solutions": [
+        {
+          "san": "Nf6",
+          "from": "g8",
+          "to": "f6",
+          "side": "b",
+          "uci": "g8f6"
+        }
+      ]
+    },
+    {
+      "id": 423,
+      "pack": "openings",
+      "pack_index": 39,
+      "lichess_id": "open-39",
+      "rating": 630,
+      "themes": [
+        "opening",
+        "londonSystem",
+        "oneMove"
+      ],
+      "name": "London System Defense \u00b7 Move 2",
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+      "last_move": {
+        "from": "c1",
+        "to": "f4"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "Nf6"
+      ],
+      "solution_steps": [
+        {
+          "san": "Nf6",
+          "from": "g8",
+          "to": "f6",
+          "side": "b",
+          "uci": "g8f6"
+        }
+      ],
+      "hint": "Develop smoothly toward kingside castling against Bf4!",
+      "explanation": "Against the London System (2. Bf4), 2...Nf6 controls e4, reinforces d5, and begins clearing your kingside toward e6, Be7/Bd6, and O-O (2...e6 and 2...c5 are also great).",
+      "alt_solutions": [
+        {
+          "san": "e6",
+          "from": "e7",
+          "to": "e6",
+          "side": "b",
+          "uci": "e7e6"
+        },
+        {
+          "san": "c5",
+          "from": "c7",
+          "to": "c5",
+          "side": "b",
+          "uci": "c7c5"
+        }
+      ]
+    },
+    {
+      "id": 424,
+      "pack": "openings",
+      "pack_index": 40,
+      "lichess_id": "open-40",
+      "rating": 680,
+      "themes": [
+        "opening",
+        "londonSystem",
+        "oneMove"
+      ],
+      "name": "London System Defense \u00b7 Move 4",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 1 4",
+      "last_move": {
+        "from": "g1",
+        "to": "f3"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "c5"
+      ],
+      "solution_steps": [
+        {
+          "san": "c5",
+          "from": "c7",
+          "to": "c5",
+          "side": "b",
+          "uci": "c7c5"
+        }
+      ],
+      "hint": "Challenge White's d4 pawn \u2014 or develop your dark-squared bishop!",
+      "explanation": "4...c5 strikes White's d4 center before committing your f8-bishop, opening the c-file and letting Nc6, Bd6/Be7, and O-O flow cleanly (4...Bd6 and 4...Be7 are also solid).",
+      "alt_solutions": [
+        {
+          "san": "Bd6",
+          "from": "f8",
+          "to": "d6",
+          "side": "b",
+          "uci": "f8d6"
+        },
+        {
+          "san": "Be7",
+          "from": "f8",
+          "to": "e7",
+          "side": "b",
+          "uci": "f8e7"
+        }
+      ]
     }
   ]
 }
