@@ -1,10 +1,10 @@
-"""Generates and appends the 40-drill 'openings' pack to ChessBulb's puzzles.json.
+"""Generates and appends the 44-drill 'openings' pack to ChessBulb's puzzles.json.
 
 Replays exact standard opening move sequences from the starting chess position
-using `ChessBoard` from `build_puzzles.py`, verifies every setup move,
-solution move, and alternative solution move cleanly, and writes the
-'openings' pack metadata and drills to `puzzles.json` idempotently while keeping
-all existing CC0 puzzles intact.
+(or loads curated direct FEN positions) using `ChessBoard` from `build_puzzles.py`,
+verifies every setup move, solution move, and alternative solution move cleanly,
+and writes the 'openings' pack metadata and drills to `puzzles.json` idempotently
+while keeping all existing CC0 puzzles intact.
 """
 
 from collections.abc import Sequence
@@ -32,9 +32,9 @@ OPENINGS_PACK_META: dict[str, Any] = {
     "id": "openings",
     "name": "Openings & Traps · Starter Kit",
     "label": "Openings & Traps · Starter Kit",
-    "short_label": "Openings & Traps (40)",
+    "short_label": "Openings & Traps (44)",
     "rating_range": "All levels",
-    "count": 40,
+    "count": 44,
 }
 
 
@@ -51,6 +51,8 @@ class OpeningDrill:
   hint: str
   explanation: str = ""
   alt_solutions_uci: tuple[str, ...] = ()
+  fen: str = ""
+  last_move: tuple[str, str] | None = None
 
 
 OPENING_DRILLS: tuple[OpeningDrill, ...] = (
@@ -567,6 +569,112 @@ OPENING_DRILLS: tuple[OpeningDrill, ...] = (
         ),
         alt_solutions_uci=("f8d6", "f8e7"),
     ),
+    # 9. Pin Breakers & h7/h2 Battery Defense (4 drills)
+    OpeningDrill(
+        lichess_id="open-41",
+        name="Pin Breaker · Uncastled (h6)",
+        rating=680,
+        themes=("opening", "pinBreaker", "pin", "oneMove"),
+        setup_san=(
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Nc3",
+            "Nf6",
+            "Bc4",
+            "Bc5",
+            "d3",
+            "d6",
+            "Bg5",
+        ),
+        solution_san=("h6",),
+        hint=(
+            "White's bishop on g5 pins your f6 knight to your Queen. Since "
+            "your King hasn't castled yet, ask the bishop a question!"
+        ),
+        explanation=(
+            "6... h6! forces White's bishop to decide (trade on f6 or retreat "
+            "to h4, where you can safely play g5 since your King is still on "
+            "e8)."
+        ),
+        alt_solutions_uci=("c8e6",),
+    ),
+    OpeningDrill(
+        lichess_id="open-42",
+        name="Pin Breaker · Castled King (Be6)",
+        rating=700,
+        themes=("opening", "pinBreaker", "pin", "oneMove"),
+        setup_san=(
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bc4",
+            "Bc5",
+            "d3",
+            "Nf6",
+            "Nc3",
+            "d6",
+            "O-O",
+            "O-O",
+            "Bg5",
+        ),
+        solution_san=("Be6",),
+        hint=(
+            "Your King is already castled on g8 (so don't push g5!). Develop "
+            "a piece that guards the d5 square before White's c3 knight jumps "
+            "in."
+        ),
+        explanation=(
+            "7... Be6! guards d5 so Nd5 is met by Bxd5 — and if White trades "
+            "8. Bxe6 fxe6!, your f8 rook wakes up on the open f-file to defend "
+            "f6 while your e6 pawn guards d5 forever."
+        ),
+        alt_solutions_uci=("h7h6",),
+    ),
+    OpeningDrill(
+        lichess_id="open-43",
+        name="h7 Battery Defense · Black (g6)",
+        rating=660,
+        themes=("opening", "batteryDefense", "mateDefense", "oneMove"),
+        setup_san=(),
+        solution_san=("g6",),
+        hint=(
+            "White's Queen (h5) and Bishop (d3) are aiming straight at your "
+            "castled h7 corner for mate in 1! Block the diagonal or push the "
+            "h-pawn right now."
+        ),
+        explanation=(
+            "9... g6! blocks the d3–h7 diagonal AND kicks White's Queen "
+            "(9... h6 and 9... f5 also stop Qxh7# cleanly). Next time, keep a "
+            "knight on f6 as your h7 bodyguard!"
+        ),
+        alt_solutions_uci=("h7h6", "f7f5"),
+        fen="r1bq1rk1/ppp2ppp/2np4/2b1p2Q/8/2NB1N2/PPP2PPP/R1B2RK1 b - - 1 9",
+        last_move=("d1", "h5"),
+    ),
+    OpeningDrill(
+        lichess_id="open-44",
+        name="h2 Battery Defense · White (g3)",
+        rating=660,
+        themes=("opening", "batteryDefense", "mateDefense", "oneMove"),
+        setup_san=(),
+        solution_san=("g3",),
+        hint=(
+            "Black's Queen (h4) and Bishop (d6) are threatening Qxh2# "
+            "checkmate in 1! Block the diagonal or push the h-pawn "
+            "immediately."
+        ),
+        explanation=(
+            "9. g3! blocks Black's d6 bishop AND kicks the h4 Queen (9. h3 and "
+            "9. f4 also stop Qxh2# safely). Remember: a knight on f3 is your "
+            "best h2 bodyguard!"
+        ),
+        alt_solutions_uci=("h2h3", "f2f4"),
+        fen="r1b2rk1/ppp2ppp/2nb4/3p4/7q/2NP4/PPP2PPP/R1BQ1RK1 w - - 1 9",
+        last_move=("d8", "h4"),
+    ),
 )
 
 
@@ -587,19 +695,25 @@ def build_opening_drill(
     ValueError: If any setup or solution move is illegal, ambiguous, or does not
       round-trip cleanly to its canonical SAN.
   """
-  board = build_puzzles.ChessBoard.from_fen(_START_FEN)
-  setup_move: build_puzzles.Move | None = None
-  for san in drill.setup_san:
-    setup_move, board = board.resolve_san(san)
+  if drill.fen:
+    if drill.last_move is None:
+      raise ValueError(f"Drill {drill.lichess_id} with direct fen needs last_move")
+    board = build_puzzles.ChessBoard.from_fen(drill.fen)
+    last_move = {"from": drill.last_move[0], "to": drill.last_move[1]}
+  else:
+    board = build_puzzles.ChessBoard.from_fen(_START_FEN)
+    setup_move: build_puzzles.Move | None = None
+    for san in drill.setup_san:
+      setup_move, board = board.resolve_san(san)
 
-  if setup_move is None:
-    raise ValueError(f"Drill {drill.lichess_id} has empty setup_san")
+    if setup_move is None:
+      raise ValueError(f"Drill {drill.lichess_id} has empty setup_san")
+    last_move = {"from": setup_move.from_square, "to": setup_move.to_square}
 
   start_board = board
   start_fen = start_board.to_fen()
   side_to_move = start_board.side
   orientation = "white" if side_to_move == "w" else "black"
-  last_move = {"from": setup_move.from_square, "to": setup_move.to_square}
 
   solution_san: list[str] = []
   solution_steps: list[dict[str, str]] = []
@@ -713,7 +827,7 @@ def verify_all_bundle_moves(puzzles: Sequence[dict[str, Any]]) -> None:
 
 
 def merge_openings_pack(bundle: dict[str, Any]) -> dict[str, Any]:
-  """Merges the 40-drill 'openings' pack into an existing puzzles.json bundle.
+  """Merges the 44-drill 'openings' pack into an existing puzzles.json bundle.
 
   Preserves all non-'openings' packs and puzzles untouched and replaces any
   prior 'openings' entries idempotently.

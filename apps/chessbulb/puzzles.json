@@ -28,9 +28,9 @@
       "id": "openings",
       "name": "Openings & Traps \u00b7 Starter Kit",
       "label": "Openings & Traps \u00b7 Starter Kit",
-      "short_label": "Openings & Traps (40)",
+      "short_label": "Openings & Traps (44)",
       "rating_range": "All levels",
-      "count": 40
+      "count": 44
     }
   ],
   "puzzles": [
@@ -20832,6 +20832,196 @@
           "to": "e7",
           "side": "b",
           "uci": "f8e7"
+        }
+      ]
+    },
+    {
+      "id": 425,
+      "pack": "openings",
+      "pack_index": 41,
+      "lichess_id": "open-41",
+      "rating": 680,
+      "themes": [
+        "opening",
+        "pinBreaker",
+        "pin",
+        "oneMove"
+      ],
+      "name": "Pin Breaker \u00b7 Uncastled (h6)",
+      "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p1B1/2B1P3/2NP1N2/PPP2PPP/R2QK2R b KQkq - 1 6",
+      "last_move": {
+        "from": "c1",
+        "to": "g5"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "h6"
+      ],
+      "solution_steps": [
+        {
+          "san": "h6",
+          "from": "h7",
+          "to": "h6",
+          "side": "b",
+          "uci": "h7h6"
+        }
+      ],
+      "hint": "White's bishop on g5 pins your f6 knight to your Queen. Since your King hasn't castled yet, ask the bishop a question!",
+      "explanation": "6... h6! forces White's bishop to decide (trade on f6 or retreat to h4, where you can safely play g5 since your King is still on e8).",
+      "alt_solutions": [
+        {
+          "san": "Be6",
+          "from": "c8",
+          "to": "e6",
+          "side": "b",
+          "uci": "c8e6"
+        }
+      ]
+    },
+    {
+      "id": 426,
+      "pack": "openings",
+      "pack_index": 42,
+      "lichess_id": "open-42",
+      "rating": 700,
+      "themes": [
+        "opening",
+        "pinBreaker",
+        "pin",
+        "oneMove"
+      ],
+      "name": "Pin Breaker \u00b7 Castled King (Be6)",
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p1B1/2B1P3/2NP1N2/PPP2PPP/R2Q1RK1 b - - 3 7",
+      "last_move": {
+        "from": "c1",
+        "to": "g5"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "Be6"
+      ],
+      "solution_steps": [
+        {
+          "san": "Be6",
+          "from": "c8",
+          "to": "e6",
+          "side": "b",
+          "uci": "c8e6"
+        }
+      ],
+      "hint": "Your King is already castled on g8 (so don't push g5!). Develop a piece that guards the d5 square before White's c3 knight jumps in.",
+      "explanation": "7... Be6! guards d5 so Nd5 is met by Bxd5 \u2014 and if White trades 8. Bxe6 fxe6!, your f8 rook wakes up on the open f-file to defend f6 while your e6 pawn guards d5 forever.",
+      "alt_solutions": [
+        {
+          "san": "h6",
+          "from": "h7",
+          "to": "h6",
+          "side": "b",
+          "uci": "h7h6"
+        }
+      ]
+    },
+    {
+      "id": 427,
+      "pack": "openings",
+      "pack_index": 43,
+      "lichess_id": "open-43",
+      "rating": 660,
+      "themes": [
+        "opening",
+        "batteryDefense",
+        "mateDefense",
+        "oneMove"
+      ],
+      "name": "h7 Battery Defense \u00b7 Black (g6)",
+      "fen": "r1bq1rk1/ppp2ppp/2np4/2b1p2Q/8/2NB1N2/PPP2PPP/R1B2RK1 b - - 1 9",
+      "last_move": {
+        "from": "d1",
+        "to": "h5"
+      },
+      "orientation": "black",
+      "side_to_move": "b",
+      "solution_san": [
+        "g6"
+      ],
+      "solution_steps": [
+        {
+          "san": "g6",
+          "from": "g7",
+          "to": "g6",
+          "side": "b",
+          "uci": "g7g6"
+        }
+      ],
+      "hint": "White's Queen (h5) and Bishop (d3) are aiming straight at your castled h7 corner for mate in 1! Block the diagonal or push the h-pawn right now.",
+      "explanation": "9... g6! blocks the d3\u2013h7 diagonal AND kicks White's Queen (9... h6 and 9... f5 also stop Qxh7# cleanly). Next time, keep a knight on f6 as your h7 bodyguard!",
+      "alt_solutions": [
+        {
+          "san": "h6",
+          "from": "h7",
+          "to": "h6",
+          "side": "b",
+          "uci": "h7h6"
+        },
+        {
+          "san": "f5",
+          "from": "f7",
+          "to": "f5",
+          "side": "b",
+          "uci": "f7f5"
+        }
+      ]
+    },
+    {
+      "id": 428,
+      "pack": "openings",
+      "pack_index": 44,
+      "lichess_id": "open-44",
+      "rating": 660,
+      "themes": [
+        "opening",
+        "batteryDefense",
+        "mateDefense",
+        "oneMove"
+      ],
+      "name": "h2 Battery Defense \u00b7 White (g3)",
+      "fen": "r1b2rk1/ppp2ppp/2nb4/3p4/7q/2NP4/PPP2PPP/R1BQ1RK1 w - - 1 9",
+      "last_move": {
+        "from": "d8",
+        "to": "h4"
+      },
+      "orientation": "white",
+      "side_to_move": "w",
+      "solution_san": [
+        "g3"
+      ],
+      "solution_steps": [
+        {
+          "san": "g3",
+          "from": "g2",
+          "to": "g3",
+          "side": "w",
+          "uci": "g2g3"
+        }
+      ],
+      "hint": "Black's Queen (h4) and Bishop (d6) are threatening Qxh2# checkmate in 1! Block the diagonal or push the h-pawn immediately.",
+      "explanation": "9. g3! blocks Black's d6 bishop AND kicks the h4 Queen (9. h3 and 9. f4 also stop Qxh2# safely). Remember: a knight on f3 is your best h2 bodyguard!",
+      "alt_solutions": [
+        {
+          "san": "h3",
+          "from": "h2",
+          "to": "h3",
+          "side": "w",
+          "uci": "h2h3"
+        },
+        {
+          "san": "f4",
+          "from": "f2",
+          "to": "f4",
+          "side": "w",
+          "uci": "f2f4"
         }
       ]
     }
