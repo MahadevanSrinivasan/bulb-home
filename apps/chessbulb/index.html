@@ -2282,6 +2282,77 @@
         });
       }
 
+      function isInCheck(boardState, side) {
+        if (!boardState || !boardState.grid) return false;
+        const targetSide = side || boardState.side;
+        const opp = targetSide === "w" ? "b" : "w";
+        const kingChar = targetSide === "w" ? "K" : "k";
+        for (let r = 0; r < 8; r++) {
+          for (let f = 0; f < 8; f++) {
+            if (boardState.grid[r][f] === kingChar) {
+              return isSquareAttacked(boardState, f, r, opp);
+            }
+          }
+        }
+        return false;
+      }
+
+      function isImmediateCheckmate(boardState, move) {
+        if (!boardState || !move || !move.from || !move.to) return false;
+        const expPromoMatch = move.san ? String(move.san).match(/=([QRBN])/i) : null;
+        const expectedPromo = move.promo || (
+          expPromoMatch
+            ? expPromoMatch[1].toUpperCase()
+            : (move.uci && move.uci.length === 5 ? move.uci[4].toUpperCase() : undefined)
+        );
+        const legalMove = generateLegalMoves(boardState).find(
+          (m) => m.from === move.from && m.to === move.to && (!expectedPromo || m.promo === expectedPromo)
+        );
+        if (!legalMove) return false;
+        const nextState = applyMoveOnState(boardState, legalMove);
+        return isInCheck(nextState, nextState.side) && generateLegalMoves(nextState).length === 0;
+      }
+
+      function formatMoveSan(boardState, move) {
+        if (!boardState || !move || !move.from || !move.to) return "";
+        const legal = generateLegalMoves(boardState);
+        const legalMove = legal.find(
+          (m) => m.from === move.from && m.to === move.to && (!move.promo || m.promo === move.promo)
+        ) || move;
+        let sanBody = "";
+        if (legalMove.castle === "K") {
+          sanBody = "O-O";
+        } else if (legalMove.castle === "Q") {
+          sanBody = "O-O-O";
+        } else {
+          const [tf, tr] = sqToCoords(legalMove.to);
+          const isCapture = Boolean(legalMove.ep || (boardState.grid[tr] && boardState.grid[tr][tf]));
+          const pt = (legalMove.piece || "P").toUpperCase();
+          if (pt === "P") {
+            sanBody = (isCapture ? `${legalMove.from[0]}x` : "") + legalMove.to;
+            if (legalMove.promo) sanBody += `=${legalMove.promo.toUpperCase()}`;
+          } else {
+            const others = legal.filter(
+              (m) => m.piece === pt && m.to === legalMove.to && m.from !== legalMove.from
+            );
+            let disambig = "";
+            if (others.length > 0) {
+              const sameFile = others.some((m) => m.from[0] === legalMove.from[0]);
+              const sameRank = others.some((m) => m.from[1] === legalMove.from[1]);
+              if (!sameFile) disambig = legalMove.from[0];
+              else if (!sameRank) disambig = legalMove.from[1];
+              else disambig = legalMove.from;
+            }
+            sanBody = `${pt}${disambig}${isCapture ? "x" : ""}${legalMove.to}`;
+          }
+        }
+        const nextState = applyMoveOnState(boardState, legalMove);
+        if (isInCheck(nextState, nextState.side)) {
+          sanBody += generateLegalMoves(nextState).length === 0 ? "#" : "+";
+        }
+        return sanBody;
+      }
+
       function parseUserMoveText(rawText, boardState) {
         let text = rawText.trim();
         if (!text) return { error: "Empty move input.", errorKind: "syntax" };
@@ -4071,6 +4142,21 @@
               isPartialPromoMismatch = true;
             }
           }
+        }
+
+        if (
+          !matchedStep &&
+          state.stepIndex === puzzle.solution_steps.length - 1 &&
+          (String(expected.san || "").endsWith("#") || isImmediateCheckmate(state.boardState, expected)) &&
+          isImmediateCheckmate(state.boardState, move)
+        ) {
+          matchedStep = {
+            from: move.from,
+            to: move.to,
+            promo: move.promo,
+            san: formatMoveSan(state.boardState, move),
+          };
+          isPartialPromoMismatch = false;
         }
 
         state.selectedSquare = null;

@@ -467,3 +467,153 @@ test('ChessBulb inline script compiles and Missed queue removes solved retries c
   ctx.rebuildFilterQueue(2);
   assert.equal(tabs.missed.textContent, 'Missed (0)');
 });
+
+test('ChessBulb accepts any legal immediate checkmate on final puzzle step', () => {
+  const html = fs.readFileSync(path.join(REPO_ROOT, 'apps', 'chessbulb', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+  assert.ok(scriptMatch, 'Expected main inline <script> in apps/chessbulb/index.html');
+  const src = scriptMatch[1];
+
+  const extractFn = (name) => {
+    const match = src.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n      \\}`));
+    assert.ok(match, `Could not extract ${name}`);
+    return match[0];
+  };
+
+  const fen = '2RQ4/p4ppk/4p2p/7P/6P1/4qPK1/1r6/8 w - - 0 1';
+  const feedbackCalls = [];
+  const postAttemptCalls = [];
+  const puzzle = {
+    id: 999,
+    pack: 'foundations',
+    name: 'Dual Mate Regression',
+    fen,
+    side_to_move: 'w',
+    solution_san: ['Qg8#'],
+    solution_steps: [{ san: 'Qg8#', from: 'd8', to: 'g8', side: 'w', uci: 'd8g8' }],
+  };
+
+  const ctx = {
+    FILES: 'abcdefgh',
+    RANKS: '12345678',
+    PIECE_NAMES: { K: 'King', Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight', P: 'Pawn' },
+    state: {
+      puzzleSolved: false,
+      paused: false,
+      replyTimer: null,
+      stepIndex: 0,
+      boardState: null,
+      selectedSquare: null,
+      wrongSquare: null,
+      hintSquare: null,
+      lastMove: null,
+      arrows: [],
+      puzzleFailedThisRun: false,
+      puzzleRevealedThisRun: false,
+      elapsedBeforePauseMs: 0,
+      autoAdvanceTimer: null,
+      settings: { wait_for_next_on_study_packs: false, auto_advance_ms: 0 },
+    },
+    getCurrentPuzzle: () => puzzle,
+    getElapsedMs: () => 500,
+    playChime() {},
+    renderBoard() {},
+    updatePauseUi() {},
+    updateTimerDisplay() {},
+    setFeedback: (kind, msg) => feedbackCalls.push({ kind, msg }),
+    postAttempt: (_p, userMove, expectedMove, correct) => {
+      postAttemptCalls.push({ userMove, expectedMove, correct });
+    },
+    showExplainBox() {},
+    setNextButtonWaiting() {},
+    retryPuzzle() {},
+    setTimeout,
+  };
+
+  vm.createContext(ctx);
+  vm.runInContext(
+    [
+      extractFn('parseFen'),
+      extractFn('sqToCoords'),
+      extractFn('coordsToSq'),
+      extractFn('pieceSide'),
+      extractFn('cloneState'),
+      extractFn('applyMoveOnState'),
+      extractFn('isSquareAttacked'),
+      extractFn('generateLegalMoves'),
+      extractFn('isInCheck'),
+      extractFn('isImmediateCheckmate'),
+      extractFn('formatMoveSan'),
+      extractFn('parseUserMoveText'),
+      extractFn('matchesSolutionStep'),
+      extractFn('completePuzzle'),
+      extractFn('executeValidatedMove'),
+      extractFn('submitTextMove'),
+    ].join('\n\n'),
+    ctx
+  );
+
+  const resetPosition = (stepIndex = 0) => {
+    ctx.state.boardState = ctx.parseFen(fen);
+    ctx.state.stepIndex = stepIndex;
+    ctx.state.puzzleSolved = false;
+    ctx.state.puzzleFailedThisRun = false;
+    ctx.state.puzzleRevealedThisRun = false;
+    feedbackCalls.length = 0;
+    postAttemptCalls.length = 0;
+  };
+
+  const board = ctx.parseFen(fen);
+  assert.equal(ctx.isImmediateCheckmate(board, { from: 'd8', to: 'g8' }), true);
+  assert.equal(ctx.isImmediateCheckmate(board, { from: 'd8', to: 'h8' }), true);
+  assert.equal(ctx.isImmediateCheckmate(board, { from: 'd8', to: 'd7' }), false);
+  assert.equal(ctx.isImmediateCheckmate(board, { from: 'd8', to: 'e7' }), false);
+  assert.equal(ctx.isImmediateCheckmate(board, { from: 'd8', to: 'd3' }), false); // Qd3+ is check, not checkmate
+
+  // 1. Canonical Qg8# (d8g8) is accepted
+  resetPosition(0);
+  const qg8Res = ctx.executeValidatedMove({ from: 'd8', to: 'g8', piece: 'Q' }, 'd8g8');
+  assert.equal(qg8Res.outcome, 'matched_correct');
+  assert.equal(qg8Res.label, 'Qg8#');
+  assert.equal(ctx.state.puzzleSolved, true);
+  assert.ok(feedbackCalls.at(-1).msg.startsWith('Correct! Qg8#'));
+
+  // 2. Alternate immediate checkmate Qh8# (d8h8) via board click is accepted with actual SAN Qh8#
+  resetPosition(0);
+  const qh8ClickRes = ctx.executeValidatedMove({ from: 'd8', to: 'h8', piece: 'Q' }, 'd8h8');
+  assert.equal(qh8ClickRes.outcome, 'matched_correct');
+  assert.equal(qh8ClickRes.label, 'Qh8#');
+  assert.equal(ctx.state.puzzleSolved, true);
+  assert.ok(feedbackCalls.at(-1).msg.startsWith('Correct! Qh8#'));
+  assert.equal(postAttemptCalls.at(-1).userMove, 'Qh8#');
+  assert.equal(postAttemptCalls.at(-1).correct, true);
+
+  // 3. Alternate immediate checkmate Qh8# via text/voice SAN is accepted with actual SAN Qh8#
+  resetPosition(0);
+  const qh8TextRes = ctx.submitTextMove('Qh8');
+  assert.equal(qh8TextRes.outcome, 'matched_correct');
+  assert.equal(qh8TextRes.label, 'Qh8#');
+  assert.ok(feedbackCalls.at(-1).msg.startsWith('Correct! Qh8#'));
+
+  // 4. Non-mate moves (Qd7, Qe7) and non-mate check (Qd3+) are rejected
+  for (const badMove of ['Qd7', 'Qe7', 'Qd3']) {
+    resetPosition(0);
+    const badRes = ctx.submitTextMove(badMove);
+    assert.equal(badRes.outcome, 'matched_wrong', `Expected ${badMove} to be rejected`);
+    assert.equal(ctx.state.puzzleSolved, false);
+    assert.equal(postAttemptCalls.at(-1).correct, false);
+  }
+
+  // 5. Final step of a multi-step checkmate puzzle also accepts alternate immediate checkmate
+  puzzle.solution_san = ['d8=Q+', 'Kh7', 'Qg8#'];
+  puzzle.solution_steps = [
+    { san: 'd8=Q+', from: 'd7', to: 'd8', side: 'w', uci: 'd7d8q' },
+    { san: 'Kh7', from: 'g8', to: 'h7', side: 'b', uci: 'g8h7' },
+    { san: 'Qg8#', from: 'd8', to: 'g8', side: 'w', uci: 'd8g8' },
+  ];
+  resetPosition(2);
+  const multiFinalRes = ctx.executeValidatedMove({ from: 'd8', to: 'h8', piece: 'Q' }, 'd8h8');
+  assert.equal(multiFinalRes.outcome, 'matched_correct');
+  assert.equal(multiFinalRes.label, 'Qh8#');
+  assert.ok(feedbackCalls.at(-1).msg.startsWith('Correct! Qh8#'));
+});
