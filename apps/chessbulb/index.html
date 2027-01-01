@@ -3048,6 +3048,7 @@
         filter: "all",
         filteredIndices: [],
         queuePos: 0,
+        queueAlreadyAdvanced: false,
         boardState: null,
         stepIndex: 0,
         selectedSquare: null,
@@ -3457,6 +3458,7 @@
           if (att.pack ? att.pack !== packId : packId === "custom") continue;
           if (att.correct) {
             solvedSet.add(att.puzzle_id);
+            missedSet.delete(att.puzzle_id);
           } else {
             missedSet.add(att.puzzle_id);
           }
@@ -3609,11 +3611,21 @@
           state.filteredIndices = allIndices;
         }
 
+        const prevQueuePos = state.queuePos;
+        state.queueAlreadyAdvanced = false;
         if (preservePuzzleId !== null) {
           const foundPos = state.filteredIndices.findIndex(
-            (idx) => state.puzzles[idx].id === preservePuzzleId
+            (idx) => state.puzzles[idx] && state.puzzles[idx].id === preservePuzzleId
           );
-          state.queuePos = foundPos >= 0 ? foundPos : 0;
+          if (foundPos >= 0) {
+            state.queuePos = foundPos;
+          } else {
+            state.queuePos =
+              state.filteredIndices.length > 0 && prevQueuePos < state.filteredIndices.length
+                ? prevQueuePos
+                : 0;
+            state.queueAlreadyAdvanced = true;
+          }
         } else if (state.queuePos >= state.filteredIndices.length) {
           state.queuePos = 0;
         }
@@ -3881,6 +3893,7 @@
 
       function loadPuzzleAtQueuePos(pos) {
         clearTimers();
+        state.queueAlreadyAdvanced = false;
         const shouldRestoreVoiceAfterPause = state.paused && state.wasVoiceActiveBeforePause;
         state.paused = false;
         state.elapsedBeforePauseMs = 0;
@@ -3963,8 +3976,8 @@
           if (state.storageMode === "client") {
             const data = ClientStore.recordAttempt(attemptPayload);
             state.sessions = data;
-            updateDashboard();
             rebuildFilterQueue(puzzle.id);
+            updateDashboard();
           } else {
             const resp = await fetch("/api/attempt", {
               method: "POST",
@@ -3974,8 +3987,8 @@
             if (resp.ok) {
               const data = await resp.json();
               state.sessions = data;
-              updateDashboard();
               rebuildFilterQueue(puzzle.id);
+              updateDashboard();
             }
           }
         } catch (err) {
@@ -4244,7 +4257,8 @@
       }
 
       function nextPuzzle() {
-        loadPuzzleAtQueuePos(state.queuePos + 1);
+        const targetPos = state.queueAlreadyAdvanced ? state.queuePos : state.queuePos + 1;
+        loadPuzzleAtQueuePos(targetPos);
       }
 
       function prevPuzzle() {

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const vm = require('node:vm');
 const qr = require('../lib/qr');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -297,4 +298,149 @@ test('Clean first-run server setup, APIs, customization, privacy, and drop-in ap
   );
   const appsAfter = await (await fetch(`${baseUrl}/api/apps`)).json();
   assert.deepEqual(appsAfter.apps.map((a) => a.id), ['spellbulb', 'mathbulb', 'chessbulb', 'musicbulb']);
+});
+
+test('ChessBulb inline script compiles and Missed queue removes solved retries cleanly', () => {
+  const html = fs.readFileSync(path.join(REPO_ROOT, 'apps', 'chessbulb', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+  assert.ok(scriptMatch, 'Expected main inline <script> in apps/chessbulb/index.html');
+  const src = scriptMatch[1];
+
+  // Validate full inline script syntax
+  new vm.Script(src, { filename: 'apps/chessbulb/index.html' });
+
+  const extractFn = (name) => {
+    const match = src.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n      \\}`));
+    assert.ok(match, `Could not extract ${name}`);
+    return match[0];
+  };
+
+  const tabs = {
+    all: { textContent: '' },
+    remaining: { textContent: '' },
+    missed: { textContent: '' },
+  };
+  const feedbackCalls = [];
+  const ctx = {
+    state: {
+      activeProfileId: 'player-1',
+      settings: { puzzle_pack: 'foundations', puzzle_start: 1, puzzle_end: 4, shuffle_mode: 'off' },
+      sessions: { cycle: 1, shuffle_seed: 0, attempts: [] },
+      filter: 'missed',
+      filteredIndices: [],
+      queuePos: 0,
+      queueAlreadyAdvanced: false,
+      puzzles: [1, 2, 3, 4].map((id) => ({
+        id,
+        pack: 'foundations',
+        pack_index: id,
+        name: `P${id}`,
+        fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1',
+        side_to_move: 'w',
+        solution_steps: [{ from: 'e1', to: 'e2', san: 'Ke2' }],
+        solution_san: ['Ke2'],
+      })),
+      customPuzzles: [],
+      packs: [{ id: 'foundations', count: 4, label: 'Foundations' }],
+    },
+    el: {
+      statCycle: { textContent: '' },
+      statProgress: { textContent: '' },
+      progressBar: { style: { width: '' } },
+      statAccuracy: { textContent: '' },
+      statAvgTime: { textContent: '' },
+      packPosPill: { textContent: '' },
+      queuePos: { textContent: '' },
+      turnPill: { textContent: '', className: '' },
+      moveInput: { value: '' },
+      promoBar: { classList: { remove() {} } },
+    },
+    document: {
+      querySelectorAll(sel) {
+        if (sel.includes('"all"')) return [tabs.all];
+        if (sel.includes('"remaining"')) return [tabs.remaining];
+        if (sel.includes('"missed"')) return [tabs.missed];
+        return [];
+      },
+    },
+    clearTimers() {},
+    parseFen: () => ({}),
+    hideExplainBox() {},
+    setNextButtonWaiting() {},
+    setFeedback: (kind, msg) => feedbackCalls.push({ kind, msg }),
+    updatePauseUi() {},
+    updateTimerDisplay() {},
+    renderBoard() {},
+    focusMoveInputDesktopOnly() {},
+    toggleVoiceMode() {},
+    PACK_SHORT_LABELS: { foundations: 'Foundations' },
+    PACK_FALLBACK_LABELS: { foundations: 'Foundations' },
+    PACK_FALLBACK_COUNTS: { foundations: 4 },
+  };
+
+  vm.createContext(ctx);
+  vm.runInContext(
+    [
+      extractFn('getActivePackId'),
+      extractFn('getPackShortName'),
+      extractFn('getPackMaxCount'),
+      extractFn('getActivePackEntries'),
+      extractFn('getPuzzleRange'),
+      extractFn('shouldShuffleQueue'),
+      extractFn('getCurrentPuzzle'),
+      extractFn('getCycleAttemptsMap'),
+      extractFn('rebuildFilterQueue'),
+      extractFn('updateDashboard'),
+      extractFn('loadPuzzleAtQueuePos'),
+      extractFn('nextPuzzle'),
+    ].join('\n\n'),
+    ctx
+  );
+
+  // Miss 1, 2, 3 and solve 4 cleanly -> first-try accuracy 25%
+  ctx.state.sessions.attempts = [
+    { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: false, elapsed_ms: 1000 },
+    { cycle: 1, pack: 'foundations', puzzle_id: 2, correct: false, elapsed_ms: 1000 },
+    { cycle: 1, pack: 'foundations', puzzle_id: 3, correct: false, elapsed_ms: 1000 },
+    { cycle: 1, pack: 'foundations', puzzle_id: 4, correct: true, elapsed_ms: 1000 },
+  ];
+  ctx.rebuildFilterQueue();
+  ctx.updateDashboard();
+  ctx.loadPuzzleAtQueuePos(0);
+  assert.equal(tabs.missed.textContent, 'Missed (3)');
+  assert.equal(ctx.el.statAccuracy.textContent, '25%');
+  assert.equal(ctx.getCurrentPuzzle().id, 1);
+
+  // Solve 1 at pos 0 -> count immediately becomes Missed (2), Next lands on 2 (does not skip!)
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 700 });
+  ctx.rebuildFilterQueue(1);
+  ctx.updateDashboard();
+  assert.equal(tabs.missed.textContent, 'Missed (2)');
+  assert.equal(ctx.el.statAccuracy.textContent, '25%');
+  ctx.nextPuzzle();
+  assert.equal(ctx.getCurrentPuzzle().id, 2);
+
+  // Skip to 3 (last) and solve 3 -> wraps cleanly to 2
+  ctx.nextPuzzle();
+  assert.equal(ctx.getCurrentPuzzle().id, 3);
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 3, correct: true, elapsed_ms: 600 });
+  ctx.rebuildFilterQueue(3);
+  ctx.updateDashboard();
+  assert.equal(tabs.missed.textContent, 'Missed (1)');
+  ctx.nextPuzzle();
+  assert.equal(ctx.getCurrentPuzzle().id, 2);
+
+  // Solve final missed puzzle 2 -> Missed (0), Next shows filter complete state
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 500 });
+  ctx.rebuildFilterQueue(2);
+  ctx.updateDashboard();
+  assert.equal(tabs.missed.textContent, 'Missed (0)');
+  ctx.nextPuzzle();
+  assert.equal(ctx.getCurrentPuzzle(), null);
+  assert.equal(feedbackCalls.at(-1).msg, 'Filter complete! Open Stats to switch or start next cycle.');
+
+  // Missing 2 again later puts it back into Missed
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: false, elapsed_ms: 900 });
+  ctx.rebuildFilterQueue();
+  assert.equal(tabs.missed.textContent, 'Missed (1)');
 });
