@@ -397,13 +397,22 @@ test('ChessBulb inline script compiles and Missed queue removes solved retries c
     ctx
   );
 
-  // Miss 1, 2, 3 and solve 4 cleanly -> first-try accuracy 25%
+  // Case 1: P4 solved cleanly on first visit -> NOT in missedSet.
+  // Case 2: P1 missed then immediately solved on 2nd try of same visit -> STAYS in missedSet.
+  // Case 4 (setup): P2 & P3 missed and skipped without solving -> in missedSet.
   ctx.state.sessions.attempts = [
     { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: false, elapsed_ms: 1000 },
+    { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 800 },
     { cycle: 1, pack: 'foundations', puzzle_id: 2, correct: false, elapsed_ms: 1000 },
     { cycle: 1, pack: 'foundations', puzzle_id: 3, correct: false, elapsed_ms: 1000 },
     { cycle: 1, pack: 'foundations', puzzle_id: 4, correct: true, elapsed_ms: 1000 },
   ];
+  let map = ctx.getCycleAttemptsMap();
+  assert.equal(map.solvedSet.has(4), true);
+  assert.equal(map.missedSet.has(4), false);
+  assert.equal(map.solvedSet.has(1), true);
+  assert.equal(map.missedSet.has(1), true);
+
   ctx.rebuildFilterQueue();
   ctx.updateDashboard();
   ctx.loadPuzzleAtQueuePos(0);
@@ -411,7 +420,7 @@ test('ChessBulb inline script compiles and Missed queue removes solved retries c
   assert.equal(ctx.el.statAccuracy.textContent, '25%');
   assert.equal(ctx.getCurrentPuzzle().id, 1);
 
-  // Solve 1 at pos 0 -> count immediately becomes Missed (2), Next lands on 2 (does not skip!)
+  // Case 3: Later retry on P1 solved cleanly on 1st try -> removed from Missed (2), Next lands on 2
   ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 700 });
   ctx.rebuildFilterQueue(1);
   ctx.updateDashboard();
@@ -420,7 +429,15 @@ test('ChessBulb inline script compiles and Missed queue removes solved retries c
   ctx.nextPuzzle();
   assert.equal(ctx.getCurrentPuzzle().id, 2);
 
-  // Skip to 3 (last) and solve 3 -> wraps cleanly to 2
+  // Case 5: Retry on P2 misses again then solves on 2nd try of same visit -> stays in Missed (2)
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: false, elapsed_ms: 900 });
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 700 });
+  ctx.rebuildFilterQueue(2);
+  ctx.updateDashboard();
+  assert.equal(ctx.getCycleAttemptsMap().missedSet.has(2), true);
+  assert.equal(tabs.missed.textContent, 'Missed (2)');
+
+  // Case 4: Skip to P3 (missed earlier then skipped) and solve cleanly on 1st try -> removed from Missed (1), wraps to 2
   ctx.nextPuzzle();
   assert.equal(ctx.getCurrentPuzzle().id, 3);
   ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 3, correct: true, elapsed_ms: 600 });
@@ -430,7 +447,7 @@ test('ChessBulb inline script compiles and Missed queue removes solved retries c
   ctx.nextPuzzle();
   assert.equal(ctx.getCurrentPuzzle().id, 2);
 
-  // Solve final missed puzzle 2 -> Missed (0), Next shows filter complete state
+  // Solve final missed puzzle 2 cleanly -> Missed (0), Next shows filter complete state
   ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 500 });
   ctx.rebuildFilterQueue(2);
   ctx.updateDashboard();
@@ -439,8 +456,14 @@ test('ChessBulb inline script compiles and Missed queue removes solved retries c
   assert.equal(ctx.getCurrentPuzzle(), null);
   assert.equal(feedbackCalls.at(-1).msg, 'Filter complete! Open Stats to switch or start next cycle.');
 
-  // Missing 2 again later puts it back into Missed
+  // Immediate retry on the very last 1 puzzle in Missed: miss+solve stays Missed (1), immediate clean solve clears to Missed (0)
   ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: false, elapsed_ms: 900 });
   ctx.rebuildFilterQueue();
   assert.equal(tabs.missed.textContent, 'Missed (1)');
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 700 });
+  ctx.rebuildFilterQueue(2);
+  assert.equal(tabs.missed.textContent, 'Missed (1)');
+  ctx.state.sessions.attempts.push({ cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 450 });
+  ctx.rebuildFilterQueue(2);
+  assert.equal(tabs.missed.textContent, 'Missed (0)');
 });

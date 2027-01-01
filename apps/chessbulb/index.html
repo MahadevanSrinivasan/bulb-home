@@ -3453,14 +3453,25 @@
         const cycle = state.sessions.cycle || 1;
         const solvedSet = new Set();
         const missedSet = new Set();
+        let lastPid = null;
+        let currentVisitHadMiss = false;
         for (const att of state.sessions.attempts || []) {
           if (Number(att.cycle) !== Number(cycle)) continue;
           if (att.pack ? att.pack !== packId : packId === "custom") continue;
+          const pid = att.puzzle_id;
+          if (pid !== lastPid) {
+            lastPid = pid;
+            currentVisitHadMiss = false;
+          }
           if (att.correct) {
-            solvedSet.add(att.puzzle_id);
-            missedSet.delete(att.puzzle_id);
+            solvedSet.add(pid);
+            if (!currentVisitHadMiss) {
+              missedSet.delete(pid);
+            }
+            currentVisitHadMiss = false;
           } else {
-            missedSet.add(att.puzzle_id);
+            missedSet.add(pid);
+            currentVisitHadMiss = true;
           }
         }
         return { solvedSet, missedSet };
