@@ -753,6 +753,82 @@
       font-weight: 700;
     }
 
+    .coach-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .coach-banner[hidden] {
+      display: none;
+    }
+
+    .coach-banner.stage-clear_missed {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .coach-banner.stage-next_cycle,
+    .coach-banner.stage-graduate_pack {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .coach-banner-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .coach-banner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .coach-banner-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .coach-banner-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .coach-banner-cta {
+      min-height: 32px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .coach-banner-dismiss {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .coach-banner-dismiss:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.14);
+    }
+
     .action-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1146,6 +1222,78 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--amber);
+    }
+
+    .coach-plan-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .coach-step-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .coach-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coach-step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .coach-step-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .coach-step-badge.done {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.48);
+      color: #86efac;
+    }
+
+    .coach-step-meta {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .coach-step-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .coach-step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .coach-step-btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 12.5px;
     }
 
     .profile-list {
@@ -1663,6 +1811,17 @@
             <span class="transcript-badge" id="transcript-badge">LIVE</span>
           </div>
 
+          <div class="coach-banner" id="coach-banner" role="status" aria-live="polite" hidden>
+            <div class="coach-banner-copy">
+              <div class="coach-banner-title" id="coach-banner-title"></div>
+              <div class="coach-banner-sub" id="coach-banner-sub"></div>
+            </div>
+            <div class="coach-banner-actions">
+              <button class="btn btn-primary coach-banner-cta" type="button" id="coach-banner-cta"></button>
+              <button class="coach-banner-dismiss" type="button" id="coach-banner-dismiss" aria-label="Dismiss milestone suggestion" title="Dismiss">×</button>
+            </div>
+          </div>
+
           <div class="action-row" role="group" aria-label="Puzzle actions">
             <button class="btn action-btn" type="button" id="hint-btn">Hint</button>
             <button class="btn action-btn" type="button" id="reveal-btn">Reveal</button>
@@ -1705,6 +1864,34 @@
         <button class="btn" id="stats-close-btn" type="button" aria-label="Close stats">Close</button>
       </div>
       <div class="settings-modal-body">
+        <section class="settings-section" id="coach-plan-card" aria-label="Today's Woodpecker Plan">
+          <h3 class="settings-section-title">Today's Woodpecker Plan</h3>
+          <div class="coach-plan-steps">
+            <div class="coach-step-card">
+              <div class="coach-step-top">
+                <span class="coach-step-title">Step 1 · Warm-up (5 min)</span>
+                <span class="coach-step-badge" id="coach-warmup-badge">0 / 10 today</span>
+              </div>
+              <div class="coach-step-sub">Openings &amp; Traps or My Game Mistakes</div>
+              <div class="coach-step-actions">
+                <button class="btn coach-step-btn" type="button" id="coach-warmup-openings-btn">Openings</button>
+                <button class="btn coach-step-btn" type="button" id="coach-warmup-mistakes-btn">Mistakes</button>
+              </div>
+            </div>
+            <div class="coach-step-card">
+              <div class="coach-step-top">
+                <span class="coach-step-title">Step 2 · Woodpecker Cycle</span>
+                <span class="coach-step-badge" id="coach-woodpecker-badge">0 solved today</span>
+              </div>
+              <div class="coach-step-meta" id="coach-cycle-meta">Foundations · Cycle 1</div>
+              <div class="coach-step-sub" id="coach-cycle-subtitle">Cycle 1 goal: Take your time &amp; calculate their reply — accuracy beats speed.</div>
+              <div class="coach-step-actions">
+                <button class="btn btn-primary coach-step-btn" type="button" id="coach-cycle-cta-btn">Continue Training</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="settings-section" aria-label="Cycle Progress">
           <h3 class="settings-section-title">Current Cycle</h3>
           <div class="stats-grid">
@@ -3150,6 +3337,7 @@
         settingsOpen: false,
         statsOpen: false,
         checklistMarkdown: null,
+        dismissedCoachStageKey: null,
         copyResetTimer: null,
         downloadResetTimer: null,
       };
@@ -3221,6 +3409,19 @@
         rangePart1Btn: document.getElementById("range-part1-btn"),
         rangePart2Btn: document.getElementById("range-part2-btn"),
         applyRangeBtn: document.getElementById("apply-range-btn"),
+        coachBanner: document.getElementById("coach-banner"),
+        coachBannerTitle: document.getElementById("coach-banner-title"),
+        coachBannerSub: document.getElementById("coach-banner-sub"),
+        coachBannerCta: document.getElementById("coach-banner-cta"),
+        coachBannerDismiss: document.getElementById("coach-banner-dismiss"),
+        coachPlanCard: document.getElementById("coach-plan-card"),
+        coachWarmupBadge: document.getElementById("coach-warmup-badge"),
+        coachWarmupOpeningsBtn: document.getElementById("coach-warmup-openings-btn"),
+        coachWarmupMistakesBtn: document.getElementById("coach-warmup-mistakes-btn"),
+        coachWoodpeckerBadge: document.getElementById("coach-woodpecker-badge"),
+        coachCycleMeta: document.getElementById("coach-cycle-meta"),
+        coachCycleSubtitle: document.getElementById("coach-cycle-subtitle"),
+        coachCycleCtaBtn: document.getElementById("coach-cycle-cta-btn"),
       };
 
       function isCoarsePointer() {
@@ -3763,6 +3964,319 @@
         const qNum = qTotal > 0 ? state.queuePos + 1 : 0;
         el.packPosPill.textContent = `${getPackShortName(packId)} · #${qNum} / ${qTotal}`;
         el.queuePos.textContent = `${qNum} / ${qTotal}`;
+        if (typeof renderWoodpeckerCoachUi === "function") {
+          renderWoodpeckerCoachUi();
+        }
+      }
+
+      function getWoodpeckerCoachAdvice(now = new Date()) {
+        const cycle = Math.max(1, Number(state.sessions.cycle || 1));
+        const packId = getActivePackId();
+        const packLabel = getPackShortName(packId);
+        const maxCount = getPackMaxCount(packId);
+        const { startId, endId } = getPuzzleRange();
+        const { solvedSet, missedSet } = getCycleAttemptsMap(packId);
+        const packEntries = getActivePackEntries();
+        const packIds = new Set(packEntries.map((e) => e.puzzle.id));
+        const rangedPuzzles = packEntries
+          .filter((e) => e.packPos >= startId && e.packPos <= endId)
+          .map((e) => e.puzzle);
+        const totalInRange = maxCount <= 0
+          ? 0
+          : (rangedPuzzles.length || (endId >= startId ? endId - startId + 1 : 0));
+        const solvedInRange = rangedPuzzles.filter((p) => solvedSet.has(p.id)).length;
+        const remainingCount = rangedPuzzles.filter((p) => !solvedSet.has(p.id)).length;
+        const missedCount = rangedPuzzles.filter((p) => missedSet.has(p.id)).length;
+
+        const isSameLocalDay = (ts) => {
+          if (!ts) return false;
+          const d = ts instanceof Date ? ts : new Date(ts);
+          if (Number.isNaN(d.getTime())) return false;
+          return (
+            d.getFullYear() === now.getFullYear() &&
+            d.getMonth() === now.getMonth() &&
+            d.getDate() === now.getDate()
+          );
+        };
+
+        const computeCycleMetrics = (targetCycle) => {
+          const cycleAttempts = (state.sessions.attempts || []).filter(
+            (a) =>
+              Number(a.cycle || 1) === Number(targetCycle) &&
+              packIds.has(a.puzzle_id) &&
+              (a.pack ? a.pack === packId : packId !== "custom")
+          );
+          const firstByPuzzle = new Map();
+          for (const att of cycleAttempts) {
+            if (!firstByPuzzle.has(att.puzzle_id)) {
+              firstByPuzzle.set(att.puzzle_id, att);
+            }
+          }
+          const firstAttempts = Array.from(firstByPuzzle.values());
+          const firstTrySolved = firstAttempts.filter((a) => Boolean(a.correct)).length;
+          const attemptCount = cycleAttempts.length;
+          const firstTryAccuracyPct = firstAttempts.length
+            ? Math.round((1000 * firstTrySolved) / firstAttempts.length) / 10
+            : 0;
+          const totalMs = cycleAttempts.reduce(
+            (acc, a) => acc + Math.max(0, Number(a.elapsed_ms || 0)),
+            0
+          );
+          const avgMs = attemptCount ? Math.round(totalMs / attemptCount) : 0;
+          const avgSeconds = attemptCount ? avgMs / 1000 : 0;
+          return { attemptCount, firstTryAccuracyPct, avgSeconds };
+        };
+
+        const currentMetrics = computeCycleMetrics(cycle);
+        const prevMetrics = cycle >= 2 ? computeCycleMetrics(cycle - 1) : null;
+        const firstTryAccuracyPct = currentMetrics.firstTryAccuracyPct;
+        const avgSeconds = currentMetrics.avgSeconds;
+        const prevCycleAvgSeconds = prevMetrics && prevMetrics.attemptCount > 0
+          ? prevMetrics.avgSeconds
+          : null;
+
+        let todayWarmupCount = 0;
+        let todayWoodpeckerCount = 0;
+        let lastWoodpeckerPack = "foundations";
+        const woodpeckerSet = new Set(["foundations", "tactics", "combos"]);
+        for (const att of state.sessions.attempts || []) {
+          const attPack = att.pack || "foundations";
+          if (woodpeckerSet.has(attPack)) {
+            lastWoodpeckerPack = attPack;
+          }
+          if (!isSameLocalDay(att.timestamp_utc || att.timestamp || att.ts)) continue;
+          if (attPack === "openings" || attPack === "custom") {
+            todayWarmupCount += 1;
+          } else if (woodpeckerSet.has(attPack)) {
+            todayWoodpeckerCount += 1;
+          }
+        }
+
+        const base = {
+          packId,
+          packLabel,
+          cycle,
+          isWoodpeckerPack: woodpeckerSet.has(packId),
+          totalInRange,
+          solvedInRange,
+          remainingCount,
+          missedCount,
+          firstTryAccuracyPct,
+          avgSeconds,
+          prevCycleAvgSeconds,
+          todayWarmupCount,
+          todayWoodpeckerCount,
+        };
+
+        if (!base.isWoodpeckerPack) {
+          const studyTitle = packId === "openings" ? "Openings & Traps" : "My Game Mistakes";
+          const resumeLabel = getPackShortName(lastWoodpeckerPack);
+          const studySubtitle = totalInRange > 0
+            ? `${solvedInRange} / ${totalInRange} solved in this pass${currentMetrics.attemptCount > 0 ? ` · ${firstTryAccuracyPct}% first-try acc` : ""}.`
+            : "No drills in this pack yet — switch to a Woodpecker pack or Openings.";
+          return {
+            ...base,
+            stage: "study_summary",
+            stageKey: `${packId}:${cycle}:study_summary`,
+            showInlineBanner: false,
+            targetSec: null,
+            title: studyTitle,
+            subtitle: studySubtitle,
+            actionLabel: `Train ${resumeLabel}`,
+            actionType: "switch_pack",
+            targetPack: lastWoodpeckerPack,
+          };
+        }
+
+        if (totalInRange > 0 && remainingCount === 0 && missedCount > 0) {
+          return {
+            ...base,
+            stage: "clear_missed",
+            stageKey: `${packId}:${cycle}:clear_missed`,
+            showInlineBanner: state.filter !== "missed",
+            targetSec: null,
+            title: `Cycle ${cycle} complete!`,
+            subtitle: `Clear your ${missedCount} missed puzzle${missedCount === 1 ? "" : "s"} next so every pattern sticks.`,
+            actionLabel: `Practice Missed (${missedCount})`,
+            actionType: "filter_missed",
+          };
+        }
+
+        const nextTierMap = { foundations: "tactics", tactics: "combos" };
+        const nextPackId = nextTierMap[packId] || null;
+        if (
+          totalInRange > 0 &&
+          remainingCount === 0 &&
+          missedCount === 0 &&
+          cycle >= 2 &&
+          firstTryAccuracyPct >= 85 &&
+          avgSeconds > 0 &&
+          avgSeconds <= 10 &&
+          nextPackId
+        ) {
+          const nextPackLabel = getPackShortName(nextPackId);
+          return {
+            ...base,
+            stage: "graduate_pack",
+            stageKey: `${packId}:${cycle}:graduate_pack`,
+            showInlineBanner: true,
+            targetSec: null,
+            title: `${packLabel} mastered!`,
+            subtitle: `${firstTryAccuracyPct}% first-try accuracy at ${avgSeconds.toFixed(1)}s/puzzle — ready to level up.`,
+            actionLabel: `Upgrade to ${nextPackLabel}`,
+            actionType: "switch_pack",
+            targetPack: nextPackId,
+          };
+        }
+
+        if (totalInRange > 0 && remainingCount === 0 && missedCount === 0) {
+          const targetSec = avgSeconds > 0 ? Math.max(4, Math.round(avgSeconds / 2)) : null;
+          return {
+            ...base,
+            stage: "next_cycle",
+            stageKey: `${packId}:${cycle}:next_cycle`,
+            showInlineBanner: true,
+            targetSec,
+            title: `Cycle ${cycle} cleared!`,
+            subtitle: `Start Cycle ${cycle + 1} (auto-shuffled)${targetSec ? ` — aim for ~${targetSec}s/puzzle (2x faster)` : ""}.`,
+            actionLabel: `Start Cycle ${cycle + 1}`,
+            actionType: "next_cycle",
+          };
+        }
+
+        const inProgressSubtitle = cycle <= 1
+          ? "Cycle 1 goal: Take your time & calculate their reply — accuracy beats speed."
+          : `Cycle ${cycle} goal: Build instant reflex${prevCycleAvgSeconds ? ` (beat Cycle ${cycle - 1}'s ${prevCycleAvgSeconds.toFixed(1)}s avg)` : " — go faster than last cycle"}.`;
+
+        return {
+          ...base,
+          stage: "in_progress",
+          stageKey: `${packId}:${cycle}:in_progress`,
+          showInlineBanner: false,
+          targetSec: null,
+          title: `${packLabel} · Cycle ${cycle}`,
+          subtitle: inProgressSubtitle,
+          actionLabel: "Continue Training",
+          actionType: "close_stats",
+        };
+      }
+
+      function renderWoodpeckerCoachUi() {
+        const advice = getWoodpeckerCoachAdvice();
+
+        if (el.coachBanner) {
+          const shouldShow = Boolean(
+            advice.showInlineBanner && state.dismissedCoachStageKey !== advice.stageKey
+          );
+          if (shouldShow) {
+            el.coachBanner.className = `coach-banner stage-${advice.stage}`;
+            if (el.coachBannerTitle) el.coachBannerTitle.textContent = advice.title;
+            if (el.coachBannerSub) el.coachBannerSub.textContent = advice.subtitle;
+            if (el.coachBannerCta) el.coachBannerCta.textContent = advice.actionLabel;
+            el.coachBanner.hidden = false;
+          } else {
+            el.coachBanner.hidden = true;
+          }
+        }
+
+        if (el.coachWarmupBadge) {
+          const done = advice.todayWarmupCount >= 10;
+          el.coachWarmupBadge.textContent = done
+            ? `✓ ${advice.todayWarmupCount} / 10 today`
+            : `${advice.todayWarmupCount} / 10 today`;
+          el.coachWarmupBadge.classList.toggle("done", done);
+        }
+        if (el.coachWarmupMistakesBtn) {
+          const hasCustom = state.customPuzzles.length > 0;
+          el.coachWarmupMistakesBtn.disabled = !hasCustom;
+          el.coachWarmupMistakesBtn.title = hasCustom
+            ? "Switch to My Game Mistakes"
+            : "No custom drills imported yet";
+        }
+        if (el.coachWoodpeckerBadge) {
+          el.coachWoodpeckerBadge.textContent = `${advice.todayWoodpeckerCount} solved today`;
+        }
+        if (el.coachCycleMeta) {
+          el.coachCycleMeta.textContent = advice.isWoodpeckerPack
+            ? `${advice.packLabel} · Cycle ${advice.cycle}`
+            : advice.title;
+        }
+        if (el.coachCycleSubtitle) {
+          el.coachCycleSubtitle.textContent = advice.subtitle;
+        }
+        if (el.coachCycleCtaBtn) {
+          el.coachCycleCtaBtn.textContent = advice.actionLabel;
+        }
+      }
+
+      function setActiveFilter(selectedFilter) {
+        document.querySelectorAll(".tab-btn[data-filter]").forEach((t) => {
+          t.classList.toggle("active", t.dataset.filter === selectedFilter);
+        });
+        state.filter = selectedFilter;
+        rebuildFilterQueue();
+        updateDashboard();
+        loadPuzzleAtQueuePos(0);
+      }
+
+      async function startNextCycle({ closeModal = false } = {}) {
+        try {
+          state.dismissedCoachStageKey = null;
+          state.filter = "all";
+          document.querySelectorAll(".tab-btn[data-filter]").forEach((t) => {
+            t.classList.toggle("active", t.dataset.filter === "all");
+          });
+          if (state.storageMode === "client") {
+            state.sessions = ClientStore.updateCycle(state.activeProfileId);
+          } else {
+            const resp = await fetch("/api/cycle", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ profile_id: state.activeProfileId }),
+            });
+            if (!resp.ok) return;
+            state.sessions = await resp.json();
+          }
+          rebuildFilterQueue();
+          updateDashboard();
+          loadPuzzleAtQueuePos(0);
+          if (el.statsModalNote) {
+            el.statsModalNote.textContent = `Started Woodpecker Cycle #${state.sessions.cycle}!`;
+          }
+          setFeedback("ok", `Started Cycle #${state.sessions.cycle}!`);
+          if (closeModal) closeStatsModal();
+        } catch (err) {
+          setFeedback("err", `Failed to start next cycle: ${err}`);
+        }
+      }
+
+      async function switchPackFromCoach(targetPack, { closeModal = false } = {}) {
+        if (!targetPack) return;
+        if (targetPack === "custom" && state.customPuzzles.length === 0) {
+          setFeedback("hint", "No custom drills yet. Import your game mistakes in Profile.");
+          return;
+        }
+        state.dismissedCoachStageKey = null;
+        state.filter = "all";
+        document.querySelectorAll(".tab-btn[data-filter]").forEach((t) => {
+          t.classList.toggle("active", t.dataset.filter === "all");
+        });
+        await updateProfileSettings({ puzzle_pack: targetPack });
+        if (closeModal) closeStatsModal();
+      }
+
+      async function executeCoachAction(advice, { fromModal = false } = {}) {
+        if (!advice) return;
+        if (advice.actionType === "filter_missed") {
+          setActiveFilter("missed");
+          if (fromModal) closeStatsModal();
+        } else if (advice.actionType === "next_cycle") {
+          await startNextCycle({ closeModal: fromModal });
+        } else if (advice.actionType === "switch_pack") {
+          await switchPackFromCoach(advice.targetPack, { closeModal: fromModal });
+        } else if (advice.actionType === "close_stats") {
+          closeStatsModal();
+        }
       }
 
       function setFeedback(kind, message, actions = []) {
@@ -5453,44 +5967,44 @@
         });
       }
 
-      document.getElementById("next-cycle-btn").addEventListener("click", async () => {
-        try {
-          if (state.storageMode === "client") {
-            state.sessions = ClientStore.updateCycle(state.activeProfileId);
-            updateDashboard();
-            rebuildFilterQueue();
-            loadPuzzleAtQueuePos(0);
-            if (el.statsModalNote) el.statsModalNote.textContent = `Started Woodpecker Cycle #${state.sessions.cycle}!`;
-            setFeedback("ok", `Started Cycle #${state.sessions.cycle}!`);
-            return;
-          }
-          const resp = await fetch("/api/cycle", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ profile_id: state.activeProfileId }),
-          });
-          if (resp.ok) {
-            state.sessions = await resp.json();
-            updateDashboard();
-            rebuildFilterQueue();
-            loadPuzzleAtQueuePos(0);
-            if (el.statsModalNote) el.statsModalNote.textContent = `Started Woodpecker Cycle #${state.sessions.cycle}!`;
-            setFeedback("ok", `Started Cycle #${state.sessions.cycle}!`);
-          }
-        } catch (err) {
-          setFeedback("err", `Failed to start next cycle: ${err}`);
-        }
+      document.getElementById("next-cycle-btn").addEventListener("click", () => {
+        startNextCycle({ closeModal: false });
       });
+
+      if (el.coachBannerCta) {
+        el.coachBannerCta.addEventListener("click", () => {
+          executeCoachAction(getWoodpeckerCoachAdvice(), { fromModal: false });
+        });
+      }
+
+      if (el.coachBannerDismiss) {
+        el.coachBannerDismiss.addEventListener("click", () => {
+          state.dismissedCoachStageKey = getWoodpeckerCoachAdvice().stageKey;
+          renderWoodpeckerCoachUi();
+        });
+      }
+
+      if (el.coachWarmupOpeningsBtn) {
+        el.coachWarmupOpeningsBtn.addEventListener("click", () => {
+          switchPackFromCoach("openings", { closeModal: true });
+        });
+      }
+
+      if (el.coachWarmupMistakesBtn) {
+        el.coachWarmupMistakesBtn.addEventListener("click", () => {
+          switchPackFromCoach("custom", { closeModal: true });
+        });
+      }
+
+      if (el.coachCycleCtaBtn) {
+        el.coachCycleCtaBtn.addEventListener("click", () => {
+          executeCoachAction(getWoodpeckerCoachAdvice(), { fromModal: true });
+        });
+      }
 
       document.querySelectorAll(".tab-btn[data-filter]").forEach((tab) => {
         tab.addEventListener("click", () => {
-          const selectedFilter = tab.dataset.filter;
-          document.querySelectorAll(".tab-btn[data-filter]").forEach((t) => {
-            t.classList.toggle("active", t.dataset.filter === selectedFilter);
-          });
-          state.filter = selectedFilter;
-          rebuildFilterQueue();
-          loadPuzzleAtQueuePos(0);
+          setActiveFilter(tab.dataset.filter);
         });
       });
 

@@ -617,3 +617,224 @@ test('ChessBulb accepts any legal immediate checkmate on final puzzle step', () 
   assert.equal(multiFinalRes.label, 'Qh8#');
   assert.ok(feedbackCalls.at(-1).msg.startsWith('Correct! Qh8#'));
 });
+
+test('ChessBulb Woodpecker Coach Guide computes all 4 stages, daily counts, and study summary', () => {
+  const html = fs.readFileSync(path.join(REPO_ROOT, 'apps', 'chessbulb', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+  assert.ok(scriptMatch, 'Expected main inline <script> in apps/chessbulb/index.html');
+  const src = scriptMatch[1];
+
+  // Confirm full inline script compiles cleanly and coach UI hooks are present
+  new vm.Script(src, { filename: 'apps/chessbulb/index.html' });
+  assert.ok(html.includes('id="coach-banner"'));
+  assert.ok(html.includes('id="coach-plan-card"'));
+  assert.ok(html.includes('id="coach-warmup-openings-btn"'));
+  assert.ok(html.includes('id="coach-warmup-mistakes-btn"'));
+  assert.ok(html.includes('id="coach-cycle-cta-btn"'));
+
+  const extractFn = (name) => {
+    const match = src.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n      \\}`));
+    assert.ok(match, `Could not extract ${name}`);
+    return match[0];
+  };
+
+  const makePuzzles = (pack, count, offset = 0) =>
+    Array.from({ length: count }, (_, idx) => ({
+      id: offset + idx + 1,
+      pack,
+      pack_index: idx + 1,
+      name: `${pack} #${idx + 1}`,
+    }));
+
+  const foundations = makePuzzles('foundations', 4, 0);
+  const tactics = makePuzzles('tactics', 4, 100);
+  const combos = makePuzzles('combos', 4, 200);
+  const openings = makePuzzles('openings', 3, 300);
+  const custom = makePuzzles('custom', 2, 400);
+
+  const ctx = {
+    PACK_SHORT_LABELS: {
+      foundations: 'Foundations',
+      tactics: 'Tactics',
+      combos: 'Combos',
+      openings: 'Openings',
+      custom: 'Custom',
+    },
+    PACK_FALLBACK_LABELS: {
+      foundations: 'Foundations · 600–900',
+      tactics: 'Tactics · 900–1200',
+      combos: 'Combos · 1200–1500',
+      openings: 'Openings & Traps · Starter Kit',
+      custom: 'My Game Mistakes',
+    },
+    PACK_FALLBACK_COUNTS: { foundations: 4, tactics: 4, combos: 4, openings: 3 },
+    state: {
+      settings: { puzzle_pack: 'foundations', puzzle_start: 1, puzzle_end: 4 },
+      sessions: { cycle: 1, attempts: [] },
+      filter: 'all',
+      puzzles: [...foundations, ...tactics, ...combos, ...openings, ...custom],
+      customPuzzles: custom,
+      packs: [
+        { id: 'foundations', count: 4, label: 'Foundations' },
+        { id: 'tactics', count: 4, label: 'Tactics' },
+        { id: 'combos', count: 4, label: 'Combos' },
+        { id: 'openings', count: 3, label: 'Openings' },
+      ],
+    },
+  };
+
+  vm.createContext(ctx);
+  vm.runInContext(
+    [
+      extractFn('getActivePackId'),
+      extractFn('getPackShortName'),
+      extractFn('getPackMaxCount'),
+      extractFn('getActivePackEntries'),
+      extractFn('getPuzzleRange'),
+      extractFn('getCycleAttemptsMap'),
+      extractFn('getWoodpeckerCoachAdvice'),
+    ].join('\n\n'),
+    ctx
+  );
+
+  const now = new Date(2027, 0, 2, 12, 0, 0);
+  const todayIso = new Date(2027, 0, 2, 9, 30, 0).toISOString();
+  const yesterdayIso = new Date(2027, 0, 1, 21, 0, 0).toISOString();
+
+  // 1a. Stage: in_progress (Cycle 1) + today warmup / woodpecker counting (local date)
+  ctx.state.sessions = {
+    cycle: 1,
+    attempts: [
+      { cycle: 1, pack: 'openings', puzzle_id: 301, correct: true, elapsed_ms: 4000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'custom', puzzle_id: 401, correct: true, elapsed_ms: 5000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'openings', puzzle_id: 302, correct: false, elapsed_ms: 6000, timestamp_utc: yesterdayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 12000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 10000, timestamp_utc: yesterdayIso },
+    ],
+  };
+  let advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.stage, 'in_progress');
+  assert.equal(advice.showInlineBanner, false);
+  assert.equal(advice.remainingCount, 2);
+  assert.equal(advice.missedCount, 0);
+  assert.equal(advice.totalInRange, 4);
+  assert.equal(advice.todayWarmupCount, 2);
+  assert.equal(advice.todayWoodpeckerCount, 1);
+  assert.equal(advice.title, 'Foundations · Cycle 1');
+  assert.equal(
+    advice.subtitle,
+    'Cycle 1 goal: Take your time & calculate their reply — accuracy beats speed.'
+  );
+  assert.equal(advice.actionLabel, 'Continue Training');
+  assert.equal(advice.actionType, 'close_stats');
+
+  // 1b. Stage: in_progress (Cycle 2 with previous cycle average)
+  ctx.state.sessions = {
+    cycle: 2,
+    attempts: [
+      { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 18000, timestamp_utc: yesterdayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 14000, timestamp_utc: yesterdayIso },
+      { cycle: 2, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 8000, timestamp_utc: todayIso },
+    ],
+  };
+  advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.stage, 'in_progress');
+  assert.equal(advice.showInlineBanner, false);
+  assert.equal(advice.prevCycleAvgSeconds, 16);
+  assert.equal(advice.title, 'Foundations · Cycle 2');
+  assert.equal(
+    advice.subtitle,
+    "Cycle 2 goal: Build instant reflex (beat Cycle 1's 16.0s avg)."
+  );
+
+  // 2. Stage: clear_missed (visible on 'all', hidden when already inside 'missed')
+  ctx.state.filter = 'all';
+  ctx.state.sessions = {
+    cycle: 1,
+    attempts: [
+      { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: false, elapsed_ms: 9000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 5000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 10000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 3, correct: true, elapsed_ms: 10000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 4, correct: true, elapsed_ms: 10000, timestamp_utc: todayIso },
+    ],
+  };
+  advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.stage, 'clear_missed');
+  assert.equal(advice.showInlineBanner, true);
+  assert.equal(advice.missedCount, 1);
+  assert.equal(advice.remainingCount, 0);
+  assert.equal(advice.title, 'Cycle 1 complete!');
+  assert.equal(advice.subtitle, 'Clear your 1 missed puzzle next so every pattern sticks.');
+  assert.equal(advice.actionLabel, 'Practice Missed (1)');
+  assert.equal(advice.actionType, 'filter_missed');
+
+  ctx.state.filter = 'missed';
+  advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.stage, 'clear_missed');
+  assert.equal(advice.showInlineBanner, false);
+
+  // 3. Stage: next_cycle (all solved & cleared, Cycle 1 -> Cycle 2 with 2x targetSec)
+  ctx.state.filter = 'all';
+  ctx.state.sessions = {
+    cycle: 1,
+    attempts: [
+      { cycle: 1, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 12000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 12000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 3, correct: true, elapsed_ms: 12000, timestamp_utc: todayIso },
+      { cycle: 1, pack: 'foundations', puzzle_id: 4, correct: true, elapsed_ms: 12000, timestamp_utc: todayIso },
+    ],
+  };
+  advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.stage, 'next_cycle');
+  assert.equal(advice.showInlineBanner, true);
+  assert.equal(advice.targetSec, 6);
+  assert.equal(advice.title, 'Cycle 1 cleared!');
+  assert.equal(advice.subtitle, 'Start Cycle 2 (auto-shuffled) — aim for ~6s/puzzle (2x faster).');
+  assert.equal(advice.actionLabel, 'Start Cycle 2');
+  assert.equal(advice.actionType, 'next_cycle');
+
+  // 4. Stage: graduate_pack (Cycle >= 2, >= 85% first-try accuracy, <= 10s avg, next tier exists)
+  ctx.state.sessions = {
+    cycle: 2,
+    attempts: [
+      { cycle: 2, pack: 'foundations', puzzle_id: 1, correct: true, elapsed_ms: 6000, timestamp_utc: todayIso },
+      { cycle: 2, pack: 'foundations', puzzle_id: 2, correct: true, elapsed_ms: 7000, timestamp_utc: todayIso },
+      { cycle: 2, pack: 'foundations', puzzle_id: 3, correct: true, elapsed_ms: 8000, timestamp_utc: todayIso },
+      { cycle: 2, pack: 'foundations', puzzle_id: 4, correct: true, elapsed_ms: 7000, timestamp_utc: todayIso },
+    ],
+  };
+  advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.stage, 'graduate_pack');
+  assert.equal(advice.showInlineBanner, true);
+  assert.equal(advice.firstTryAccuracyPct, 100);
+  assert.equal(advice.avgSeconds, 7);
+  assert.equal(advice.title, 'Foundations mastered!');
+  assert.equal(advice.subtitle, '100% first-try accuracy at 7.0s/puzzle — ready to level up.');
+  assert.equal(advice.actionLabel, 'Upgrade to Tactics');
+  assert.equal(advice.actionType, 'switch_pack');
+  assert.equal(advice.targetPack, 'tactics');
+
+  // Top tier ('combos') has no next tier -> falls back to next_cycle
+  ctx.state.settings.puzzle_pack = 'combos';
+  ctx.state.sessions = {
+    cycle: 2,
+    attempts: [
+      { cycle: 2, pack: 'combos', puzzle_id: 201, correct: true, elapsed_ms: 6000, timestamp_utc: todayIso },
+      { cycle: 2, pack: 'combos', puzzle_id: 202, correct: true, elapsed_ms: 6000, timestamp_utc: todayIso },
+      { cycle: 2, pack: 'combos', puzzle_id: 203, correct: true, elapsed_ms: 6000, timestamp_utc: todayIso },
+      { cycle: 2, pack: 'combos', puzzle_id: 204, correct: true, elapsed_ms: 6000, timestamp_utc: todayIso },
+    ],
+  };
+  advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.stage, 'next_cycle');
+  assert.equal(advice.targetSec, 4);
+  assert.equal(advice.actionType, 'next_cycle');
+
+  // 5. Study packs ('openings' / 'custom') return a clean study summary with banner hidden
+  ctx.state.settings = { puzzle_pack: 'openings', puzzle_start: 1, puzzle_end: 3 };
+  advice = ctx.getWoodpeckerCoachAdvice(now);
+  assert.equal(advice.isWoodpeckerPack, false);
+  assert.equal(advice.showInlineBanner, false);
+  assert.equal(advice.title, 'Openings & Traps');
+});
